@@ -1,0 +1,11 @@
+//! tacitype — offline simulator for engine-led implicit-commit Japanese input.
+
+pub mod assets;
+pub mod bench;
+pub mod cli;
+pub mod corpus;
+pub mod engine;
+pub mod align;
+pub mod sim;
+pub mod eval;
+pub mod learn;

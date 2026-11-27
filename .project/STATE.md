@@ -1,0 +1,45 @@
+---
+pipeline: gsd-path/v2
+project: tacitype
+milestone: commit-rule-simulator
+phase: shipped
+                    # inspect only for brownfield; greenfield starts at define
+                    # roadmap only in program flow (CHARTER.md exists)
+status: done
+branch: gsd-path/M001        # bound per milestone as gsd-path/M00N; after integration
+                    # the router rebinds before any next-milestone file change
+                    # the bound branch is never main; ship integrates it there
+archive: .project/archive/001-commit-rule-simulator
+integration_default: direct # direct | pull-request | external-landing; project setting
+integration: direct # current milestone; may override the default before build
+integration_source: default # default | milestone; preserves override provenance
+default_branch: main # origin default branch; initialization records it once, nothing changes it
+---
+
+# Project State
+
+One file, always current. The router reads this first; every phase updates
+it on completion. If this file and the artifacts disagree, the artifacts win
+— fix this file.
+
+## Log
+
+<!-- append one line per transition: date, phase, event -->
+- repository initialized — binding: .project/REPOSITORY.md
+- 2026-11-27 — define — milestone intent approved
+- 2026-11-27 — research — research started
+- 2026-11-27 — research — research evidence gate failed after one corrected redispatch: Confidence field not a single high|medium|low in evidence-domain.md (7), evidence-stack.md (3), evidence-pitfalls.md (4)
+- 2026-11-27 — research — research resumed: user authorized one further Confidence-format correction per evidence file ("修正を許可")
+- 2026-11-27 — research — research complete: manifest .project/research/RESEARCH.md; dispatched domain, stack, pitfalls; skipped similar; 6 questions
+- 2026-11-27 — decide — decision synthesis started
+- 2026-11-27 — decide — decision synthesis validated: .project/research/SYNTHESIS.md (15 decisions; user ruling: provisional thresholds, confirm in wave 1)
+- 2026-11-27 — plan — planning started
+- 2026-11-27 — plan — plan approved
+- 2026-11-27 — build — build started
+- 2026-11-27 — build — plan defect repaired: T001 Verify/AC3 git-status check scoped to generated paths (sidecar carries uncommitted task patch); T001 attempt 1 rejected, returned to pending for one logged redispatch
+- 2026-11-27 — build — plan defect repaired: T009 check-privacy task Verify scoped via CHECK_PRIVACY_SCOPE=generated; strict mode kept for Project verify
+- 2026-11-27 — build — plan defect repaired: T003 Verify API grep ignores comment-only lines; Approach scoring per user ruling R1 (two score calls on the same prompt, recorded in SYNTHESIS User rulings); T003 attempt 1 rejected, one logged redispatch follows
+- 2026-11-27 — ship — build done; final review pending
+- 2026-11-28 — ship — NEEDS-USER resolved (real corpus for SC9/SC10): user chose option 1 "設計メモで最終レビュー" — real corpus = /home/yuta/Documents/tacitype/エンジン主導の暗黙確定型 日本語入力 — 設計メモと検証計画.md (user-authored, outside the repo)
+- 2026-11-28 — ship — final gate passed; shipping approval pending
+- 2026-11-28 — shipped — archive preflight passed; shipment recorded

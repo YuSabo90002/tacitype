@@ -1,0 +1,31 @@
+[package]
+name = "tacitype"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+license = "MIT"
+description = "Offline simulator for engine-led implicit-commit Japanese input"
+publish = false
+
+[lib]
+name = "tacitype"
+path = "src/lib.rs"
+
+[[bin]]
+name = "tacitype"
+path = "src/main.rs"
+
+[dependencies]
+sweet-engine = { git = "https://github.com/frost-1256/sweet-ime", rev = "aff073b69154d25b11965e54181141508e1abb9c" }
+sweet-zenz = { git = "https://github.com/frost-1256/sweet-ime", rev = "aff073b69154d25b11965e54181141508e1abb9c" }
+sudachi = { git = "https://github.com/WorksApplications/sudachi.rs", rev = "5de0410b6edfd428fc510cc9763440772e9619d5" }
+plotters = { version = "=0.3.7", default-features = false, features = ["svg_backend", "line_series", "point_series"] }
+clap = { version = "4", features = ["derive"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
+unicode-normalization = "0.1"
+anyhow = "1"
+
+[dev-dependencies]
+tempfile = "3"

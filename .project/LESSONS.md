@@ -1,0 +1,8 @@
+# Lessons
+
+- 001-commit-rule-simulator — Task Verify runs in a sidecar that carries the task patch uncommitted: never end a task Verify with an unscoped `git status --porcelain` empty check; scope it to generated paths (T001, T009 plan-defect repairs).
+- 001-commit-rule-simulator — Forbidden-API `git grep` checks in a Verify must ignore comment-only lines and must not scan files outside the task's own `files` (T003 plan-defect repair).
+- 001-commit-rule-simulator — Planner/decider wording "one score call per prompt" conflicted with a definition that needs the zenz top first; check SYNTHESIS definitions for order-of-evaluation contradictions before planning (T003 NEEDS-ORCHESTRATOR, user ruling: two calls on the same prompt).
+- 001-commit-rule-simulator — Research briefs must ask for `Questions assigned` without the `[RESEARCH]` tag, single-word Confidence, and one-line `question → answer` rows; run `check_handoffs.py research` once over all files before any redispatch (research blocked once).
+- 001-commit-rule-simulator — Final gap briefs: the `Risk:` field repeats the heading identity without the `N: ` number, and Checked evidence holds exactly one Check/Observed/Reference (gap-2 corrected redispatch).
+- 001-commit-rule-simulator — Name the real evaluation corpus at define time, not "before ship"; ship cannot route back to define to change a success criterion.

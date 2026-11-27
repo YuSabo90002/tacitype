@@ -1,0 +1,285 @@
+# tacitype 既定ローマ字表（Mozc 互換 TSV：入力<TAB>出力[<TAB>次の入力]）。
+# 行の内容は sweet-engine aff073b の組み込み表（Mozc 既定表に準じる）と同じで、
+# 末尾に全角丸括弧の行を足している。タブのない行は読み飛ばされる。
+a	あ
+i	い
+u	う
+e	え
+o	お
+ka	か
+ki	き
+ku	く
+ke	け
+ko	こ
+sa	さ
+si	し
+shi	し
+su	す
+se	せ
+so	そ
+ta	た
+ti	ち
+chi	ち
+tu	つ
+tsu	つ
+te	て
+to	と
+na	な
+ni	に
+nu	ぬ
+ne	ね
+no	の
+ha	は
+hi	ひ
+hu	ふ
+fu	ふ
+he	へ
+ho	ほ
+ma	ま
+mi	み
+mu	む
+me	め
+mo	も
+ya	や
+yu	ゆ
+yo	よ
+ye	いぇ
+yi	い
+ra	ら
+ri	り
+ru	る
+re	れ
+ro	ろ
+wa	わ
+wi	うぃ
+wu	う
+we	うぇ
+wo	を
+ga	が
+gi	ぎ
+gu	ぐ
+ge	げ
+go	ご
+za	ざ
+zi	じ
+ji	じ
+zu	ず
+ze	ぜ
+zo	ぞ
+da	だ
+di	ぢ
+du	づ
+de	で
+do	ど
+ba	ば
+bi	び
+bu	ぶ
+be	べ
+bo	ぼ
+pa	ぱ
+pi	ぴ
+pu	ぷ
+pe	ぺ
+po	ぽ
+va	ゔぁ
+vi	ゔぃ
+vu	ゔ
+ve	ゔぇ
+vo	ゔぉ
+kya	きゃ
+kyi	きぃ
+kyu	きゅ
+kye	きぇ
+kyo	きょ
+gya	ぎゃ
+gyi	ぎぃ
+gyu	ぎゅ
+gye	ぎぇ
+gyo	ぎょ
+sya	しゃ
+syi	しぃ
+syu	しゅ
+sye	しぇ
+syo	しょ
+sha	しゃ
+shu	しゅ
+she	しぇ
+sho	しょ
+zya	じゃ
+zyi	じぃ
+zyu	じゅ
+zye	じぇ
+zyo	じょ
+ja	じゃ
+ju	じゅ
+je	じぇ
+jo	じょ
+jya	じゃ
+jyi	じぃ
+jyu	じゅ
+jye	じぇ
+jyo	じょ
+tya	ちゃ
+tyi	ちぃ
+tyu	ちゅ
+tye	ちぇ
+tyo	ちょ
+cha	ちゃ
+chu	ちゅ
+che	ちぇ
+cho	ちょ
+cya	ちゃ
+cyi	ちぃ
+cyu	ちゅ
+cye	ちぇ
+cyo	ちょ
+dya	ぢゃ
+dyi	ぢぃ
+dyu	ぢゅ
+dye	ぢぇ
+dyo	ぢょ
+nya	にゃ
+nyi	にぃ
+nyu	にゅ
+nye	にぇ
+nyo	にょ
+hya	ひゃ
+hyi	ひぃ
+hyu	ひゅ
+hye	ひぇ
+hyo	ひょ
+bya	びゃ
+byi	びぃ
+byu	びゅ
+bye	びぇ
+byo	びょ
+pya	ぴゃ
+pyi	ぴぃ
+pyu	ぴゅ
+pye	ぴぇ
+pyo	ぴょ
+mya	みゃ
+myi	みぃ
+myu	みゅ
+mye	みぇ
+myo	みょ
+rya	りゃ
+ryi	りぃ
+ryu	りゅ
+rye	りぇ
+ryo	りょ
+fa	ふぁ
+fi	ふぃ
+fe	ふぇ
+fo	ふぉ
+fya	ふゃ
+fyu	ふゅ
+fyo	ふょ
+tsa	つぁ
+tsi	つぃ
+tse	つぇ
+tso	つぉ
+thi	てぃ
+thu	てゅ
+dhi	でぃ
+dhu	でゅ
+twu	とぅ
+dwu	どぅ
+whi	うぃ
+whe	うぇ
+who	うぉ
+qa	くぁ
+qi	くぃ
+qu	くぅ
+qe	くぇ
+qo	くぉ
+kwa	くぁ
+gwa	ぐぁ
+xa	ぁ
+xi	ぃ
+xu	ぅ
+xe	ぇ
+xo	ぉ
+la	ぁ
+li	ぃ
+lu	ぅ
+le	ぇ
+lo	ぉ
+xya	ゃ
+xyu	ゅ
+xyo	ょ
+lya	ゃ
+lyu	ゅ
+lyo	ょ
+xtu	っ
+xtsu	っ
+ltu	っ
+ltsu	っ
+xwa	ゎ
+lwa	ゎ
+xka	ゕ
+xke	ゖ
+nn	ん
+n'	ん
+xn	ん
+-	ー
+,	、
+.	。
+[	「
+]	」
+~	〜
+/	・
+z/	・
+z.	…
+z,	‥
+zh	←
+zj	↓
+zk	↑
+zl	→
+z-	〜
+z[	『
+z]	』
+!	！
+?	？
+n	ん
+bb	っ	b
+cc	っ	c
+dd	っ	d
+ff	っ	f
+gg	っ	g
+hh	っ	h
+jj	っ	j
+kk	っ	k
+ll	っ	l
+mm	っ	m
+pp	っ	p
+qq	っ	q
+rr	っ	r
+ss	っ	s
+tt	っ	t
+vv	っ	v
+ww	っ	w
+xx	っ	x
+yy	っ	y
+zz	っ	z
+nb	ん	b
+nc	ん	c
+nd	ん	d
+nf	ん	f
+ng	ん	g
+nh	ん	h
+nj	ん	j
+nk	ん	k
+nl	ん	l
+nm	ん	m
+np	ん	p
+nq	ん	q
+nr	ん	r
+ns	ん	s
+nt	ん	t
+nv	ん	v
+nw	ん	w
+nx	ん	x
+nz	ん	z
+(	（
+)	）
