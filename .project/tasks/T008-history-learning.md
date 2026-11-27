@@ -3,9 +3,9 @@ id: T008
 title: 履歴学習（前半で危険語・即決定語、後半で効果）を作る
 wave: 3
 deps: [T001, T002, T003, T005, T006]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T008
+base: 31fad30ddb5baf01c3fa7d9273ed683ca670227f
 worktree: null
 task_branch: null
 files:
@@ -107,3 +107,51 @@ Heavy: yes
 ## Log
 
 - 2026-11-27 — created by planner
+- 2026-11-27 — build_T008: implemented `src/learn/mod.rs` (`split_point` E8, `build_sets`, `run_learning`, `compare_csv`, `sets_json`, `write_outputs`, `run_cli`); tests `tests/learn_split.rs` (6, mock judge, no assets) and `tests/learn_cli.rs` (2, `#[ignore = "needs assets"]`). Readings: risky = engine-segment readings that came out wrong (`!correct`) in the first half; instant = readings with `decided_step.is_some()` and correct ≥ `instant_min_count` times in the first half and never wrong (so period-trigger decisions count as decisions). learn requires the prep summary (like eval) for `excluded_sentences`. First half / learn_off / learn_on run serially on one Engine, memo off; the second-half runs receive only second-half sentences.
+- 2026-11-27 — build_T008 Verify (exact command, scratch clone at base 31fad30 + patch committed): pass — learn_split 6/6, learn_cli 2/2. Sample (xsmall, default config): split after index 44; first half 45 sentences / 242 gold, second half 45 / 238; risky 16, instant 7; learn_off early 20.17% misdecision 0/48 final 94.12%; learn_on early 16.81% misdecision 0/40 final 94.12%; excluded 5.
+- 2026-11-27 — orchestrator Verify (sidecar gsd-path-verify/task-t008-verify): pass, exit 0; output tail:
+  ```
+     Compiling fastrand v2.5.0
+     Compiling thiserror-impl v1.0.69
+     Compiling serde_derive v1.0.229
+     Compiling clap_derive v4.6.9
+     Compiling tempfile v3.27.0
+     Compiling fancy-regex v0.13.0
+     Compiling regex v1.13.2
+     Compiling clap v4.6.10
+     Compiling sweet-zenz v0.8.6 (https://github.com/frost-1256/sweet-ime?rev=aff073b69154d25b11965e54181141508e1abb9c#aff073b6)
+     Compiling serde_spanned v0.6.9
+     Compiling toml_datetime v0.6.11
+     Compiling sudachi v0.7.0 (https://github.com/WorksApplications/sudachi.rs?rev=5de0410b6edfd428fc510cc9763440772e9619d5#5de0410b)
+     Compiling toml_edit v0.22.27
+     Compiling toml v0.8.23
+     Compiling tacitype v0.1.0 (/home/yuta/.gsd-path/projects/1719c2968710601b9e013834aaf2216c0c27abe9393f5301beb646442c9b76fc/ae10e25e4ed41fe127c530146e132205b9203af343b38938fa42c431407ac861/verify/task-t008-verify)
+      Finished `release` profile [optimized] target(s) in 12.20s
+       Running tests/learn_split.rs (target/release/deps/learn_split-d82dc0e4f620f8f2)
+     Compiling tacitype v0.1.0 (/home/yuta/.gsd-path/projects/1719c2968710601b9e013834aaf2216c0c27abe9393f5301beb646442c9b76fc/ae10e25e4ed41fe127c530146e132205b9203af343b38938fa42c431407ac861/verify/task-t008-verify)
+      Finished `release` profile [optimized] target(s) in 0.58s
+       Running tests/learn_cli.rs (target/release/deps/learn_cli-de180ea237361a89)
+  ```
+- 2026-11-27 — orchestrator regression Verify of T001 (sidecar gsd-path-verify/task-t008-verify): pass, exit 0; output tail:
+  ```
+  fetch-assets: ok (cached) sudachi-dictionary-20261015-core.zip
+  fetch-assets: ok (cached) sudachi-dictionary-20261015-core/system_core.dic
+  fetch-assets: ok (cached) zenz-v3.1-xsmall-a728931c8b4867a53ca33d1ff3fe7360b0f15cd5/config.json
+  fetch-assets: ok (cached) zenz-v3.1-xsmall-a728931c8b4867a53ca33d1ff3fe7360b0f15cd5/vocab.json
+  fetch-assets: ok (cached) zenz-v3.1-xsmall-a728931c8b4867a53ca33d1ff3fe7360b0f15cd5/merges.txt
+  fetch-assets: ok (cached) zenz-v3.1-xsmall-a728931c8b4867a53ca33d1ff3fe7360b0f15cd5/model.safetensors
+  fetch-assets: ok (cached) zenz-v3.1-small-344612e331bf3ba752a9bfef6633c93c6b933ebb/config.json
+  fetch-assets: ok (cached) zenz-v3.1-small-344612e331bf3ba752a9bfef6633c93c6b933ebb/vocab.json
+  fetch-assets: ok (cached) zenz-v3.1-small-344612e331bf3ba752a9bfef6633c93c6b933ebb/merges.txt
+  fetch-assets: ok (cached) zenz-v3.1-small-344612e331bf3ba752a9bfef6633c93c6b933ebb/model.safetensors
+  fetch-assets: assets ready in /home/yuta/.gsd-path/projects/1719c2968710601b9e013834aaf2216c0c27abe9393f5301beb646442c9b76fc/ae10e25e4ed41fe127c530146e132205b9203af343b38938fa42c431407ac861/verify/task-t008-verify/assets (cache: /home/yuta/.cache/tacitype)
+     Compiling bitflags v2.13.2
+     Compiling sudachi v0.7.0 (https://github.com/WorksApplications/sudachi.rs?rev=5de0410b6edfd428fc510cc9763440772e9619d5#5de0410b)
+     Compiling tacitype v0.1.0 (/home/yuta/.gsd-path/projects/1719c2968710601b9e013834aaf2216c0c27abe9393f5301beb646442c9b76fc/ae10e25e4ed41fe127c530146e132205b9203af343b38938fa42c431407ac861/verify/task-t008-verify)
+      Finished `release` profile [optimized] target(s) in 5.01s
+     Compiling tacitype v0.1.0 (/home/yuta/.gsd-path/projects/1719c2968710601b9e013834aaf2216c0c27abe9393f5301beb646442c9b76fc/ae10e25e4ed41fe127c530146e132205b9203af343b38938fa42c431407ac861/verify/task-t008-verify)
+      Finished `release` profile [optimized] target(s) in 0.29s
+       Running tests/bench_ratio.rs (target/release/deps/bench_ratio-b53072f23ec6cbc0)
+      Finished `release` profile [optimized] target(s) in 0.03s
+       Running `target/release/tacitype bench --out out/bench/bench.csv --fail-on-slow`
+  ```
