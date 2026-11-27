@@ -3,9 +3,9 @@ id: T003
 title: 変換呼び出し層（候補の絞り込み・採点・文節ごとの確信度）を作る
 wave: 1
 deps: [T001]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T003
+base: ce636a8dc5a829d321cf950f8369ed1746aef69f
 worktree: null
 task_branch: null
 files:
@@ -82,3 +82,27 @@ Heavy: yes
 - 2026-11-27 — build_T003 implementation (R1 per Orchestrator answer): `src/engine/mod.rs` (types per Interface contract, `Engine::load` with `configure(false, false)` + `set_english_words(false, false)`, `impl Judge`, plus extra `Engine::stats()/converter()/options()` and `EngineOptions::default()` = nbest 10, segment_k 5) and `src/engine/logic.rs` (pure: `fixed_layout`, `constrain`/`replace_decided`, `pick_top` (score, then rank, then surface byte order), `margin`, `agree`, `insertions` (rank = nbest + list position), `union_dedup`, `cut_points`/`group_cuts`, `homophone_gap`, `overlapping`, `hiragana_cand`). Fixed call order per judge: full reading (2 `score` calls, same prompt), then truncated readings in ascending cut (2 calls each) — the full reading comes first because its zenz top sets the segments and thus the cuts — then homophone readings (memoized per reading, prompt `Zenz::prompt(読み, "")`, included in `elapsed`), then `detect` (convert without boundaries, 1 `score` on the full prompt, excluded from `elapsed`, time in `stats().last_detect`). Memo: (prompt, candidate list) → scores, cleared by `set_memo(false)`. Punctuation/brackets/long vowels: `convert` handles them natively (probe: `たべた。`, `「らーめん」をたべた、`, `かれは、「はい！」といった？`, `『こーひー』（あつい）…・` all cover the reading); candidates whose segment readings do not cover the reading are dropped (`stats().uncovered_dropped`, 0 observed), hiragana split at fixed ends stands in if none remain. Truncated-span absence (margin 0, agree false) on 8 sample sentences: r=0 0/20, r=1 0/12, r=2 0/5, r=3 0/2; fallbacks 0 in that run. Fallback path exercised by decided `喜車が` (fallback_used=true, surviving 0); decided `貴社が` (not draft 0) kept via filter (surviving 1).
 - 2026-11-27 — build_T003 Verify (exact command, scratch clone at base + patch commit 5ffc7de): `engine_logic` 12 passed; `engine_model --include-ignored` 11 passed; `ZenzReranker` grep empty; final grep FAILED (exit 1): `src/bench.rs:8://! The README figures time the whole reranked conversion (\`convert_best\` with the zenz` — a T001 doc comment outside this task's `files`; no hit under `src/engine`. Blocked: verification fails outside allowed paths. Fix needs either rewording that comment in `src/bench.rs` (T001's file) or narrowing the Verify grep to code use.
 - 2026-11-27 — orchestrator: attempt 1 not landed (coder blocked). Its own checks passed (engine_logic 12, engine_model 11) but the Verify API grep matched a doc comment in T001's src/bench.rs:8 (`convert_best` mentioned, not called), outside this task's files. Plan-defect repair: the grep now ignores comment-only lines (`//`, `///`); the forbidden-API check on code lines is unchanged. Approach line on scoring rewritten to the user ruling (R1, two `score` calls on the same prompt). Rejected attempt-1 diff: src/engine/logic.rs, src/engine/mod.rs, tests/engine_logic.rs, tests/engine_model.rs, preserved as /tmp/claude-1000/-home-yuta-Documents-tacitype/714e9d88-cb90-4274-af8b-32db4e901d0f/scratchpad/T003-attempt1/product.tar (sha256 c51d8c0810cc360df08f89e26d97bd5d5556c44fb31ac8d393643a8dd841b38d). One logged redispatch follows at the new base.
+- 2026-11-27 — build_T003 attempt 2 (base ce636a8): restored the attempt-1 diff from product.tar (sha256 c51d8c08…b38d verified) unchanged; base delta since a14b50b touches no T003 path (T002 corpus files only), so no edit was needed. Implementation already follows R1 (two `score` calls on the identical full prompt, then two per truncated cut in ascending order; surface/margin/agree from the second call). Verify (exact command, scratch clone T003-check2 at ce636a8 + patch commit 45b0202): exit 0 — engine_logic 12 passed; engine_model --include-ignored 11 passed; ZenzReranker grep empty; forbidden-API grep (comment lines excluded) empty.
+- 2026-11-27 — orchestrator Verify (sidecar gsd-path-verify/task-t003-verify): pass, exit 0; output tail:
+  ```
+     Compiling csv v1.4.0
+     Compiling thiserror-impl v1.0.69
+     Compiling serde_derive v1.0.229
+     Compiling clap_derive v4.6.9
+     Compiling tempfile v3.27.0
+     Compiling fancy-regex v0.13.0
+     Compiling regex v1.13.2
+     Compiling clap v4.6.10
+     Compiling sweet-zenz v0.8.6 (https://github.com/frost-1256/sweet-ime?rev=aff073b69154d25b11965e54181141508e1abb9c#aff073b6)
+     Compiling toml_datetime v0.6.11
+     Compiling serde_spanned v0.6.9
+     Compiling sudachi v0.7.0 (https://github.com/WorksApplications/sudachi.rs?rev=5de0410b6edfd428fc510cc9763440772e9619d5#5de0410b)
+     Compiling toml_edit v0.22.27
+     Compiling toml v0.8.23
+     Compiling tacitype v0.1.0 (/home/yuta/.gsd-path/projects/1719c2968710601b9e013834aaf2216c0c27abe9393f5301beb646442c9b76fc/ae10e25e4ed41fe127c530146e132205b9203af343b38938fa42c431407ac861/verify/task-t003-verify)
+      Finished `release` profile [optimized] target(s) in 10.92s
+       Running tests/engine_logic.rs (target/release/deps/engine_logic-d587a92caff0bb80)
+     Compiling tacitype v0.1.0 (/home/yuta/.gsd-path/projects/1719c2968710601b9e013834aaf2216c0c27abe9393f5301beb646442c9b76fc/ae10e25e4ed41fe127c530146e132205b9203af343b38938fa42c431407ac861/verify/task-t003-verify)
+      Finished `release` profile [optimized] target(s) in 0.56s
+       Running tests/engine_model.rs (target/release/deps/engine_model-9edccb8782cf48ab)
+  ```
