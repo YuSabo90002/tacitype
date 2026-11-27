@@ -1,0 +1,38 @@
+---
+pipeline: gsd-path/v2
+project: tacitype
+milestone: commit-rule-simulator
+phase: build
+                    # inspect only for brownfield; greenfield starts at define
+                    # roadmap only in program flow (CHARTER.md exists)
+status: active
+branch: gsd-path/M001        # bound per milestone as gsd-path/M00N; after integration
+                    # the router rebinds before any next-milestone file change
+                    # the bound branch is never main; ship integrates it there
+archive: null       # persisted archive transaction path; never recomputed
+integration_default: direct # direct | pull-request | external-landing; project setting
+integration: direct # current milestone; may override the default before build
+integration_source: default # default | milestone; preserves override provenance
+default_branch: main # origin default branch; initialization records it once, nothing changes it
+---
+
+# Project State
+
+One file, always current. The router reads this first; every phase updates
+it on completion. If this file and the artifacts disagree, the artifacts win
+— fix this file.
+
+## Log
+
+<!-- append one line per transition: date, phase, event -->
+- repository initialized — binding: .project/REPOSITORY.md
+- 2026-11-27 — define — milestone intent approved
+- 2026-11-27 — research — research started
+- 2026-11-27 — research — research evidence gate failed after one corrected redispatch: Confidence field not a single high|medium|low in evidence-domain.md (7), evidence-stack.md (3), evidence-pitfalls.md (4)
+- 2026-11-27 — research — research resumed: user authorized one further Confidence-format correction per evidence file ("修正を許可")
+- 2026-11-27 — research — research complete: manifest .project/research/RESEARCH.md; dispatched domain, stack, pitfalls; skipped similar; 6 questions
+- 2026-11-27 — decide — decision synthesis started
+- 2026-11-27 — decide — decision synthesis validated: .project/research/SYNTHESIS.md (15 decisions; user ruling: provisional thresholds, confirm in wave 1)
+- 2026-11-27 — plan — planning started
+- 2026-11-27 — plan — plan approved
+- 2026-11-27 — build — build started
