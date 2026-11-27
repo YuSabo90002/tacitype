@@ -3,9 +3,9 @@ id: T007
 title: 評価の追加比較とグラフ（トレードオフ曲線・右の文脈）を足す
 wave: 3
 deps: [T003, T005, T006]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T007
+base: 78a7b1fb207b71c3cf4486210b1d9eb0ffe3dd5f
 worktree: null
 task_branch: null
 files:
@@ -92,3 +92,73 @@ Heavy: yes
 ## Log
 
 - 2026-11-27 — created by planner
+- 2026-11-27 — build_T007: added `src/eval/compare.rs` (setting points `run_points` — hold 1・2・3 → comma plain・period → right context 0〜3 → threshold 0〜8 nats ×0.5 (17), each varying one knob of the loaded config, serial on the one engine, identical decision configs run once and reused; `draft_boundaries` via `Judge::draft` on each sentence's whole reading; CSV builders for hold/comma/boundary/candidates/extended/extended-words/tradeoff/right-context), `src/eval/plot.rs` (plotters SVG backend, naive font: `tradeoff.svg` = early-commit rate × misdecision rate per threshold with threshold labels, rule-of-three upper (capped 100 %) and the 0.5 % guide; `right-context.svg` = final-accuracy bars on a 0〜100 % axis with rounded labels), and wiring in `src/eval/mod.rs` (`write_comparisons`; after the memo-free main run and the T006 tables: draft boundaries, then `set_memo(true)` for all points, progress `eval: <kind> i/n` on stderr). Interpretations: detected_in_grace / undetected_after_grace partition the early-flushed wrong gold bunsetsu (forced ones are not counted, matching the misdecision count); rates about early-flushed bunsetsu (misdecision_rate, misdecision_rate_all, rule_of_three_upper) are empty when early_flushed = 0 and such points are not drawn; early_commit_rate stays 0 there (a true value); comma.csv median/p95 are nearest-rank over steps; extended-words groups by (reading, gold surface), count desc then reading, surface. Tests: `tests/eval_outputs.rs` (4 mock tests + 1 ignored real-xsmall test checking every file's existence, rows, headers, SVG shape, memo-free p95, two-run identity). Verify (exact command, scratch clone at base 78a7b1f + this patch committed, shared target dir): exit 0 — eval_outputs 5 passed (57.9 s); prep 480 gold bunsetsu; eval wrote all 13 files, tradeoff.csv 18 lines. Also eval_metrics 9 passed, eval_cli 1 passed; clippy: no warnings in T007 files. Sample: draft boundary 0.6375 vs zenz 0.7917; candidate hit 0.51875; extended 52/480; tradeoff 0 nats 21.0 % / 3.96 % … 8 nats 1.67 % / 0 (rule-of-three 37.5 %).
+- 2026-11-27 — orchestrator Verify (sidecar gsd-path-verify/task-t007-verify): pass, exit 0; output tail:
+  ```
+  eval: right-context 2/4
+  eval: right-context 3/4
+  eval: right-context 4/4
+  eval: tradeoff 1/17
+  eval: tradeoff 2/17
+  eval: tradeoff 3/17
+  eval: tradeoff 4/17
+  eval: tradeoff 5/17
+  eval: tradeoff 6/17
+  eval: tradeoff 7/17
+  eval: tradeoff 8/17
+  eval: tradeoff 9/17
+  eval: tradeoff 10/17
+  eval: tradeoff 11/17
+  eval: tradeoff 12/17
+  eval: tradeoff 13/17
+  eval: tradeoff 14/17
+  eval: tradeoff 15/17
+  eval: tradeoff 16/17
+  eval: tradeoff 17/17
+  ```
+- 2026-11-27 — orchestrator regression Verify of T001 (sidecar gsd-path-verify/task-t007-verify): pass, exit 0; output tail:
+  ```
+  fetch-assets: ok (cached) sudachidict-raw-20261015/csv
+  fetch-assets: ok (cached) sweet-dictc-aff073b69154d25b11965e54181141508e1abb9c
+  fetch-assets: ok (cached) system-dict/mozc-1527a4cd1217cec4611cd4bc8d46f8c66ea79e6a_sudachidict-20261015_sweet-aff073b69154d25b11965e54181141508e1abb9c/system.dict
+  fetch-assets: ok (cached) sudachi-dictionary-20261015-core.zip
+  fetch-assets: ok (cached) sudachi-dictionary-20261015-core/system_core.dic
+  fetch-assets: ok (cached) zenz-v3.1-xsmall-a728931c8b4867a53ca33d1ff3fe7360b0f15cd5/config.json
+  fetch-assets: ok (cached) zenz-v3.1-xsmall-a728931c8b4867a53ca33d1ff3fe7360b0f15cd5/vocab.json
+  fetch-assets: ok (cached) zenz-v3.1-xsmall-a728931c8b4867a53ca33d1ff3fe7360b0f15cd5/merges.txt
+  fetch-assets: ok (cached) zenz-v3.1-xsmall-a728931c8b4867a53ca33d1ff3fe7360b0f15cd5/model.safetensors
+  fetch-assets: ok (cached) zenz-v3.1-small-344612e331bf3ba752a9bfef6633c93c6b933ebb/config.json
+  fetch-assets: ok (cached) zenz-v3.1-small-344612e331bf3ba752a9bfef6633c93c6b933ebb/vocab.json
+  fetch-assets: ok (cached) zenz-v3.1-small-344612e331bf3ba752a9bfef6633c93c6b933ebb/merges.txt
+  fetch-assets: ok (cached) zenz-v3.1-small-344612e331bf3ba752a9bfef6633c93c6b933ebb/model.safetensors
+  fetch-assets: assets ready in /home/yuta/.gsd-path/projects/1719c2968710601b9e013834aaf2216c0c27abe9393f5301beb646442c9b76fc/ae10e25e4ed41fe127c530146e132205b9203af343b38938fa42c431407ac861/verify/task-t007-verify/assets (cache: /home/yuta/.cache/tacitype)
+      Finished `release` profile [optimized] target(s) in 0.03s
+     Compiling tacitype v0.1.0 (/home/yuta/.gsd-path/projects/1719c2968710601b9e013834aaf2216c0c27abe9393f5301beb646442c9b76fc/ae10e25e4ed41fe127c530146e132205b9203af343b38938fa42c431407ac861/verify/task-t007-verify)
+      Finished `release` profile [optimized] target(s) in 0.29s
+       Running tests/bench_ratio.rs (target/release/deps/bench_ratio-b53072f23ec6cbc0)
+      Finished `release` profile [optimized] target(s) in 0.03s
+       Running `target/release/tacitype bench --out out/bench/bench.csv --fail-on-slow`
+  ```
+- 2026-11-27 — orchestrator regression Verify of T006 (sidecar gsd-path-verify/task-t007-verify): pass, exit 0; output tail:
+  ```
+  fetch-assets: ok (cached) sudachidict-raw-20261015/csv
+  fetch-assets: ok (cached) sweet-dictc-aff073b69154d25b11965e54181141508e1abb9c
+  fetch-assets: ok (cached) system-dict/mozc-1527a4cd1217cec4611cd4bc8d46f8c66ea79e6a_sudachidict-20261015_sweet-aff073b69154d25b11965e54181141508e1abb9c/system.dict
+  fetch-assets: ok (cached) sudachi-dictionary-20261015-core.zip
+  fetch-assets: ok (cached) sudachi-dictionary-20261015-core/system_core.dic
+  fetch-assets: ok (cached) zenz-v3.1-xsmall-a728931c8b4867a53ca33d1ff3fe7360b0f15cd5/config.json
+  fetch-assets: ok (cached) zenz-v3.1-xsmall-a728931c8b4867a53ca33d1ff3fe7360b0f15cd5/vocab.json
+  fetch-assets: ok (cached) zenz-v3.1-xsmall-a728931c8b4867a53ca33d1ff3fe7360b0f15cd5/merges.txt
+  fetch-assets: ok (cached) zenz-v3.1-xsmall-a728931c8b4867a53ca33d1ff3fe7360b0f15cd5/model.safetensors
+  fetch-assets: ok (cached) zenz-v3.1-small-344612e331bf3ba752a9bfef6633c93c6b933ebb/config.json
+  fetch-assets: ok (cached) zenz-v3.1-small-344612e331bf3ba752a9bfef6633c93c6b933ebb/vocab.json
+  fetch-assets: ok (cached) zenz-v3.1-small-344612e331bf3ba752a9bfef6633c93c6b933ebb/merges.txt
+  fetch-assets: ok (cached) zenz-v3.1-small-344612e331bf3ba752a9bfef6633c93c6b933ebb/model.safetensors
+  fetch-assets: assets ready in /home/yuta/.gsd-path/projects/1719c2968710601b9e013834aaf2216c0c27abe9393f5301beb646442c9b76fc/ae10e25e4ed41fe127c530146e132205b9203af343b38938fa42c431407ac861/verify/task-t007-verify/assets (cache: /home/yuta/.cache/tacitype)
+     Compiling tacitype v0.1.0 (/home/yuta/.gsd-path/projects/1719c2968710601b9e013834aaf2216c0c27abe9393f5301beb646442c9b76fc/ae10e25e4ed41fe127c530146e132205b9203af343b38938fa42c431407ac861/verify/task-t007-verify)
+      Finished `release` profile [optimized] target(s) in 0.84s
+       Running tests/eval_metrics.rs (target/release/deps/eval_metrics-cfafcadcbee49875)
+     Compiling tacitype v0.1.0 (/home/yuta/.gsd-path/projects/1719c2968710601b9e013834aaf2216c0c27abe9393f5301beb646442c9b76fc/ae10e25e4ed41fe127c530146e132205b9203af343b38938fa42c431407ac861/verify/task-t007-verify)
+      Finished `release` profile [optimized] target(s) in 0.95s
+       Running tests/eval_cli.rs (target/release/deps/eval_cli-aabea50a356b647b)
+  ```
