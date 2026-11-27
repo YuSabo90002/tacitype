@@ -3,9 +3,9 @@ id: T009
 title: README・ライセンス・不足機能の報告と、サンプルの一続き実行・秘匿と通信の検査をまとめる
 wave: 3
 deps: [T001, T002, T005, T007, T008]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T009
+base: 5a6a737ae282c7a3f97adb12382d1d29cbc41d04
 worktree: null
 task_branch: null
 files:
@@ -101,3 +101,55 @@ Heavy: yes
 
 - 2026-11-27 — created by planner
 - 2026-11-27 — orchestrator plan-defect repair (before dispatch): Verify ran `scripts/check-privacy.sh` with an unscoped `git status --porcelain` empty check, which cannot pass in a verify sidecar that carries the task patch uncommitted (same defect as T001 attempt 1). Added the `CHECK_PRIVACY_SCOPE=generated` mode for the task Verify; the default strict mode stays and Project verify at ship runs it on the committed tree.
+- 2026-11-27 — build_T009 (coder): implemented README.md (背景・devShell・取得・サンプル実行ブロック `<!-- sample-run:begin -->`〜`end`（fetch-assets → `cargo build --locked --release` → `tacitype prep "${CORPUS:-samples}"` → sim → eval → learn）・実コーパスの渡し方と実行後の `scripts/check-privacy.sh`・各コマンドの引数と出力先・速度比の偏りと `taskset`（`RAYON_NUM_THREADS` は効かない）・既定値の根拠 docs/calibration.md・通信（simeji.rs の curl は `Session` からだけ、tacitype は `Session` を使わない）・よくある失敗・出典とライセンス表）, docs/sweet-ime-gaps.md (不足3点＋その他の観察、手を入れた箇所「なし。フォークしていない」、calibration の置き換え 0/135・残り候補 最少3/中央値8 を引用、2回採点のユーザー裁定), scripts/sample-run.sh (README のブロックを awk で取り出し `bash -euo pipefail -c` でリポジトリ直下から実行、sim/eval/learn の出力 22 ファイルが空でないことを確認), scripts/check-docs.sh (grep -F で必須項目), scripts/check-privacy.sh (既定 strict / `CHECK_PRIVACY_SCOPE=generated`、ls-files、src/・examples/ の grep、`cargo tree --locked -e normal`). .gitignore は T001 のまま（/target /assets /out で既定出力先と資産を全部覆う）で変更なし。
+  - Implementation decision: check-privacy の `git ls-files` 拡張子検査は `.project/` 配下を除外した。`.project/build/verify-ledger.jsonl`（パイプラインの検証記録）が追跡されており、文字どおりの `*.jsonl` 検査では Project verify が ship で必ず落ちるため。コーパス派生物ではない。`samples/` は追跡可のまま。
+  - Note: scripts/*.sh は実行ビット付き（100755）。未コミットで載せる場合もモードを保つこと。
+  - Verify (exact command) in scratch clone at base 5a6a737 + patch committed (T009-check/committed): rc=0 — sample-run 2回（samples と mktemp の外部コピー）とも出力 22 件、prep 採用 90 文/480 文節・除外 5、check-docs ok、check-privacy (generated) すべて ok。
+  - Verify (exact command) in scratch clone at base + patch uncommitted (T009-check/uncommitted): rc=0、同結果。
+  - Project verify (PLAN.md) in the committed clone: rc=0 — cargo test --include-ignored 全 ok（18 test binaries）、ZenzReranker grep 空、bench 比 xsmall 0.854 / small 0.781（E2 非該当）、sample-run ok、check-docs ok、check-privacy（既定 strict、git status 空）すべて ok。
+- 2026-11-27 — orchestrator Verify (sidecar gsd-path-verify/task-t009-verify): pass, exit 0; output tail:
+  ```
+  eval: tradeoff 5/17
+  eval: tradeoff 6/17
+  eval: tradeoff 7/17
+  eval: tradeoff 8/17
+  eval: tradeoff 9/17
+  eval: tradeoff 10/17
+  eval: tradeoff 11/17
+  eval: tradeoff 12/17
+  eval: tradeoff 13/17
+  eval: tradeoff 14/17
+  eval: tradeoff 15/17
+  eval: tradeoff 16/17
+  eval: tradeoff 17/17
+  sample-run: ok — sim・eval・learn の出力 22 件がそろいました
+  check-docs: ok
+  check-privacy: ok git status --untracked-files=all に生成物・資産のパスはない（CHECK_PRIVACY_SCOPE=generated）
+  check-privacy: ok git ls-files に辞書・モデル・派生物・出力のファイルはない
+  check-privacy: ok src/・examples/ に std::net・ソケット・HTTP クライアント・Command::new はない
+  check-privacy: ok 依存の木に reqwest・ureq・hyper・curl・isahc はない
+  check-privacy: すべて ok
+  ```
+- 2026-11-27 — orchestrator regression Verify of T001 (sidecar gsd-path-verify/task-t009-verify): pass, exit 0; output tail:
+  ```
+  fetch-assets: ok (cached) zenz-v3.1-xsmall-a728931c8b4867a53ca33d1ff3fe7360b0f15cd5/model.safetensors
+  fetch-assets: ok (cached) zenz-v3.1-small-344612e331bf3ba752a9bfef6633c93c6b933ebb/config.json
+  fetch-assets: ok (cached) zenz-v3.1-small-344612e331bf3ba752a9bfef6633c93c6b933ebb/vocab.json
+  fetch-assets: ok (cached) zenz-v3.1-small-344612e331bf3ba752a9bfef6633c93c6b933ebb/merges.txt
+  fetch-assets: ok (cached) zenz-v3.1-small-344612e331bf3ba752a9bfef6633c93c6b933ebb/model.safetensors
+  fetch-assets: assets ready in /home/yuta/.gsd-path/projects/1719c2968710601b9e013834aaf2216c0c27abe9393f5301beb646442c9b76fc/ae10e25e4ed41fe127c530146e132205b9203af343b38938fa42c431407ac861/verify/task-t009-verify/assets (cache: /home/yuta/.cache/tacitype)
+      Finished `release` profile [optimized] target(s) in 0.03s
+     Compiling bitflags v2.13.2
+     Compiling rustix v1.1.6
+     Compiling getrandom v0.4.3
+     Compiling linux-raw-sys v0.12.1
+     Compiling fastrand v2.5.0
+     Compiling once_cell v1.21.4
+     Compiling sudachi v0.7.0 (https://github.com/WorksApplications/sudachi.rs?rev=5de0410b6edfd428fc510cc9763440772e9619d5#5de0410b)
+     Compiling tempfile v3.27.0
+     Compiling tacitype v0.1.0 (/home/yuta/.gsd-path/projects/1719c2968710601b9e013834aaf2216c0c27abe9393f5301beb646442c9b76fc/ae10e25e4ed41fe127c530146e132205b9203af343b38938fa42c431407ac861/verify/task-t009-verify)
+      Finished `release` profile [optimized] target(s) in 5.06s
+       Running tests/bench_ratio.rs (target/release/deps/bench_ratio-b53072f23ec6cbc0)
+      Finished `release` profile [optimized] target(s) in 0.03s
+       Running `target/release/tacitype bench --out out/bench/bench.csv --fail-on-slow`
+  ```
