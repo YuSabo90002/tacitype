@@ -3,9 +3,9 @@ id: T004
 title: サンプルで確信度の分布と絞り込みの効き方を測り、閾値の既定値を確定する
 wave: 1
 deps: [T001, T002, T003]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T004
+base: ea17586b1137c822abfbdf0c0ff26e77929f9bb6
 worktree: null
 task_branch: null
 files:
@@ -120,3 +120,29 @@ Heavy: yes
 ## Log
 
 - 2026-11-27 — created by planner
+- 2026-11-27 — build_T004: implemented src/align.rs (nfc, surface_eq, Span, Group, align), tests/align.rs (7 tests), examples/calibrate.rs (margins/filtering/timing CSV + summary.json; `--show-wrong` prints to stderr only), config/default.toml (all contract keys + provenance), tests/default_config.rs (4 tests), docs/calibration.md (numbers only).
+- 2026-11-27 — build_T004 measured (samples, 90 sentences / 480 gold bunsetsu, xsmall, Ryzen 7 9800X3D AVX2+FMA 16 threads): r=3 calibration set (agree) margin p50 correct 5.83 vs wrong 2.00, AUC 0.817, no infinite wrong margins for r>=1 (r=0: 10/25 wrong infinite, AUC 0.641); t=3.0 decides 0.755 with 3/185 wrong; wrong rate stays ~1-2% (r=3) / ~2-3% (r=1..3) over t=0..8, residual wrongs are notation variants. Filtering: 135 judgments with decided spans, surviving candidates min 3 / p50 8, fallback 0/135, decided-surface violations 0. Truncated-top span missing <= 0.71%. Unknown flagged 48/7064 rows. Alignment at sentence end: 1:1 0.429, boundary recall 0.772, group-correct 0.929. Timing (40-char window, cache miss): xsmall p95 20.19 ms, small p95 70.33 ms (rerun 73.06) >= 50 ms -> model xsmall. Defaults: threshold 3.0 and strong 1.39 measured and kept (reasons in docs/calibration.md). Verdict: filtering and margin definition hold; no NEEDS-ORCHESTRATOR.
+- 2026-11-27 — build_T004 Verify (exact command, scratch clone at base + patch committed): exit 0; align 7/7, default_config 4/4, calibrate wrote margins.csv; non-time outputs byte-identical to the primary run.
+- 2026-11-27 — orchestrator Verify (sidecar gsd-path-verify/task-t004-verify): pass, exit 0; output tail:
+  ```
+    margins: sentence 30/90
+    margins: sentence 40/90
+    margins: sentence 50/90
+    margins: sentence 60/90
+    margins: sentence 70/90
+    margins: sentence 80/90
+  calibrate: filtering (xsmall, r = 3, decided spans fixed)
+    filtering: sentence 0/90
+    filtering: sentence 10/90
+    filtering: sentence 20/90
+    filtering: sentence 30/90
+    filtering: sentence 40/90
+    filtering: sentence 50/90
+    filtering: sentence 60/90
+    filtering: sentence 70/90
+    filtering: sentence 80/90
+  calibrate: timing (xsmall and small, left context >= 40 chars)
+    timing xsmall: n=467 mean=11.70ms p95=20.97ms
+    timing small: n=467 mean=43.84ms p95=72.44ms
+  calibrate: wrote out/calibration/summary.json
+  ```
