@@ -38,3 +38,4 @@ it on completion. If this file and the artifacts disagree, the artifacts win
 - 2026-11-27 — build — build started
 - 2026-11-27 — build — plan defect repaired: T001 Verify/AC3 git-status check scoped to generated paths (sidecar carries uncommitted task patch); T001 attempt 1 rejected, returned to pending for one logged redispatch
 - 2026-11-27 — build — plan defect repaired: T009 check-privacy task Verify scoped via CHECK_PRIVACY_SCOPE=generated; strict mode kept for Project verify
+- 2026-11-27 — build — plan defect repaired: T003 Verify API grep ignores comment-only lines; Approach scoring per user ruling R1 (two score calls on the same prompt, recorded in SYNTHESIS User rulings); T003 attempt 1 rejected, one logged redispatch follows
