@@ -3,9 +3,9 @@ id: T005
 title: 決定と切り離しの規則とシミュレーター本体を作る
 wave: 2
 deps: [T001, T002, T003, T004]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T005
+base: 1bcd61de0488a3eff412381b0b304666a592369b
 worktree: null
 task_branch: null
 files:
@@ -145,3 +145,50 @@ Heavy: yes
 ## Log
 
 - 2026-11-27 — created by planner
+- 2026-11-27 — build_T005: implemented `src/sim/config.rs` (SimConfig/Decision/Conditions/Candidates/Learn/Comma, `load` with range checks, `engine_options`) and `src/sim/mod.rs` (`run`, records, `run_cli`, `write_outputs` → log.jsonl/gold.jsonl/steps.jsonl/run.json). Interpretations within the contract: the preedit never spans sentences (a sentence that ends without a period but is followed by a same-paragraph sentence is treated as ending with a period; prep only splits at periods or line ends); a paragraph end after a period keeps `force_reason = period`, otherwise `paragraph_end`; segments forcibly flushed while pending keep `decided_step = None`; the reselected set grows at sentence end with the readings of every wrong flushed segment; `extended` is set when a span is still pending `hold` steps after it appeared; hold reasons are the union over steps in enum order. Tests: `tests/sim_rules.rs` (22, mock judge), `tests/sim_cli.rs` (1, ignored, real xsmall). Verify (exact command, scratch clone at base 1bcd61d + this patch committed, shared target dir): exit 0 — sim_rules 22 passed; sim_cli 1 passed (5.5 s). Sample run: 480 gold bunsetsu, 87 early-flushed, 2 of them wrong.
+- 2026-11-27 — orchestrator Verify (sidecar gsd-path-verify/task-t005-verify): pass, exit 0; output tail:
+  ```
+     Compiling once_cell v1.21.4
+     Compiling thiserror-impl v1.0.69
+     Compiling serde_derive v1.0.229
+     Compiling clap_derive v4.6.9
+     Compiling tempfile v3.27.0
+     Compiling fancy-regex v0.13.0
+     Compiling regex v1.13.2
+     Compiling clap v4.6.10
+     Compiling sweet-zenz v0.8.6 (https://github.com/frost-1256/sweet-ime?rev=aff073b69154d25b11965e54181141508e1abb9c#aff073b6)
+     Compiling toml_datetime v0.6.11
+     Compiling serde_spanned v0.6.9
+     Compiling sudachi v0.7.0 (https://github.com/WorksApplications/sudachi.rs?rev=5de0410b6edfd428fc510cc9763440772e9619d5#5de0410b)
+     Compiling toml_edit v0.22.27
+     Compiling toml v0.8.23
+     Compiling tacitype v0.1.0 (/home/yuta/.gsd-path/projects/1719c2968710601b9e013834aaf2216c0c27abe9393f5301beb646442c9b76fc/ae10e25e4ed41fe127c530146e132205b9203af343b38938fa42c431407ac861/verify/task-t005-verify)
+      Finished `release` profile [optimized] target(s) in 12.19s
+       Running tests/sim_rules.rs (target/release/deps/sim_rules-63f572cad039a699)
+     Compiling tacitype v0.1.0 (/home/yuta/.gsd-path/projects/1719c2968710601b9e013834aaf2216c0c27abe9393f5301beb646442c9b76fc/ae10e25e4ed41fe127c530146e132205b9203af343b38938fa42c431407ac861/verify/task-t005-verify)
+      Finished `release` profile [optimized] target(s) in 1.03s
+       Running tests/sim_cli.rs (target/release/deps/sim_cli-c056c9ef179861f1)
+  ```
+- 2026-11-27 — orchestrator regression Verify of T001 (sidecar gsd-path-verify/task-t005-verify): pass, exit 0; output tail:
+  ```
+  fetch-assets: ok (cached) sudachi-dictionary-20261015-core.zip
+  fetch-assets: ok (cached) sudachi-dictionary-20261015-core/system_core.dic
+  fetch-assets: ok (cached) zenz-v3.1-xsmall-a728931c8b4867a53ca33d1ff3fe7360b0f15cd5/config.json
+  fetch-assets: ok (cached) zenz-v3.1-xsmall-a728931c8b4867a53ca33d1ff3fe7360b0f15cd5/vocab.json
+  fetch-assets: ok (cached) zenz-v3.1-xsmall-a728931c8b4867a53ca33d1ff3fe7360b0f15cd5/merges.txt
+  fetch-assets: ok (cached) zenz-v3.1-xsmall-a728931c8b4867a53ca33d1ff3fe7360b0f15cd5/model.safetensors
+  fetch-assets: ok (cached) zenz-v3.1-small-344612e331bf3ba752a9bfef6633c93c6b933ebb/config.json
+  fetch-assets: ok (cached) zenz-v3.1-small-344612e331bf3ba752a9bfef6633c93c6b933ebb/vocab.json
+  fetch-assets: ok (cached) zenz-v3.1-small-344612e331bf3ba752a9bfef6633c93c6b933ebb/merges.txt
+  fetch-assets: ok (cached) zenz-v3.1-small-344612e331bf3ba752a9bfef6633c93c6b933ebb/model.safetensors
+  fetch-assets: assets ready in /home/yuta/.gsd-path/projects/1719c2968710601b9e013834aaf2216c0c27abe9393f5301beb646442c9b76fc/ae10e25e4ed41fe127c530146e132205b9203af343b38938fa42c431407ac861/verify/task-t005-verify/assets (cache: /home/yuta/.cache/tacitype)
+     Compiling bitflags v2.13.2
+     Compiling sudachi v0.7.0 (https://github.com/WorksApplications/sudachi.rs?rev=5de0410b6edfd428fc510cc9763440772e9619d5#5de0410b)
+     Compiling tacitype v0.1.0 (/home/yuta/.gsd-path/projects/1719c2968710601b9e013834aaf2216c0c27abe9393f5301beb646442c9b76fc/ae10e25e4ed41fe127c530146e132205b9203af343b38938fa42c431407ac861/verify/task-t005-verify)
+      Finished `release` profile [optimized] target(s) in 4.52s
+     Compiling tacitype v0.1.0 (/home/yuta/.gsd-path/projects/1719c2968710601b9e013834aaf2216c0c27abe9393f5301beb646442c9b76fc/ae10e25e4ed41fe127c530146e132205b9203af343b38938fa42c431407ac861/verify/task-t005-verify)
+      Finished `release` profile [optimized] target(s) in 0.29s
+       Running tests/bench_ratio.rs (target/release/deps/bench_ratio-b53072f23ec6cbc0)
+      Finished `release` profile [optimized] target(s) in 0.03s
+       Running `target/release/tacitype bench --out out/bench/bench.csv --fail-on-slow`
+  ```
