@@ -36,3 +36,4 @@ it on completion. If this file and the artifacts disagree, the artifacts win
 - 2026-11-27 — plan — planning started
 - 2026-11-27 — plan — plan approved
 - 2026-11-27 — build — build started
+- 2026-11-27 — build — plan defect repaired: T001 Verify/AC3 git-status check scoped to generated paths (sidecar carries uncommitted task patch); T001 attempt 1 rejected, returned to pending for one logged redispatch

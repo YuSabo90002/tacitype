@@ -95,7 +95,7 @@ files:
 
 1. (SC1) `nix develop` の devShell で rustc 1.88 以上が使え（shellHook が版を確かめ、未満なら止まる）、`cargo build --locked --release` が通る。Cargo.toml の `sweet-engine`・`sweet-zenz` は `git = "https://github.com/frost-1256/sweet-ime"`、`rev = "aff073b69154d25b11965e54181141508e1abb9c"` の Git 依存で、Cargo.lock がコミットされている。
 2. (SC1) `scripts/fetch-assets.sh` が、`sweet-dictc`（同じ rev）で Mozc `1527a4cd1217cec4611cd4bc8d46f8c66ea79e6a` の `dictionary_oss` と SudachiDict `20261015`（small・core・notcore）から `assets/system.dict` を作り、zenz v3.1 xsmall・small の HF ディレクトリ（4 ファイル、上記の commit に固定）と `assets/sudachi/system_core.dic` を用意する。すべての取得物を sha256 で照合し、不一致なら非 0 で終わって途中のファイルを残さない。2回目の実行は取得せずに 0 で終わる。
-3. `.gitignore` が `target`・`assets`・`out` を対象にし、取得・ビルド・bench の実行後に `git status --porcelain` の出力が空である。
+3. `.gitignore` が `target`・`assets`・`out` を対象にし、取得・ビルド・bench の実行後に、生成物（`target`・`assets`・`out` の下）が `git status --porcelain --untracked-files=all` に現れない（検証用の作業コピーではタスクの差分が未コミットで載るため、生成物のパスに限って確かめる）。
 4. (SC2) `tacitype bench` が xsmall と small それぞれについて、`Zenz::score` 1回の時間の平均・p95（nearest-rank）・最大、`convert`＋`score` の平均、読み込み時間（計測外）、README 値、比（計測平均 / README 値）、AVX2/FMA の有無、スレッド数、CPU 名を表示し、同じ内容を `--out`（既定 `out/bench/bench.csv`）に CSV で記録する。比が 2.0 以上のモデルは `警告:` で始まる行で目立つように表示し、`--fail-on-slow` のときは終了コード 3 で終わる。
 5. (E2) `tests/bench_ratio.rs` が、比 = 計測平均 / README 値であること、比がちょうど 2.0 で警告あり、2.0 未満（例 1.999）で警告なし、2.0 超（例 2.001）で警告ありを確かめる。p95 の nearest-rank の計算も確かめる。
 6. 計測用の読みは `data/bench-readings.txt` に自作のひらがなの読みが互いに異なる 20 件以上あり、候補は各読みの `convert(reading, &[], 5)`、左文脈は空、3 周以上で計測する。
@@ -105,7 +105,7 @@ files:
 ## Verify
 
 ```bash
-nix develop -c bash -euo pipefail -c 'test -f tests/bench_ratio.rs && scripts/fetch-assets.sh && scripts/fetch-assets.sh && cargo build --locked --release && cargo test --locked --release --test bench_ratio && o=out/bench && cargo run --locked --release -- bench --out "$o/bench.csv" --fail-on-slow && test -s "$o/bench.csv" && a=assets && test -s "$a/system.dict" && test -s "$a/zenz-v3.1-small/model.safetensors" && test -z "$(git status --porcelain)"'
+nix develop -c bash -euo pipefail -c 'test -f tests/bench_ratio.rs && scripts/fetch-assets.sh && scripts/fetch-assets.sh && cargo build --locked --release && cargo test --locked --release --test bench_ratio && o=out/bench && cargo run --locked --release -- bench --out "$o/bench.csv" --fail-on-slow && test -s "$o/bench.csv" && a=assets && test -s "$a/system.dict" && test -s "$a/zenz-v3.1-small/model.safetensors" && for p in target assets out "$o/bench.csv"; do git check-ignore -q "$p"; done && test -z "$(git status --porcelain --untracked-files=all -- target assets out)"'
 ```
 
 Heavy: yes
@@ -113,3 +113,80 @@ Heavy: yes
 ## Log
 
 - 2026-11-27 — created by planner
+- 2026-11-27 — build_T001 (coder): implemented. Files: flake.nix, flake.lock, Cargo.toml, Cargo.lock, .gitignore, src/{main,lib,cli,assets,bench,align}.rs, src/{corpus,engine,sim,eval,learn}/mod.rs, scripts/fetch-assets.sh, data/bench-readings.txt (24 distinct hiragana readings), tests/bench_ratio.rs.
+  - Toolchain: nixpkgs pinned to 0dc498bfe49baeb18b0f9891e800b53bb2603193 (flake.lock) gives rustc 1.95.0 ≥ 1.88, so rust-overlay was not added. shellHook stops when rustc < 1.88 (sort -V compare).
+  - Pins computed and fixed in scripts/fetch-assets.sh (sources in comments): Mozc dictionary_oss tree sha256 (sorted sha256sum manifest) 3a247b66df1e8f3ca314aeac2601e1fde4ac3ff50e77fc78b266f46b92602bd2 plus `git rev-parse HEAD` == rev; sudachi-dictionary-20261015-core.zip 5cf5cb7f1ea943a988e2fb5d285a9a8b3538861faefa7a2604c2cd18c387f503; zenz config/vocab/merges sha256 computed after matching HF git blob ids (git hash-object); model.safetensors from HF LFS metadata (xsmall 83d61449…653210, small e167291d…b5e8f); SudachiDict raw from sweet-ime fetch-sudachidict.ps1. sweet-dictc is `cargo install --locked --git … --rev aff073b… ` into the cache (rev-pinned build; no separate sha256 for the built binary).
+  - assets/ entries are symlinks into ${TACITYPE_CACHE:-$XDG_CACHE_HOME/tacitype}. Mismatch path checked by a scratch copy with a corrupted pin: exit 1, no partial file, no leftover .tmp dir.
+  - --fail-on-slow exit 3 path checked with `taskset -c 0 … bench --model xsmall` (ratio 5.042, `警告:` line, rc=3). `--laps` < 3 is rejected (AC6).
+  - Verify: the primary worktree cannot pass `test -z "$(git status --porcelain)"` (or `nix develop` git-flake) until the new files are committed, and the brief forbids staging. Ran the exact Verify command in a scratch clone at base 3eaead8 + this patch committed (/tmp/claude-1000/-home-yuta-Documents-tacitype/714e9d88-cb90-4274-af8b-32db4e901d0f/scratchpad/verify-T001): rc=0. bench_ratio 7 passed. xsmall score mean 2.790 ms / p95 4.538 / max 5.251 (72 samples), convert+score 2.885 ms, ratio 0.821; small mean 10.297 ms / p95 15.181 / max 18.202, convert+score 10.393 ms, ratio 0.830. AMD Ryzen 7 9800X3D, AVX2 yes, FMA yes, 16 threads; load 61.8 ms / 226.3 ms. E2 not tripped (both < 2.0). Earlier run in the primary worktree: ratios 0.977 / 0.915. clippy --all-targets: no warnings.
+- 2026-11-27 — orchestrator Verify (sidecar gsd-path-verify/task-t001-verify): fail, exit 1; output tail:
+  ```
+     Compiling serde_spanned v0.6.9
+     Compiling toml_datetime v0.6.11
+     Compiling sudachi v0.7.0 (https://github.com/WorksApplications/sudachi.rs?rev=5de0410b6edfd428fc510cc9763440772e9619d5#5de0410b)
+     Compiling toml_edit v0.22.27
+     Compiling toml v0.8.23
+     Compiling tacitype v0.1.0 (/home/yuta/.gsd-path/projects/1719c2968710601b9e013834aaf2216c0c27abe9393f5301beb646442c9b76fc/ae10e25e4ed41fe127c530146e132205b9203af343b38938fa42c431407ac861/verify/task-t001-verify)
+      Finished `release` profile [optimized] target(s) in 10.22s
+     Compiling bitflags v2.13.2
+     Compiling getrandom v0.4.3
+     Compiling rustix v1.1.6
+     Compiling linux-raw-sys v0.12.1
+     Compiling once_cell v1.21.4
+     Compiling fastrand v2.5.0
+     Compiling sudachi v0.7.0 (https://github.com/WorksApplications/sudachi.rs?rev=5de0410b6edfd428fc510cc9763440772e9619d5#5de0410b)
+     Compiling tempfile v3.27.0
+     Compiling tacitype v0.1.0 (/home/yuta/.gsd-path/projects/1719c2968710601b9e013834aaf2216c0c27abe9393f5301beb646442c9b76fc/ae10e25e4ed41fe127c530146e132205b9203af343b38938fa42c431407ac861/verify/task-t001-verify)
+      Finished `release` profile [optimized] target(s) in 3.45s
+       Running tests/bench_ratio.rs (target/release/deps/bench_ratio-b53072f23ec6cbc0)
+      Finished `release` profile [optimized] target(s) in 0.03s
+       Running `target/release/tacitype bench --out out/bench/bench.csv --fail-on-slow`
+  ```
+- 2026-11-27 — orchestrator plan-defect repair: authoritative Verify (finish, sidecar at base 3eaead8) failed only at the final `test -z "$(git status --porcelain)"`, because the sidecar carries the task patch uncommitted, so that check can never pass there; bench ran (xsmall ratio 0.875, small 0.886) and bench_ratio 7/7 passed in that run. Repaired Verify and AC3 (ambiguous AC) to check that generated paths are ignored and absent from `git status --porcelain --untracked-files=all -- target assets out`, per INTENT SC10 intent. Evidence: /home/yuta/Documents/tacitype/tacitype/.git/gsd-path/dispatch/gsd-path-M001/T001/attempt-1/verify.json
+- 2026-11-27 — orchestrator Verify (sidecar gsd-path-verify/task-t001-verify): fail, exit 128; output tail:
+  ```
+     Compiling toml_datetime v0.6.11
+     Compiling sudachi v0.7.0 (https://github.com/WorksApplications/sudachi.rs?rev=5de0410b6edfd428fc510cc9763440772e9619d5#5de0410b)
+     Compiling toml_edit v0.22.27
+     Compiling toml v0.8.23
+     Compiling tacitype v0.1.0 (/home/yuta/.gsd-path/projects/1719c2968710601b9e013834aaf2216c0c27abe9393f5301beb646442c9b76fc/ae10e25e4ed41fe127c530146e132205b9203af343b38938fa42c431407ac861/verify/task-t001-verify)
+      Finished `release` profile [optimized] target(s) in 10.08s
+     Compiling bitflags v2.13.2
+     Compiling getrandom v0.4.3
+     Compiling rustix v1.1.6
+     Compiling linux-raw-sys v0.12.1
+     Compiling fastrand v2.5.0
+     Compiling once_cell v1.21.4
+     Compiling sudachi v0.7.0 (https://github.com/WorksApplications/sudachi.rs?rev=5de0410b6edfd428fc510cc9763440772e9619d5#5de0410b)
+     Compiling tempfile v3.27.0
+     Compiling tacitype v0.1.0 (/home/yuta/.gsd-path/projects/1719c2968710601b9e013834aaf2216c0c27abe9393f5301beb646442c9b76fc/ae10e25e4ed41fe127c530146e132205b9203af343b38938fa42c431407ac861/verify/task-t001-verify)
+      Finished `release` profile [optimized] target(s) in 3.44s
+       Running tests/bench_ratio.rs (target/release/deps/bench_ratio-b53072f23ec6cbc0)
+      Finished `release` profile [optimized] target(s) in 0.03s
+       Running `target/release/tacitype bench --out out/bench/bench.csv --fail-on-slow`
+  fatal: --quiet is only valid with a single pathname
+  ```
+- 2026-11-27 — orchestrator Verify (sidecar gsd-path-verify/task-t001-verify): pass, exit 0; output tail:
+  ```
+     Compiling serde_spanned v0.6.9
+     Compiling toml_datetime v0.6.11
+     Compiling sudachi v0.7.0 (https://github.com/WorksApplications/sudachi.rs?rev=5de0410b6edfd428fc510cc9763440772e9619d5#5de0410b)
+     Compiling toml_edit v0.22.27
+     Compiling toml v0.8.23
+     Compiling tacitype v0.1.0 (/home/yuta/.gsd-path/projects/1719c2968710601b9e013834aaf2216c0c27abe9393f5301beb646442c9b76fc/ae10e25e4ed41fe127c530146e132205b9203af343b38938fa42c431407ac861/verify/task-t001-verify)
+      Finished `release` profile [optimized] target(s) in 10.87s
+     Compiling bitflags v2.13.2
+     Compiling rustix v1.1.6
+     Compiling getrandom v0.4.3
+     Compiling linux-raw-sys v0.12.1
+     Compiling once_cell v1.21.4
+     Compiling fastrand v2.5.0
+     Compiling sudachi v0.7.0 (https://github.com/WorksApplications/sudachi.rs?rev=5de0410b6edfd428fc510cc9763440772e9619d5#5de0410b)
+     Compiling tempfile v3.27.0
+     Compiling tacitype v0.1.0 (/home/yuta/.gsd-path/projects/1719c2968710601b9e013834aaf2216c0c27abe9393f5301beb646442c9b76fc/ae10e25e4ed41fe127c530146e132205b9203af343b38938fa42c431407ac861/verify/task-t001-verify)
+      Finished `release` profile [optimized] target(s) in 3.48s
+       Running tests/bench_ratio.rs (target/release/deps/bench_ratio-b53072f23ec6cbc0)
+      Finished `release` profile [optimized] target(s) in 0.03s
+       Running `target/release/tacitype bench --out out/bench/bench.csv --fail-on-slow`
+  ```
+- 2026-11-27 — orchestrator: attempt 1 not landed. The Verify repair changed the task body, so it cannot land on base 3eaead8 (append-only check); per the retry rule the repaired contract is checkpointed and the task returns to pending for one logged redispatch at the new base. Rejected attempt-1 product diff: 19 untracked paths, all declared; preserved as /tmp/claude-1000/-home-yuta-Documents-tacitype/714e9d88-cb90-4274-af8b-32db4e901d0f/scratchpad/T001-attempt1/product.tar (sha256 ffb3b730869bc52b66875da93f86b45ea1bcd8ae58f7fbc832c17a1e13508d78). Generated assets/ (cache symlinks), out/, target/ are ignored and left in place.
