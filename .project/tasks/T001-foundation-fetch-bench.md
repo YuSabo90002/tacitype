@@ -3,9 +3,9 @@ id: T001
 title: devShell・依存・資産取得・CLI の骨組みと速度計測を作る
 wave: 1
 deps: []
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T001
+base: a84a6fa62b5a5e462cf06be7a59d2e0e562461dc
 worktree: null
 task_branch: null
 files:
@@ -190,3 +190,28 @@ Heavy: yes
        Running `target/release/tacitype bench --out out/bench/bench.csv --fail-on-slow`
   ```
 - 2026-11-27 — orchestrator: attempt 1 not landed. The Verify repair changed the task body, so it cannot land on base 3eaead8 (append-only check); per the retry rule the repaired contract is checkpointed and the task returns to pending for one logged redispatch at the new base. Rejected attempt-1 product diff: 19 untracked paths, all declared; preserved as /tmp/claude-1000/-home-yuta-Documents-tacitype/714e9d88-cb90-4274-af8b-32db4e901d0f/scratchpad/T001-attempt1/product.tar (sha256 ffb3b730869bc52b66875da93f86b45ea1bcd8ae58f7fbc832c17a1e13508d78). Generated assets/ (cache symlinks), out/, target/ are ignored and left in place.
+- 2026-11-27 — build_T001 (coder, attempt 2): restored attempt-1 product diff from T001-attempt1/product.tar (sha256 ffb3b730…08d78, 19 declared paths, byte-identical) at base a84a6fa; no product changes needed for the repaired AC3/Verify. Preflight: AC8 greps clean (no std::net/HTTP/process::Command in src/, no ZenzReranker); bench uses only convert/configure/set_english_words/Zenz::load/prompt/score; data/bench-readings.txt 24 distinct readings.
+  - Verify: exact current command run in scratch clone at a84a6fa + patch committed (/tmp/claude-1000/-home-yuta-Documents-tacitype/714e9d88-cb90-4274-af8b-32db4e901d0f/scratchpad/verify-T001-a2, log ../verify-T001-a2.log): rc=0. bench_ratio 7 passed. xsmall score mean 2.827 ms / p95 4.540 / max 4.826 (72 samples), convert+score 2.920 ms, load 59.2 ms, ratio 0.832; small mean 10.839 / p95 18.787 / max 21.510, convert+score 10.939, load 228.4 ms, ratio 0.874. AMD Ryzen 7 9800X3D, AVX2/FMA yes, 16 threads. E2 not tripped. --help lists bench/prep/sim/eval/learn; prep/sim/eval/learn exit 1 with 未実装.
+- 2026-11-27 — orchestrator Verify (sidecar gsd-path-verify/task-t001-verify): pass, exit 0; output tail:
+  ```
+     Compiling serde_spanned v0.6.9
+     Compiling toml_datetime v0.6.11
+     Compiling toml_edit v0.22.27
+     Compiling sudachi v0.7.0 (https://github.com/WorksApplications/sudachi.rs?rev=5de0410b6edfd428fc510cc9763440772e9619d5#5de0410b)
+     Compiling toml v0.8.23
+     Compiling tacitype v0.1.0 (/home/yuta/.gsd-path/projects/1719c2968710601b9e013834aaf2216c0c27abe9393f5301beb646442c9b76fc/ae10e25e4ed41fe127c530146e132205b9203af343b38938fa42c431407ac861/verify/task-t001-verify)
+      Finished `release` profile [optimized] target(s) in 10.36s
+     Compiling bitflags v2.13.2
+     Compiling getrandom v0.4.3
+     Compiling rustix v1.1.6
+     Compiling linux-raw-sys v0.12.1
+     Compiling once_cell v1.21.4
+     Compiling fastrand v2.5.0
+     Compiling sudachi v0.7.0 (https://github.com/WorksApplications/sudachi.rs?rev=5de0410b6edfd428fc510cc9763440772e9619d5#5de0410b)
+     Compiling tempfile v3.27.0
+     Compiling tacitype v0.1.0 (/home/yuta/.gsd-path/projects/1719c2968710601b9e013834aaf2216c0c27abe9393f5301beb646442c9b76fc/ae10e25e4ed41fe127c530146e132205b9203af343b38938fa42c431407ac861/verify/task-t001-verify)
+      Finished `release` profile [optimized] target(s) in 3.33s
+       Running tests/bench_ratio.rs (target/release/deps/bench_ratio-b53072f23ec6cbc0)
+      Finished `release` profile [optimized] target(s) in 0.03s
+       Running `target/release/tacitype bench --out out/bench/bench.csv --fail-on-slow`
+  ```
