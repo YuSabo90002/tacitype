@@ -28,7 +28,7 @@ files:
 - README にサンプル実行のブロックを `<!-- sample-run:begin -->` と `<!-- sample-run:end -->` の間の fenced code block で置く。コーパスは `${CORPUS:-samples}` で受け、取得（`scripts/fetch-assets.sh`）、`cargo build --release`、`prep`・`sim`・`eval`・`learn` をこの順に書く。`scripts/sample-run.sh` はこのブロックを README から取り出してそのまま `bash -euo pipefail` で実行し、そのあと Interface contract の「sim の出力」「eval の出力・中核」「eval の出力・追加比較とグラフ」「learn の出力」の全ファイルが空でないことを確かめる。README とスクリプトで同じコマンドを二重に書かない。
 - README には、各コマンドの引数と出力先、実コーパスをリポジトリ外のパスで渡す方法、速度計測の比べ方の偏り（README 値は `convert_best` 全体で `score` 1回より仕事が多いので、比は警告が出にくい側に偏る）、推論スレッド数は `taskset` で変える（`RAYON_NUM_THREADS` は効かない）こと、依存の `simeji.rs`（curl）は `Session` からしか届かず tacitype は `Session` を使わないこと、`docs/calibration.md` の既定値の根拠、実コーパスで実行したあとに `scripts/check-privacy.sh` を実行することを書く。
 - `scripts/check-docs.sh` は README と `docs/sweet-ime-gaps.md` に必須の項目（各コマンド名、`aff073b69154d25b11965e54181141508e1abb9c`、MIT、Apache-2.0、CC BY-SA 4.0、IPAdic、沖縄辞書、不足機能の3点、「フォークしていない」）があることを grep で確かめ、欠けていれば非 0。
-- `scripts/check-privacy.sh`（SC10 と N2）：`git status --porcelain` が空であること、`git ls-files` に `assets/`・`out/` の下のファイル、`*.dict`・`*.dic`・`*.safetensors`・`*.swz`・`*.gguf`・`*.jsonl` がないことを確かめる（`samples/` の自作コーパスは追跡してよい）。さらに `src/`・`examples/` に `std::net`・`TcpStream`・`UdpSocket`・`reqwest`・`ureq`・`hyper`・`isahc`・`Command::new` がないこと、`cargo tree --locked -e normal` に `reqwest`・`ureq`・`hyper`・`curl`・`isahc` がないことを確かめる。どれかに当たれば非 0。
+- `scripts/check-privacy.sh`（SC10 と N2）：`git status --porcelain` が空であること（既定。環境変数 `CHECK_PRIVACY_SCOPE=generated` のときだけ、`git status --porcelain --untracked-files=all` のうち `out/`・`assets/`・`target/` の下のパスと、`*.dict`・`*.dic`・`*.safetensors`・`*.swz`・`*.gguf`・`*.jsonl` に当たるパスが一つもないことに絞る。検証用の作業コピーはタスクの差分を未コミットで載せるため、タスク Verify はこの絞った形を使い、全体が空であることは ship の Project verify が既定の形で確かめる）、`git ls-files` に `assets/`・`out/` の下のファイル、`*.dict`・`*.dic`・`*.safetensors`・`*.swz`・`*.gguf`・`*.jsonl` がないことを確かめる（`samples/` の自作コーパスは追跡してよい）。さらに `src/`・`examples/` に `std::net`・`TcpStream`・`UdpSocket`・`reqwest`・`ureq`・`hyper`・`isahc`・`Command::new` がないこと、`cargo tree --locked -e normal` に `reqwest`・`ureq`・`hyper`・`curl`・`isahc` がないことを確かめる。どれかに当たれば非 0。
 - N2（judgment）：Must not — コーパスの本文が外部サービスに送られる。Detail — 通信するのは依存・辞書・モデルの取得手順だけ。前処理・シミュレーション・評価・履歴学習の実行コードにネットワークアクセス（HTTP クライアント、ソケット、外部 API 呼び出し）がないことを最終レビューが確かめる。この作業では上の検査スクリプトと README の記述でその確認の材料をそろえる。
 - `.gitignore` は T001 のものを確かめ、評価・学習・較正の既定出力先（`out/` の下）と資産がすべて対象であることを保つ。足りなければ足す。
 
@@ -92,7 +92,7 @@ files:
 ## Verify
 
 ```bash
-nix develop -c bash -euo pipefail -c 'scripts/fetch-assets.sh && scripts/sample-run.sh && ext="$(mktemp -d)" && cp -r samples "$ext/corpus" && CORPUS="$ext/corpus" scripts/sample-run.sh && scripts/check-docs.sh && scripts/check-privacy.sh && test -s docs/sweet-ime-gaps.md'
+nix develop -c bash -euo pipefail -c 'scripts/fetch-assets.sh && scripts/sample-run.sh && ext="$(mktemp -d)" && cp -r samples "$ext/corpus" && CORPUS="$ext/corpus" scripts/sample-run.sh && scripts/check-docs.sh && CHECK_PRIVACY_SCOPE=generated scripts/check-privacy.sh && test -s docs/sweet-ime-gaps.md'
 ```
 
 Heavy: yes
@@ -100,3 +100,4 @@ Heavy: yes
 ## Log
 
 - 2026-11-27 — created by planner
+- 2026-11-27 — orchestrator plan-defect repair (before dispatch): Verify ran `scripts/check-privacy.sh` with an unscoped `git status --porcelain` empty check, which cannot pass in a verify sidecar that carries the task patch uncommitted (same defect as T001 attempt 1). Added the `CHECK_PRIVACY_SCOPE=generated` mode for the task Verify; the default strict mode stays and Project verify at ship runs it on the committed tree.
