@@ -1,0 +1,224 @@
+{
+  "canonical_project_dir": ".project",
+  "command": "verify-landed",
+  "head": "24bef2d3fd838daea3cefea459958e170c36d36c",
+  "project_dir": ".project",
+  "tasks": [
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M001",
+        "candidates": [
+          {
+            "base": "a84a6fa62b5a5e462cf06be7a59d2e0e562461dc",
+            "commit": "9e509610a9cfa745a5a1bd3b387148eb1ef0a6e9",
+            "valid": true
+          }
+        ],
+        "head": "24bef2d3fd838daea3cefea459958e170c36d36c",
+        "subject": "T001: devShell\u30fb\u4f9d\u5b58\u30fb\u8cc7\u7523\u53d6\u5f97\u30fbCLI \u306e\u9aa8\u7d44\u307f\u3068\u901f\u5ea6\u8a08\u6e2c\u3092\u4f5c\u308b"
+      },
+      "landed_commit": "9e509610a9cfa745a5a1bd3b387148eb1ef0a6e9",
+      "reasons": [],
+      "task": {
+        "base": "a84a6fa62b5a5e462cf06be7a59d2e0e562461dc",
+        "id": "T001",
+        "status": "done",
+        "task_file": ".project/tasks/T001-foundation-fetch-bench.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M001",
+        "candidates": [
+          {
+            "base": "a14b50bf600a3e960f69dee19ee7089bc5be5f50",
+            "commit": "ce636a8dc5a829d321cf950f8369ed1746aef69f",
+            "valid": true
+          }
+        ],
+        "head": "24bef2d3fd838daea3cefea459958e170c36d36c",
+        "subject": "T002: \u30b3\u30fc\u30d1\u30b9\u524d\u51e6\u7406\uff08\u8aad\u307f\u30fb\u6587\u7bc0\u30fb\u6253\u9375\u5217\u30fb\u9664\u5916\uff09\u3068\u30b5\u30f3\u30d7\u30eb\u30b3\u30fc\u30d1\u30b9\u3092\u4f5c\u308b"
+      },
+      "landed_commit": "ce636a8dc5a829d321cf950f8369ed1746aef69f",
+      "reasons": [],
+      "task": {
+        "base": "a14b50bf600a3e960f69dee19ee7089bc5be5f50",
+        "id": "T002",
+        "status": "done",
+        "task_file": ".project/tasks/T002-corpus-prep.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M001",
+        "candidates": [
+          {
+            "base": "ce636a8dc5a829d321cf950f8369ed1746aef69f",
+            "commit": "9ed42101e0f5cabd425ba6abc58ef003fad844aa",
+            "valid": true
+          }
+        ],
+        "head": "24bef2d3fd838daea3cefea459958e170c36d36c",
+        "subject": "T003: \u5909\u63db\u547c\u3073\u51fa\u3057\u5c64\uff08\u5019\u88dc\u306e\u7d5e\u308a\u8fbc\u307f\u30fb\u63a1\u70b9\u30fb\u6587\u7bc0\u3054\u3068\u306e\u78ba\u4fe1\u5ea6\uff09\u3092\u4f5c\u308b"
+      },
+      "landed_commit": "9ed42101e0f5cabd425ba6abc58ef003fad844aa",
+      "reasons": [],
+      "task": {
+        "base": "ce636a8dc5a829d321cf950f8369ed1746aef69f",
+        "id": "T003",
+        "status": "done",
+        "task_file": ".project/tasks/T003-engine-layer.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M001",
+        "candidates": [
+          {
+            "base": "ea17586b1137c822abfbdf0c0ff26e77929f9bb6",
+            "commit": "0bff472c915b8bff5fefd05eb06cec9b4f618f9d",
+            "valid": true
+          }
+        ],
+        "head": "24bef2d3fd838daea3cefea459958e170c36d36c",
+        "subject": "T004: \u30b5\u30f3\u30d7\u30eb\u3067\u78ba\u4fe1\u5ea6\u306e\u5206\u5e03\u3068\u7d5e\u308a\u8fbc\u307f\u306e\u52b9\u304d\u65b9\u3092\u6e2c\u308a\u3001\u95be\u5024\u306e\u65e2\u5b9a\u5024\u3092\u78ba\u5b9a\u3059\u308b"
+      },
+      "landed_commit": "0bff472c915b8bff5fefd05eb06cec9b4f618f9d",
+      "reasons": [],
+      "task": {
+        "base": "ea17586b1137c822abfbdf0c0ff26e77929f9bb6",
+        "id": "T004",
+        "status": "done",
+        "task_file": ".project/tasks/T004-calibration-spike.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M001",
+        "candidates": [
+          {
+            "base": "1bcd61de0488a3eff412381b0b304666a592369b",
+            "commit": "a1b987c6fb72b5927e2bca87b9bb1e3264c7d0c9",
+            "valid": true
+          }
+        ],
+        "head": "24bef2d3fd838daea3cefea459958e170c36d36c",
+        "subject": "T005: \u6c7a\u5b9a\u3068\u5207\u308a\u96e2\u3057\u306e\u898f\u5247\u3068\u30b7\u30df\u30e5\u30ec\u30fc\u30bf\u30fc\u672c\u4f53\u3092\u4f5c\u308b"
+      },
+      "landed_commit": "a1b987c6fb72b5927e2bca87b9bb1e3264c7d0c9",
+      "reasons": [],
+      "task": {
+        "base": "1bcd61de0488a3eff412381b0b304666a592369b",
+        "id": "T005",
+        "status": "done",
+        "task_file": ".project/tasks/T005-simulator.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M001",
+        "candidates": [
+          {
+            "base": "d44d43b129d53bd96e0eb9d9c15aca7bcf6d3076",
+            "commit": "ae108b3d22d3a1a29aecab3e4e1618da46395fe4",
+            "valid": true
+          }
+        ],
+        "head": "24bef2d3fd838daea3cefea459958e170c36d36c",
+        "subject": "T006: \u8a55\u4fa1\u306e\u4e2d\u6838\uff08\u6307\u6a19\u8868\u30fb\u9664\u5916\u4ef6\u6570\u30fb\u8aa4\u78ba\u5b9a\u4e00\u89a7\uff09\u3092\u4f5c\u308b"
+      },
+      "landed_commit": "ae108b3d22d3a1a29aecab3e4e1618da46395fe4",
+      "reasons": [],
+      "task": {
+        "base": "d44d43b129d53bd96e0eb9d9c15aca7bcf6d3076",
+        "id": "T006",
+        "status": "done",
+        "task_file": ".project/tasks/T006-eval-core.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M001",
+        "candidates": [
+          {
+            "base": "78a7b1fb207b71c3cf4486210b1d9eb0ffe3dd5f",
+            "commit": "a8127ee907a4f3223e7766b350ab70afa0332087",
+            "valid": true
+          }
+        ],
+        "head": "24bef2d3fd838daea3cefea459958e170c36d36c",
+        "subject": "T007: \u8a55\u4fa1\u306e\u8ffd\u52a0\u6bd4\u8f03\u3068\u30b0\u30e9\u30d5\uff08\u30c8\u30ec\u30fc\u30c9\u30aa\u30d5\u66f2\u7dda\u30fb\u53f3\u306e\u6587\u8108\uff09\u3092\u8db3\u3059"
+      },
+      "landed_commit": "a8127ee907a4f3223e7766b350ab70afa0332087",
+      "reasons": [],
+      "task": {
+        "base": "78a7b1fb207b71c3cf4486210b1d9eb0ffe3dd5f",
+        "id": "T007",
+        "status": "done",
+        "task_file": ".project/tasks/T007-eval-comparisons-graphs.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M001",
+        "candidates": [
+          {
+            "base": "31fad30ddb5baf01c3fa7d9273ed683ca670227f",
+            "commit": "bed6e09d2095a286b85f1e3e9d662e0aef4c4dc2",
+            "valid": true
+          }
+        ],
+        "head": "24bef2d3fd838daea3cefea459958e170c36d36c",
+        "subject": "T008: \u5c65\u6b74\u5b66\u7fd2\uff08\u524d\u534a\u3067\u5371\u967a\u8a9e\u30fb\u5373\u6c7a\u5b9a\u8a9e\u3001\u5f8c\u534a\u3067\u52b9\u679c\uff09\u3092\u4f5c\u308b"
+      },
+      "landed_commit": "bed6e09d2095a286b85f1e3e9d662e0aef4c4dc2",
+      "reasons": [],
+      "task": {
+        "base": "31fad30ddb5baf01c3fa7d9273ed683ca670227f",
+        "id": "T008",
+        "status": "done",
+        "task_file": ".project/tasks/T008-history-learning.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M001",
+        "candidates": [
+          {
+            "base": "5a6a737ae282c7a3f97adb12382d1d29cbc41d04",
+            "commit": "fdfcd12c7a9a290ca9b759d0256482cd9aebed4a",
+            "valid": true
+          }
+        ],
+        "head": "24bef2d3fd838daea3cefea459958e170c36d36c",
+        "subject": "T009: README\u30fb\u30e9\u30a4\u30bb\u30f3\u30b9\u30fb\u4e0d\u8db3\u6a5f\u80fd\u306e\u5831\u544a\u3068\u3001\u30b5\u30f3\u30d7\u30eb\u306e\u4e00\u7d9a\u304d\u5b9f\u884c\u30fb\u79d8\u533f\u3068\u901a\u4fe1\u306e\u691c\u67fb\u3092\u307e\u3068\u3081\u308b"
+      },
+      "landed_commit": "fdfcd12c7a9a290ca9b759d0256482cd9aebed4a",
+      "reasons": [],
+      "task": {
+        "base": "5a6a737ae282c7a3f97adb12382d1d29cbc41d04",
+        "id": "T009",
+        "status": "done",
+        "task_file": ".project/tasks/T009-docs-e2e-privacy.md"
+      }
+    }
+  ]
+}
