@@ -1,15 +1,15 @@
 ---
 pipeline: gsd-path/v2
 project: tacitype
-milestone: flush-time-decision-rule
+milestone: sekkai-implicit-commit-skeleton
 phase: shipped
                     # inspect only for brownfield; greenfield starts at define
                     # roadmap only in program flow (CHARTER.md exists)
 status: done
-branch: gsd-path/M003
+branch: gsd-path/M004
                     # the router rebinds before any next-milestone file change
                     # the bound branch is never main; ship integrates it there
-archive: .project/archive/003-flush-time-decision-rule
+archive: .project/archive/004-sekkai-implicit-commit-skeleton
 integration_default: direct
 integration: direct
 integration_source: default
@@ -74,3 +74,27 @@ it on completion. If this file and the artifacts disagree, the artifacts win
 - 2026-11-28 — ship — build done; final review pending
 - 2026-11-28 — ship — final gate passed; shipping approval pending
 - 2026-11-28 — shipped — archive preflight passed; shipment recorded
+- 2026-11-28 — inspect — next milestone bound — base ee34e31a814d5c133dec673063de1b8b3bfb0def, previous archive .project/archive/003-flush-time-decision-rule, ship 355eb88, integration ee34e31a814d5c133dec673063de1b8b3bfb0def
+- 2026-11-28 — inspect — inspection artifacts passed
+- 2026-11-28 — define — definition started
+- 2026-11-28 — define — program charter approved
+- 2026-11-28 — research — research started
+- 2026-11-28 — research — research complete — manifest .project/research/RESEARCH.md; dispatched domain, stack, pitfalls, capability-map; skipped similar; 5 questions
+- 2026-11-28 — decide — decision synthesis started
+- 2026-11-28 — decide — decision synthesis complete — .project/SYNTHESIS.md (program scope, 11 decisions)
+- 2026-11-28 — roadmap — roadmap started
+- 2026-11-28 — roadmap — program roadmap approved
+- 2026-11-28 — define — definition started
+- 2026-11-28 — define — milestone intent approved
+- 2026-11-28 — define — member repository created after user approval ("sekkai を作成して登録"): https://github.com/YuSabo90002/sekkai public, root commit e9c02cabf85b1d70bb4f05fcf9c89f1601b67afe tree 37ff47ba54b9b2f72735555f460f06c08749ea3c = upstream aff073b tree; registered in .project/MEMBERS.md (main, direct)
+- 2026-11-28 — plan — planning started
+- 2026-11-28 — plan — plan approved
+- 2026-11-28 — build — build started
+- 2026-11-28 — build — plan defect repaired: T001 files gains scripts/uninstall.ps1 (Approach scripts/*.ps1 and AC7 require it); NEEDS-ORCHESTRATOR answered (a)
+- 2026-11-28 — build — plan defect repaired: T001/T004 Interface contract name scan exempts $out/share/sekkai/licenses/sweet-ime.txt (attribution, not an install name); NEEDS-ORCHESTRATOR answered (a)
+- 2026-11-28 — build — plan defect repaired: T001/T004/T005/T006 Verify ends with git reset -q (staged deletions break the member landing pathspec add)
+- 2026-11-28 — build — plan defect repaired: T006 Approach absence list names update.rs as text (path removed by T001)
+- 2026-11-28 — build — plan defect repaired: T006 Approach absence list names files removed by T005 as text
+- 2026-11-28 — ship — build done; final review pending
+- 2026-11-29 — ship — final gate passed; shipping approval pending
+- 2026-11-29 — shipped — archive preflight passed; shipment recorded

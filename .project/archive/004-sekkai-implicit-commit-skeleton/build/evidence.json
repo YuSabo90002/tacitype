@@ -1,0 +1,152 @@
+{
+  "canonical_project_dir": ".project",
+  "command": "verify-landed",
+  "head": "951d8fd17ddc9819a5c372734d8083485ac2f00a",
+  "project_dir": ".project",
+  "tasks": [
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M004",
+        "candidates": [
+          {
+            "base": "6b6456faafa06f16d5267a20a1509b83347ef0ec",
+            "commit": "07abb0b6dce8e0a650d4f74c8131680650fd327a",
+            "valid": true
+          }
+        ],
+        "head": "951d8fd17ddc9819a5c372734d8083485ac2f00a",
+        "subject": "T001: \u7bc4\u56f2\u5916\u306e\u30af\u30ec\u30fc\u30c8\u3068\u8a2d\u5b9a\u753b\u9762\u30fbcurl \u3092\u5916\u3057\u3001sekkai \u306e\u540d\u524d\u3067 Nix flake \u304b\u3089 fcitx5 addon \u3068 zenz \u306e\u30e2\u30c7\u30eb\u3092\u4f5c\u308b"
+      },
+      "landed_commit": "07abb0b6dce8e0a650d4f74c8131680650fd327a",
+      "reasons": [],
+      "task": {
+        "base": "6b6456faafa06f16d5267a20a1509b83347ef0ec",
+        "id": "T001",
+        "status": "done",
+        "task_file": ".project/tasks/T001-foundation-nix-rename.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M004",
+        "candidates": [
+          {
+            "base": "9f092672edec42de9913efac068da18cd031ac06",
+            "commit": "318a548151a1b7c31306c6a01a1e5069338bd421",
+            "valid": true
+          }
+        ],
+        "head": "951d8fd17ddc9819a5c372734d8083485ac2f00a",
+        "subject": "T002: \u5171\u6709\u30af\u30ec\u30fc\u30c8 sekkai-rule \u306b Judge\u30fbEngine\u30fblogic \u3068\u898f\u5247\u306e\u4e2d\u5fc3\u3092\u79fb\u3057\u3001\u53f3\u306e\u5165\u529b\u6e08\u307f\u6587\u7bc0\u306e\u6570\u3092\u547c\u3073\u51fa\u3057\u5074\u304b\u3089\u53d7\u3051\u53d6\u308b"
+      },
+      "landed_commit": "318a548151a1b7c31306c6a01a1e5069338bd421",
+      "reasons": [],
+      "task": {
+        "base": "9f092672edec42de9913efac068da18cd031ac06",
+        "id": "T002",
+        "status": "done",
+        "task_file": ".project/tasks/T002-shared-rule-crate.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M004",
+        "candidates": [
+          {
+            "base": "d4148c7f8cca7d25e51bca9545f2f55be0237825",
+            "commit": "730a5583b80807387df5721a114237ec1cf308ca",
+            "valid": true
+          }
+        ],
+        "head": "951d8fd17ddc9819a5c372734d8083485ac2f00a",
+        "subject": "T003: \u6697\u9ed9\u78ba\u5b9a\u306e\u6700\u5c0f\u306e\u72b6\u614b\u6a5f\u68b0 sekkai-input \u3092\u4f5c\u308a\u3001M001 \u306e\u30ad\u30fc\u52d5\u4f5c\u3068\u7aef\u306e\u88c1\u5b9a\u3092\u6a21\u64ec\u306e\u5224\u5b9a\u5668\u3067\u56fa\u5b9a\u3059\u308b"
+      },
+      "landed_commit": "730a5583b80807387df5721a114237ec1cf308ca",
+      "reasons": [],
+      "task": {
+        "base": "d4148c7f8cca7d25e51bca9545f2f55be0237825",
+        "id": "T003",
+        "status": "done",
+        "task_file": ".project/tasks/T003-implicit-commit-machine.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M004",
+        "candidates": [
+          {
+            "base": "97338dd5b9046a7fed6a43bff5bd93ed02251f0d",
+            "commit": "7134f3dbba7abcd077c518f86d801e1720d263cc",
+            "valid": true
+          }
+        ],
+        "head": "951d8fd17ddc9819a5c372734d8083485ac2f00a",
+        "subject": "T004: SweetContext.session \u3092\u65b0\u3057\u3044\u72b6\u614b\u6a5f\u68b0\u306b\u66ff\u3048\u3001\u5224\u5b9a\u3092\u4f5c\u696d\u30b9\u30ec\u30c3\u30c9\u304b\u3089\u4e3b\u30eb\u30fc\u30d7\u306b\u623b\u3057\u3001\u5b9f\u7269\u306e addon \u306e\u78ba\u8a8d\u3068\u624b\u9806\u66f8\u3092\u4f5c\u308b"
+      },
+      "landed_commit": "7134f3dbba7abcd077c518f86d801e1720d263cc",
+      "reasons": [],
+      "task": {
+        "base": "97338dd5b9046a7fed6a43bff5bd93ed02251f0d",
+        "id": "T004",
+        "status": "done",
+        "task_file": ".project/tasks/T004-fcitx5-integration-async.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M004",
+        "candidates": [
+          {
+            "base": "f305370121fa1e9a07b02f7bb5270ba0cfe2d4ee",
+            "commit": "cd2de029e3eab7aa0960deafdd00f1c48a5c2bba",
+            "valid": true
+          }
+        ],
+        "head": "951d8fd17ddc9819a5c372734d8083485ac2f00a",
+        "subject": "T005: \u547c\u3073\u51fa\u3057\u5143\u306e\u306a\u304f\u306a\u3063\u305f\u65e7 Session \u3068\u305d\u306e\u30c6\u30b9\u30c8\u30fbsimeji\u30fbreports.rs\u30fb\u8449\u306e\u30e2\u30b8\u30e5\u30fc\u30eb\u3092 sweet-engine \u304b\u3089\u524a\u9664\u3059\u308b"
+      },
+      "landed_commit": "cd2de029e3eab7aa0960deafdd00f1c48a5c2bba",
+      "reasons": [],
+      "task": {
+        "base": "f305370121fa1e9a07b02f7bb5270ba0cfe2d4ee",
+        "id": "T005",
+        "status": "done",
+        "task_file": ".project/tasks/T005-remove-old-session.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M004",
+        "candidates": [
+          {
+            "base": "4128cd4fed36a77f6aa7fa2b9c170781a61535e8",
+            "commit": "a0b6699e6f53ecf7b1c2cdb7cc3a5a4ab1bb1015",
+            "valid": true
+          }
+        ],
+        "head": "951d8fd17ddc9819a5c372734d8083485ac2f00a",
+        "subject": "T006: sekkai \u306e\u79d8\u533f\u691c\u67fb\uff085 \u691c\u67fb\uff09\u3068\u8a31\u53ef\u30ea\u30b9\u30c8\u3092\u65b0\u3057\u304f\u4f5c\u308a\u3001\u9055\u53cd\u3092\u4ed5\u8fbc\u3093\u3060\u5199\u3057\u3067\u843d\u3061\u308b\u3053\u3068\u3092\u56fa\u5b9a\u3059\u308b"
+      },
+      "landed_commit": "a0b6699e6f53ecf7b1c2cdb7cc3a5a4ab1bb1015",
+      "reasons": [],
+      "task": {
+        "base": "4128cd4fed36a77f6aa7fa2b9c170781a61535e8",
+        "id": "T006",
+        "status": "done",
+        "task_file": ".project/tasks/T006-sekkai-privacy-check.md"
+      }
+    }
+  ]
+}
