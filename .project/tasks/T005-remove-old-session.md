@@ -3,12 +3,12 @@ id: T005
 title: 呼び出し元のなくなった旧 Session とそのテスト・simeji・reports.rs・葉のモジュールを sweet-engine から削除する
 wave: 2
 deps: [T001, T004]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T005
+base: f305370121fa1e9a07b02f7bb5270ba0cfe2d4ee
+member_base: db1a5ab7af8fa0d6d6d4027b28ff899b5d97a9e8
 worktree: null
 task_branch: null
-member_base: null
 repo: sekkai
 files:
   - crates/engine/src
@@ -60,3 +60,51 @@ Heavy: no
 ## Log
 
 - 2026-11-28 — created by planner
+- 2026-11-28 — coder: deleted `crates/engine/src/session.rs`, `crates/engine/src/session/` (conversion/live/options/url), `crates/engine/tests/session.rs`, `simeji.rs`, `reports.rs`, `live.rs` (LiveConversionWorker), `keymap.rs`, and the examples using the old `Session` (`keystroke_bench.rs`, `live_trace.rs`). Leaf modules found by `git grep` from the kept modules and `crates/{cli,dictc,zenz,rule,input,fcitx5}` and deleted: `typo.rs` (used only by examples `typo_eval.rs`/`typo_probe.rs`, also deleted), `app_modes.rs` and `theme.rs` (used only by `paths.rs` load/save functions, removed). Kept with reason: `learning` (`converter.rs` `use crate::learning::UserHistory`), `user_dict` (`converter.rs` and `converter/extras.rs` `pos_feature`; `crates/cli/src/main.rs` `UserDictionary::with_file`), `special` (`converter/lattice.rs` `is_ephemeral_candidate`), `number` (`converter/extras.rs` `parse_prefixes`/`to_kanji`/`to_arabic_big`), `text_file` (`paths::read_romaji_table`), `word_keys` (`english.rs`, `build.rs`), `romaji_probe.rs` example (romaji only). `Options`: deleted with `session/options.rs`, and `Converter::apply_options` deleted with it (no caller after T004; smaller diff than moving `Options`); `Converter::new`/`configure`/`set_english_words`/`convert`/`segment_candidates` and `Dictionary` API unchanged. `paths.rs`: removed theme, history/reports/user_dict files, `with_user_data`, options, app modes, keymap and `reset_keymap`; `config_dir`/`data_dir`/`config_file` unchanged. `std::process::id()` in temp-file names (`paths.rs` romaji save, `learning.rs`, `user_dict.rs` incl. their tests) replaced by a new `pub(crate) text_file::unique_suffix()` (time in ns + counter) so AC2's `std::process` search is empty. Remaining dead-code warnings (11, e.g. `special::bracket_candidate`, `lattice` cost-lattice/typo helpers, `english` spelling helpers) are callers lost with `Session`/`typo`; left in place (no adjacent cleanup), build passes. `Cargo.toml`/`Cargo.lock` unchanged.
+- 2026-11-28 — coder Verify: task Verify exit 0 (`cargo test --workspace --locked --release` all ok, 0 failed; path checks and `pub struct Session` grep empty). AC2 grep (`simeji|curl|Command::new|std::process|std::net` over crates/engine/src Rust) 0 hits. T001 regression Verify exit 0 (nix build ok, check-nix-output ok, check-provenance ok, paths_sekkai 1 passed, flake.lock unchanged). Removed ignored `target/`. Index clean.
+- 2026-11-28 — orchestrator Verify (isolate gsd-path-task/tacitype-T005): pass, exit 0; output tail:
+  ```
+       Running tests/stale.rs (target/release/deps/stale-e3daa8cc011e76a2)
+       Running unittests src/lib.rs (target/release/deps/sekkai_rule-659057f7648d3771)
+       Running tests/engine_model.rs (target/release/deps/engine_model-69538aef4e9f3c70)
+       Running tests/logic.rs (target/release/deps/logic-9cb8f7b3b9b41c13)
+       Running tests/rule_core.rs (target/release/deps/rule_core-2dde65f4de558045)
+       Running unittests src/main.rs (target/release/deps/sweet_cli-c859c95792a63118)
+       Running unittests src/main.rs (target/release/deps/sweet_dictc-92304daa05d05eee)
+       Running unittests src/lib.rs (target/release/deps/sweet_engine-f0a3a4dbc5e7f9cc)
+       Running tests/paths_sekkai.rs (target/release/deps/paths_sekkai-15b33c34666b028e)
+       Running tests/romaji_table.rs (target/release/deps/romaji_table-2247b64cd21ff6aa)
+       Running unittests src/lib.rs (target/release/deps/sweet_fcitx5-22ee83e4d62df899)
+       Running tests/worker.rs (target/release/deps/worker-a678c491f564f602)
+       Running unittests src/lib.rs (target/release/deps/sweet_zenz-d1cb4b0d92585702)
+       Running unittests src/bin/sweet-zenz-pack.rs (target/release/deps/sweet_zenz_pack-e56aed490224f104)
+       Running tests/tokenizer.rs (target/release/deps/tokenizer-982c5b933cb0be32)
+     Doc-tests sekkai_input
+     Doc-tests sekkai_rule
+     Doc-tests sweet_engine
+     Doc-tests sweet_fcitx5
+     Doc-tests sweet_zenz
+  ```
+- 2026-11-28 — orchestrator regression Verify of T001 (isolate gsd-path-task/tacitype-T005): pass, exit 0; output tail:
+  ```
+     --> crates/engine/src/english.rs:188:15
+      |
+  188 | pub(crate) fn has_bundled_part(text: &str) -> bool {
+      |               ^^^^^^^^^^^^^^^^
+  
+  warning: function `display_romaji` is never used
+     --> crates/engine/src/romaji.rs:382:15
+      |
+  382 | pub(crate) fn display_romaji(reading: &str) -> String {
+      |               ^^^^^^^^^^^^^^
+  
+  warning: function `bracket_candidate` is never used
+   --> crates/engine/src/special.rs:5:15
+    |
+  5 | pub(crate) fn bracket_candidate(reading: &str) -> Option<&'static str> {
+    |               ^^^^^^^^^^^^^^^^^
+  
+  warning: `sweet-engine` (lib) generated 11 warnings
+      Finished `release` profile [optimized + debuginfo] target(s) in 3.93s
+       Running tests/paths_sekkai.rs (target/release/deps/paths_sekkai-38fcb1a0184746be)
+  ```
