@@ -3,9 +3,9 @@ id: T004
 title: README の決定・切り離しの説明を新規則に合わせ、sweet-zenz の左文脈 40 文字の制限を docs に記録する
 wave: 2
 deps: [T002, T003]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T004
+base: ede47b86a5dd2f11a0253e8cd6c8534d28e66ccf
 worktree: null
 task_branch: null
 files:
@@ -65,3 +65,27 @@ Heavy: yes
 ## Log
 
 - 2026-11-28 — created by planner
+- 2026-11-28 — build_T004（ready）：Preflight ok（files 3 件・SC4・Interface contract の T002/T005 記述・Verify のパスを確認。MAX_CONTEXT_CHARS は sweet-ime aff073b crates/zenz/src/lib.rs:25、使用は `prompt` の L82–96 を依存ソースで確認）。README：「背景」の決定・切り離しを新規則（preedit の表記は判定ごとに決まり直す／右の入りきった正解文節 `hold` 個以上と同じ判定での閾値・一致・保留条件、欠ければ右も流れない／左の文脈は流し済みの文字列を文頭から段落の切れ目まで、ただし sweet-zenz で直近 40 文字に切り詰め／句点類・段落末は M002 と同じ、長さ等では流さない）に書き換え、M002 の規則は `rule = "m002"`／`--rule m002`。打鍵の再現の段落に `--step bunsetsu --rule m002`（M001 方式）。sim・eval・learn のコマンド行に `--rule m003|m002`・`--right-reading preedit|completed`、sim に `steps.jsonl` の `flushes`（`start`・`end`・`right_done`・`margin`（+∞ は文字列 `"inf"`、判定の値なしは `null`）・`forced`）、eval の hold.csv 行に新規則で `detected_in_grace` が 0、learn に即決定語の扱い（E5）。「設定と既定値」に `rule`・`right_reading`（既定 preedit、docs/public-corpus.md の部分集合の決め方）・`hold`・`right_context`（新規則では判定の読みに使わない）・同音語保留（`right_context = 0` のときだけ効く）・左の文脈の 40 文字と、正解の文節境界で数える近似（IME が知り得ない、`completed` は推論の右端も正解境界）を追記。#11・#12 の文とサンプル実行ブロックは不変。docs/sweet-ime-gaps.md「その他の観察」に 40 文字の切り詰めと長い文で「左は文頭から」と一致しないことを追記（「手を入れた箇所：なし」は不変）。scripts/check-docs.sh に README の M003 の need 14 件・古い切り離しの文の reject、GAPS の need 3 件を追加（既存は不変）。負の確認：README の `--rule m002` を消した写しで NG・exit 1、古い文を足した写しで reject の NG・exit 1。Verify（task の Verify コマンドそのまま）：exit 0 — sample-run: ok（出力 22 件）、check-docs: ok、check-privacy（generated）すべて ok。
+- 2026-11-28 — orchestrator Verify (sidecar gsd-path-verify/task-t004-verify): pass, exit 0; output tail:
+  ```
+  eval: tradeoff 7/17
+  eval: tradeoff 8/17
+  eval: tradeoff 9/17
+  eval: tradeoff 10/17
+  eval: tradeoff 11/17
+  eval: tradeoff 12/17
+  eval: tradeoff 13/17
+  eval: tradeoff 14/17
+  eval: tradeoff 15/17
+  eval: tradeoff 16/17
+  eval: tradeoff 17/17
+  sample-run: ok — sim・eval・learn の出力 22 件がそろいました
+  check-docs: ok
+  check-privacy: ok git status --untracked-files=all に生成物・資産のパスはない（CHECK_PRIVACY_SCOPE=generated）
+  check-privacy: ok git ls-files に辞書・モデル・派生物・出力のファイルはない
+  check-privacy: ok src/・examples/ に std::net・ソケット・HTTP クライアント・Command::new はない
+  check-privacy: ok src/・examples/ に Session・simeji の参照はない
+  check-privacy: ok 依存の木に reqwest・ureq・hyper・curl・isahc はない
+  check-privacy: ok 依存のソースの外部コマンド・通信・動的ロードの箇所は許可リストと一致（11 件）
+  check-privacy: すべて ok
+  ```

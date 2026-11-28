@@ -6,10 +6,22 @@
 ## 背景
 
 SKK 系の「前から組み上げ、次の入力を始めれば前が確定する（暗黙の確定）」操作感と、
-ニューラルかな漢字変換（zenz）の文脈理解を両立させる入力方式を考えている。仕組みは二層:
+ニューラルかな漢字変換（zenz）の文脈理解を両立させる入力方式を考えている。仕組みは「流す時点で決める」規則（M003、既定）:
 
-- **決定**: エンジンが確信した文節を、ひらがなから漢字に変える。迷う文節はひらがなのまま保留する。
-- **切り離し**: 決定済みの文節は、後ろに N 文節（既定 3）入力された時点で preedit の左端から流れる（確定する）。
+- **preedit の表記**: preedit の各文節は、判定のたびに preedit 全体の変換で表記が決まり直す。preedit の中の漢字は仮の表示で、
+  流すまでは表記も区切りも変わってよい。
+- **決定と切り離し**: preedit のいちばん左の文節は、同じ判定で次の 2 つを満たしたときだけ preedit の左端から流れる（確定する）。
+  1 つ目は、その文節より右に読みが入りきった正解文節が `hold` 個（既定 3）以上あること（入力中の文節は数えない）。
+  2 つ目は、その判定で確信が閾値以上で、下書きと zenz が一致し、有効な保留条件に当たらないこと。
+  どちらかが欠ければその文節は流れず、その右の文節も流れない（以後の判定のたびに評価し直す）。条件を満たす文節が
+  左から続けば、同じ判定でまとめて流れる。流した文字列は以後変わらない。
+- **左の文脈**: 決定の判定には、流し済みの文字列を左の文脈として文頭から（段落の切れ目まで）渡す。ただし sweet-zenz の内部で
+  直近 40 文字に切り詰められるので、長い文では文頭からにならない（[docs/sweet-ime-gaps.md](docs/sweet-ime-gaps.md)「その他の観察」）。
+- **強制の流し**: 句点類の後は preedit の保留をすべて決定して次の入力で流し、段落末では全部流して左の文脈を消す
+  （M002 と同じ）。preedit の長さ・文字数・文節数・時間を理由に、閾値に届かない文節が流れることはない。
+
+M002 の規則（決定した文節の表記をその場で固定し、決定のあと正解文節が `hold` 個入ったら流す）は、設定ファイルの
+`rule = "m002"` か CLI の `--rule m002` で選べる。
 
 この方式が実用になるか（誤確定をほぼゼロに保ったまま、どれだけ早く流せるか）は
 作ってみるまで分からない。tacitype は、自分の書いた文章を正解として打鍵を再現し、
@@ -19,9 +31,11 @@ SKK 系の「前から組み上げ、次の入力を始めれば前が確定す�
 1 打鍵ずつ入力し、打鍵ごとに preedit の読み（かなに変換済みの部分）を伸ばす。打ちかけのローマ字
 （`k`・`ky`、次の打鍵で「ん」か な行かが決まる `n`、重ね子音の 1 打鍵目など）は未変換のまま残し、エンジンには渡さない。
 読みが変わった打鍵の後にだけ判定し、決定と流しの規則を適用する。読みが変わらない打鍵も 1 ステップとして記録するが、
-判定はしない（`steps.jsonl` の `judged` が `false`）。したがって文節の途中（打ちかけ）での決定・流しも起きて数えられる。
+判定はしない（`steps.jsonl` の `judged` が `false`）。したがって打ちかけの読みを含む preedit での判定・流しも起きて数えられる
+（新規則では、流れる文節の右に入りきった正解文節が `hold` 個以上あることが条件）。
 M001 の進め方（正解文節 1 つ分の読みをまとめて足す文節単位）は、設定ファイルの `step = "bunsetsu"` か
-CLI の `--step bunsetsu` で選べる。
+CLI の `--step bunsetsu` で選べる。文節単位でも既定の規則は新規則なので、M001 方式（文節単位・M001 と同じ決定と流し）を
+そのまま再現するには `--step bunsetsu --rule m002` と指定する。
 
 変換は [sweet-ime](https://github.com/frost-1256/sweet-ime)
 の `sweet-engine`（辞書による下書き）と `sweet-zenz`（zenz v3.1 による採点）をそのまま使う。
@@ -165,12 +179,16 @@ target/release/tacitype prep <INPUT>... [--out out/prep/corpus.jsonl] [--romaji 
 ### `tacitype sim` — 決定と切り離しのシミュレーション
 
 ```bash
-target/release/tacitype sim [--corpus out/prep/corpus.jsonl] [--config config/default.toml] [--model xsmall|small] [--step keystroke|bunsetsu] [--romaji config/romaji.tsv] [--out out/sim]
+target/release/tacitype sim [--corpus out/prep/corpus.jsonl] [--config config/default.toml] [--model xsmall|small] [--step keystroke|bunsetsu] [--rule m003|m002] [--right-reading preedit|completed] [--romaji config/romaji.tsv] [--out out/sim]
 ```
 
 既定の打鍵単位（`--step keystroke`）では、文ごとに正解文節の打鍵列を `--romaji` のローマ字表で 1 打鍵ずつかなにし、
 読みが変わった打鍵の後に決定と切り離しの規則を適用する（「背景」を参照）。`--step bunsetsu` では M001 と同じく
-正解文節を一つずつ入力し、各ステップで規則を適用する。`--step` は設定ファイルの `step` を、`--model` は `model` を上書きする。
+正解文節を一つずつ入力し、各ステップで規則を適用する（新規則では、いま足した文節も入りきった正解文節に数える）。
+`--step` は設定ファイルの `step` を、`--rule` は `rule` を、`--right-reading` は `right_reading` を、`--model` は `model` を上書きする。
+`--rule m003`（既定）は「背景」の流す時点で決める規則、`--rule m002` は M002 の規則。`--right-reading` は新規則で判定に使う読みで、
+`preedit`（既定。preedit 全体、打ちかけの読みを含む）か `completed`（入りきった最後の正解文節の終わりまで）。
+M001 方式の再現は `--step bunsetsu --rule m002`。
 ローマ字表は `prep` に渡したものと同じにする。`--out` に
 `log.jsonl`（文節ログ）・`gold.jsonl`（正解文節ごとの結果）・`steps.jsonl`（ステップごとの再評価時間など）・
 `run.json`（設定・モデル・CPU・件数）を書く。
@@ -181,11 +199,16 @@ target/release/tacitype sim [--corpus out/prep/corpus.jsonl] [--config config/de
   `elapsed_us`（再評価時間）・`memo` を持つ。`gold.jsonl` の各行には、文節の読みが入りきったステップ `complete_step` と、
   その文節の全文字が流れたステップ `chars_flushed_step` が加わる。
 - 文節単位の `steps.jsonl`・`gold.jsonl` は M001 の形のまま（打鍵のフィールドを出さない）。
+- 新規則（`rule = "m003"`）の `steps.jsonl` では、流しのあった行にだけ `flushes`（流れた順の配列）が加わる。各要素は
+  `start`・`end`（流れた文節の、文の読みでのバイト位置。`log.jsonl` の文節と同じ）・`right_done`（流した判定での、
+  その文節より右の入りきった正解文節の数）・`margin`（その判定の margin、nats。対抗候補がなく +∞ のときは文字列 `"inf"`、
+  強制の流しで判定の値がなければ `null`）・`forced`（句点類・段落末による強制の流しなら `true`）。強制でない流しは
+  `right_done` が `hold` 以上、`margin` が閾値以上になる。`--rule m002` の行には `flushes` は現れない（M002 の形のまま）。
 
 ### `tacitype eval` — 指標表・追加比較・グラフ・誤確定一覧
 
 ```bash
-target/release/tacitype eval [--corpus out/prep/corpus.jsonl] [--config config/default.toml] [--model xsmall|small] [--step keystroke|bunsetsu] [--romaji config/romaji.tsv] [--sweep-limit 500] [--out out/eval]
+target/release/tacitype eval [--corpus out/prep/corpus.jsonl] [--config config/default.toml] [--model xsmall|small] [--step keystroke|bunsetsu] [--rule m003|m002] [--right-reading preedit|completed] [--romaji config/romaji.tsv] [--sweep-limit 500] [--out out/eval]
 ```
 
 打鍵単位でも文節単位でも、早期確定・誤確定は正解側の文節を単位に数え、表記は NFC 後の完全一致で正誤を判定する。
@@ -203,7 +226,7 @@ target/release/tacitype eval [--corpus out/prep/corpus.jsonl] [--config config/d
 | `exclusions.csv` | 除外の理由別件数と合計 |
 | `misdecisions.csv` | 誤確定した文節の一覧（入力順） |
 | `log.jsonl`・`gold.jsonl`・`steps.jsonl` | 主設定の実行の記録（sim と同じ形） |
-| `hold.csv` | 保留数 1・2・3 別の流れた誤り率・平均 preedit 長・猶予中に検出できた誤り・猶予後に流れた誤り |
+| `hold.csv` | 保留数 1・2・3 別の流れた誤り率・平均 preedit 長・猶予中に検出できた誤り・猶予後に流れた誤り。新規則では流すまで表記を固定せず猶予中の検出もないので、`detected_in_grace` は 0（流れた誤りはすべて `undetected_after_grace`） |
 | `comma.csv` | 読点の扱い 2 通り（`plain`・`period`）の比較 |
 | `boundary.csv` | 区切りの正解率（下書きのみ／zenz 検証あり） |
 | `candidates.csv` | 候補一覧に正解が含まれる率 |
@@ -225,26 +248,46 @@ small は xsmall の数倍遅い。
 ### `tacitype learn` — 履歴学習
 
 ```bash
-target/release/tacitype learn [--corpus out/prep/corpus.jsonl] [--config config/default.toml] [--model xsmall|small] [--step keystroke|bunsetsu] [--romaji config/romaji.tsv] [--out out/learn]
+target/release/tacitype learn [--corpus out/prep/corpus.jsonl] [--config config/default.toml] [--model xsmall|small] [--step keystroke|bunsetsu] [--rule m003|m002] [--right-reading preedit|completed] [--romaji config/romaji.tsv] [--out out/learn]
 ```
 
 時系列の前半（正解文節数の累計が半分に達した文まで）で危険語と即決定語の集合を作り、後半の文だけで
-学習あり／なしの指標を比べる。`--step`・`--romaji` は sim と同じ。`--out` に `compare.csv`（`learn_off`・`learn_on` の 2 行、
+学習あり／なしの指標を比べる。`--step`・`--rule`・`--right-reading`・`--romaji` は sim と同じ。新規則では、文節が流しの条件を
+満たして流れた判定を決定とみなして即決定語を数える。即決定語は閾値と同音語保留を飛ばすが、右に入りきった正解文節が
+`hold` 個以上という流す条件は他の文節と同じ。`--out` に `compare.csv`（`learn_off`・`learn_on` の 2 行、
 列は `metrics.csv` と同じで、打鍵単位なら打鍵の列を含む）と
 `sets.json`（分割位置・件数・危険語・即決定語）を書く。
 
 ## 設定と既定値
 
-設定ファイルは `config/default.toml`（進め方 `step`（`"keystroke"` が既定、`"bunsetsu"` で M001 の文節単位）、確信の閾値 `threshold_nats`、同音語保留の「有力」線引き `strong_nats`、
+設定ファイルは `config/default.toml`（進め方 `step`（`"keystroke"` が既定、`"bunsetsu"` で M001 の文節単位）、規則 `rule`、
+新規則で判定に使う読み `right_reading`、確信の閾値 `threshold_nats`、同音語保留の「有力」線引き `strong_nats`、
 保留数 `hold`、右の文脈 `right_context`、読点の扱い `comma`、保留条件 4 種の ON/OFF、候補数、学習のしきい値、モデル）。
+
+- `rule`（トップレベル）: `"m003"`（既定。流す時点で決める規則、「背景」を参照）か `"m002"`（M002 の規則）。CLI の `--rule` で上書きする。
+- `right_reading`（トップレベル）: 新規則で判定に使う読み。`"preedit"`（既定。preedit 全体、打ちかけの読みを含む）か
+  `"completed"`（入りきった最後の正解文節の終わりまで切り、入力中の文節を推論に入れない）。CLI の `--right-reading` で上書きする。
+  既定は Tatoeba の部分集合で両方を測って決めた（両案の Wilson 区間が重なったので速い `preedit`。
+  [docs/public-corpus.md](docs/public-corpus.md)「右の読みの 2 案（部分集合）」）。`rule = "m002"` では使わない。
+- `hold`: 新規則では、流す文節より右に要る、読みが入りきった正解文節の数（既定 3）。`rule = "m002"` では、決定のあと流すまでに入る正解文節の数。
+- `right_context`: 新規則では判定の読みに使わない（判定の読みは `right_reading` で決まる）。値は同音語保留の式と
+  `rule = "m002"` の決定で使い、`metrics.csv` の列には設定値がそのまま出る。
+- 同音語保留: 「右に使える文節がない」の式は `right_context` の設定値で評価する。新規則では流しの候補の右に必ずエンジン文節が
+  あるので、`right_context = 0` のときだけ効き、既定（`right_context = 3`）では流しを変えない。
+- 左の文脈: 流し済みの文字列を文頭から（段落の切れ目まで）zenz の採点に渡すが、sweet-zenz の内部で直近 40 文字に
+  切り詰められる（`MAX_CONTEXT_CHARS`、[docs/sweet-ime-gaps.md](docs/sweet-ime-gaps.md)）。下書きには左の文脈を渡さない。
 既定値の根拠（サンプルで測った margin の分布、閾値の掃引、再評価時間）は
 [docs/calibration.md](docs/calibration.md) にある。再現は
 `cargo run --release --example calibrate -- samples --out out/calibration`。
 主設定のモデルは xsmall（small は左文脈 40 文字で p95 が 50 ms を超えたため）。
 
-既定値（閾値 3.0・strong 1.39・保留数 3 など）は M001 のまま、打鍵単位でも変えていない。保留数 `hold` と延長の判定は、
-打鍵単位でも「読みが入りきった正解文節の数」で数える（`hold = 3` は M001 と同じ 3 文節の意味）。実際の IME は
-正解の文節の区切りを知らないので、これは楽な側の近似である。
+既定値（閾値 3.0・strong 1.39・保留数 3 など）は M001 のまま、打鍵単位でも新規則でも変えていない。保留数 `hold` と延長の判定は、
+打鍵単位でも「読みが入りきった正解文節の数」で数える（`hold = 3` は M001 と同じ 3 文節の意味）。
+
+**正解の文節境界で数える近似**: 新規則の「右の入力済み文節」も、正解の文節境界で数えている（流す文節の終わり以降に始まり、
+読みが入りきった正解文節の数）。実際の IME は正解の文節の区切りを知り得ないので、これは楽な側の近似であり、
+公開例文や samples の数字は実際の IME で実現できる値ではない（実際より良く出る）。`right_reading = "completed"` では、
+推論に使う読みの右端も正解の文節境界で切るので、その分も同じ近似になる。
 
 ## 公開例文で測る
 

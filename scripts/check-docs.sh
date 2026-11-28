@@ -3,7 +3,9 @@
 # how to run each command, the pinned sources and their licences, and the report of
 # what the sweet-ime crates lacked and what was changed in them, plus the M002 items
 # (keystroke/bunsetsu step, --sweep-limit, the public-corpus procedure, the zenz model
-# cards, the privacy-check allowlist). It also fails when stale text that the docs audit
+# cards, the privacy-check allowlist) and the M003 items (the flush-time rule, rule and
+# right-reading selection, flush records, the gold-boundary approximation, and the
+# sweet-zenz 40-char left-context limit). It also fails when stale text that the docs audit
 # ruled wrong is still present (checked only in the file it was found in). Exits 1 if
 # any check fails.
 #
@@ -57,6 +59,23 @@ need "$README" "Tatoeba のライセンス" "CC BY 2.0 FR"
 need "$README" "秘匿検査の許可リスト" "scripts/privacy-allowlist.tsv"
 reject "$README" "検査範囲より広い言い方" "依存の木にネットワークの手段"
 
+# --- README: M003 (flush-time rule, rule selection, right reading, flush records) ----
+need "$README" "M002 の規則の設定" 'rule = "m002"'
+need "$README" "M002 の規則の CLI" "--rule m002"
+need "$README" "判定に使う右の読みの設定" "right_reading"
+need "$README" "判定に使う右の読みの CLI" "--right-reading preedit|completed"
+need "$README" "M001 方式の再現" "--step bunsetsu --rule m002"
+need "$README" "流す条件（右の入りきった正解文節）" "読みが入りきった正解文節が \`hold\` 個（既定 3）以上"
+need "$README" "流しの記録" "\`flushes\`"
+need "$README" "margin が +∞ の書き方" '文字列 `"inf"`'
+need "$README" "新規則での right_context" "新規則では判定の読みに使わない"
+need "$README" "新規則での同音語保留" "\`right_context = 0\` のときだけ効き"
+need "$README" "新規則での hold.csv の検出列" "\`detected_in_grace\` は 0"
+need "$README" "正解境界の近似" "正解の文節境界で数えている"
+need "$README" "completed の推論の右端" "推論に使う読みの右端も正解の文節境界で切る"
+need "$README" "左の文脈の 40 文字の切り詰め" "直近 40 文字に切り詰められる"
+reject "$README" "古い切り離しの文" "決定済みの文節は、後ろに N 文節（既定 3）入力された時点で"
+
 # --- README: sources and licences -----------------------------------------------
 need "$README" "sweet-ime の commit" "aff073b69154d25b11965e54181141508e1abb9c"
 need "$README" "MIT" "MIT"
@@ -86,6 +105,9 @@ need "$GAPS" "lattice.rs のパス（#7）" "crates/engine/src/converter/lattice
 need "$GAPS" "set_english_words の行（#8）" "L200–203"
 need "$GAPS" "configure の行（#8）" "L214–217"
 need "$GAPS" "秘匿検査の許可リスト" "scripts/privacy-allowlist.tsv"
+need "$GAPS" "左文脈の上限（SC4）" "MAX_CONTEXT_CHARS"
+need "$GAPS" "MAX_CONTEXT_CHARS の位置（SC4）" "crates/zenz/src/lib.rs:25"
+need "$GAPS" "長い文で文頭からにならないこと（SC4）" "設計の「左は文頭から推論に使う」とは一致しない"
 reject "$GAPS" "古いパス（#7）" "crates/engine/src/lattice.rs"
 reject "$GAPS" "古い行番号（#8）" "L19–43"
 reject "$GAPS" "検査範囲より広い言い方" "依存の木にネットワークの手段"

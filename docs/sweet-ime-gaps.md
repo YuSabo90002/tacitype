@@ -59,6 +59,12 @@
 - `Converter::convert` には左文脈の引数がない。左文脈を受けるのは `convert_best`
   （reranker 経由）だけで、`ZenzReranker` は使わない方針なので、左文脈は
   `Zenz::prompt(読み, 左文脈)` で zenz の採点にだけ渡している。下書きは左文脈なし。
+- **左文脈は直近 40 文字に切り詰められる**: `Zenz::prompt` は左文脈を正規化したあと、その直近
+  `MAX_CONTEXT_CHARS = 40` 文字だけをプロンプトに入れる（定義は crates/zenz/src/lib.rs:25、
+  使用は同じファイルの `prompt` の L82–96）。tacitype は流し済みの文字列を文頭から（段落の切れ目まで）
+  左文脈として渡しているが、sweet-ime を変えない制約（フォークしない）のためこの制限は外しておらず、
+  zenz に届くのは直近 40 文字までである。そのため、流し済みの文字列が 40 文字を超える長い文では、
+  設計の「左は文頭から推論に使う」とは一致しない（使われるのは直近 40 文字の左文脈）。
 - `sweet-engine` の `simeji.rs` は外部の `curl` コマンドで Simeji のクラウドに問い合わせる。
   呼び出し元は `Session`（`session/conversion.rs` L48–63）だけで、tacitype は `Session` を
   使わないので、この経路には届かない。`scripts/check-privacy.sh` が確かめるのは次の範囲に限る:
