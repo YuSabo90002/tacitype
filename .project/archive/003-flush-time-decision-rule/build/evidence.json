@@ -1,0 +1,128 @@
+{
+  "canonical_project_dir": ".project",
+  "command": "verify-landed",
+  "head": "fb77087561aee40c86e220794b40f43eae5ec69d",
+  "project_dir": ".project",
+  "tasks": [
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M003",
+        "candidates": [
+          {
+            "base": "7641b91521fd2a8cc63b7be30da8ea4480e842fd",
+            "commit": "30166d1af442f9ea868471b5ca46ac7c31306e8a",
+            "valid": true
+          }
+        ],
+        "head": "fb77087561aee40c86e220794b40f43eae5ec69d",
+        "subject": "T001: M002 \u6253\u9375\u5358\u4f4d\u306e\u4e00\u81f4\u306e\u67f5\u3092\u7acb\u3066\u3001\u5224\u5b9a\u8981\u6c42\u306b\u53f3\u306e\u8aad\u307f\u306e\u5207\u308a\u4f4d\u7f6e cut \u3092\u8db3\u3059"
+      },
+      "landed_commit": "30166d1af442f9ea868471b5ca46ac7c31306e8a",
+      "reasons": [],
+      "task": {
+        "base": "7641b91521fd2a8cc63b7be30da8ea4480e842fd",
+        "id": "T001",
+        "status": "done",
+        "task_file": ".project/tasks/T001-compat-fence-request-cut.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M003",
+        "candidates": [
+          {
+            "base": "155782991a335425a4f27bcc21c27393691f109f",
+            "commit": "c24212662a45f5be5ad29b83bd484220addb4c79",
+            "valid": true
+          }
+        ],
+        "head": "fb77087561aee40c86e220794b40f43eae5ec69d",
+        "subject": "T002: \u6d41\u3059\u6642\u70b9\u3067\u6c7a\u3081\u308b\u898f\u5247\uff08rule = \"m003\"\uff09\u3092\u65e2\u5b9a\u306b\u3057\u3001M002 \u306e\u898f\u5247\u3092 rule = \"m002\" \u3067\u9078\u3079\u308b\u3088\u3046\u306b\u3059\u308b"
+      },
+      "landed_commit": "c24212662a45f5be5ad29b83bd484220addb4c79",
+      "reasons": [],
+      "task": {
+        "base": "155782991a335425a4f27bcc21c27393691f109f",
+        "id": "T002",
+        "status": "done",
+        "task_file": ".project/tasks/T002-flush-time-rule.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M003",
+        "candidates": [
+          {
+            "base": "58aa1fe4ea0038b465a385f72b4806b6f39900cc",
+            "commit": "aa708022fcbf74bc38bf3f98f6c99ed3f90a092b",
+            "valid": true
+          }
+        ],
+        "head": "fb77087561aee40c86e220794b40f43eae5ec69d",
+        "subject": "T003: \u53f3\u306e\u8aad\u307f\u306e 2 \u6848\u3092 Tatoeba \u306e\u90e8\u5206\u96c6\u5408\u3067\u6e2c\u308a\u3001U1 \u306e\u898f\u5247\u3067 right_reading \u306e\u65e2\u5b9a\u3092\u6c7a\u3081\u3066\u8a18\u9332\u3059\u308b"
+      },
+      "landed_commit": "aa708022fcbf74bc38bf3f98f6c99ed3f90a092b",
+      "reasons": [],
+      "task": {
+        "base": "58aa1fe4ea0038b465a385f72b4806b6f39900cc",
+        "id": "T003",
+        "status": "done",
+        "task_file": ".project/tasks/T003-right-reading-default.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M003",
+        "candidates": [
+          {
+            "base": "ede47b86a5dd2f11a0253e8cd6c8534d28e66ccf",
+            "commit": "dbe76377f7fe65e2f29d52618bbf7f961747527d",
+            "valid": true
+          }
+        ],
+        "head": "fb77087561aee40c86e220794b40f43eae5ec69d",
+        "subject": "T004: README \u306e\u6c7a\u5b9a\u30fb\u5207\u308a\u96e2\u3057\u306e\u8aac\u660e\u3092\u65b0\u898f\u5247\u306b\u5408\u308f\u305b\u3001sweet-zenz \u306e\u5de6\u6587\u8108 40 \u6587\u5b57\u306e\u5236\u9650\u3092 docs \u306b\u8a18\u9332\u3059\u308b"
+      },
+      "landed_commit": "dbe76377f7fe65e2f29d52618bbf7f961747527d",
+      "reasons": [],
+      "task": {
+        "base": "ede47b86a5dd2f11a0253e8cd6c8534d28e66ccf",
+        "id": "T004",
+        "status": "done",
+        "task_file": ".project/tasks/T004-docs-flush-rule.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M003",
+        "candidates": [
+          {
+            "base": "4bcabb17d76d894bd21cb120e667e5aa7803993f",
+            "commit": "c2c5141b465c37fb39d6c1a67fdb39e1f1493df3",
+            "valid": true
+          }
+        ],
+        "head": "fb77087561aee40c86e220794b40f43eae5ec69d",
+        "subject": "T005: Tatoeba \u3067\u65b0\u898f\u5247\u3092\u6e2c\u308a\u76f4\u3057\u3066 docs/public-corpus.md \u3068 README\uff08#11\u30fb#12\uff09\u3092\u66f8\u304d\u76f4\u3057\u3001\u65e2\u5b58\u306e\u691c\u67fb\u3092\u901a\u3059"
+      },
+      "landed_commit": "c2c5141b465c37fb39d6c1a67fdb39e1f1493df3",
+      "reasons": [],
+      "task": {
+        "base": "4bcabb17d76d894bd21cb120e667e5aa7803993f",
+        "id": "T005",
+        "status": "done",
+        "task_file": ".project/tasks/T005-public-corpus-m003.md"
+      }
+    }
+  ]
+}

@@ -9,7 +9,7 @@ use tacitype::corpus::{GoldBunsetsu, PrepSummary, Sentence};
 use tacitype::engine::{Judge, Request, Response, SegmentView, SpanCandidate};
 use tacitype::eval::metrics::{self, METRICS_HEADER, metrics_csv_row};
 use tacitype::eval::{self, write_tables};
-use tacitype::sim::{Step, 
+use tacitype::sim::{Rule, RightReading, Step, 
     Candidates, Comma, Conditions, Decision, ForceReason, Learn, LearnedSets, SimConfig, SimLog, StepRecord, run,
 };
 
@@ -94,6 +94,8 @@ fn cfg(hold: u8) -> SimConfig {
     SimConfig {
         model: Model::Xsmall,
         step: Step::Bunsetsu,
+        rule: Rule::M002,
+        right_reading: RightReading::Preedit,
         decision: Decision { threshold_nats: 3.0, strong_nats: 1.39, hold, right_context: 3, comma: Comma::Plain },
         conditions: Conditions { homophones: true, reselected: true, disagreement: true, unknown_word: true },
         candidates: Candidates { nbest: 10, segment_k: 5 },
@@ -230,7 +232,7 @@ fn zero_denominators_are_nan_and_blank_in_csv() {
 }
 
 fn step(step: u64, preedit_chars: usize, elapsed_us: u64, memo: bool) -> StepRecord {
-    StepRecord { step, sentence: 0, preedit_chars, elapsed_us, memo, key: None, kana: None, pending: None, judged: None, preedit_keys: None }
+    StepRecord { step, sentence: 0, preedit_chars, elapsed_us, memo, key: None, kana: None, pending: None, judged: None, preedit_keys: None, flushes: None }
 }
 
 #[test]
@@ -364,6 +366,8 @@ fn eval_stops_without_the_summary_and_writes_nothing() {
         model: None,
         out: out.clone(),
         step: None,
+        rule: None,
+        right_reading: None,
         romaji: std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("config/romaji.tsv"),
         sweep_limit: 500,
     };

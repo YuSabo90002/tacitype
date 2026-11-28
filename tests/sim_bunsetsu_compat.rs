@@ -1,5 +1,8 @@
-//! SC3, E6: `tacitype eval` with the M001 bunsetsu driver reproduces M001's
-//! `metrics.csv` on `samples/` byte for byte, except the time column. The fixture
+//! SC3, E6; M003 SC2, E7: `tacitype eval` with the M001 bunsetsu driver and the M002
+//! rule (`--step bunsetsu --rule m002`, and the config file with `step = "bunsetsu"`
+//! and `rule = "m002"`) reproduces M001's `metrics.csv` on `samples/` byte for byte,
+//! except the time column. The rule is given explicitly so that the default (the M003
+//! rule) is never measured here. The fixture
 //! `tests/fixtures/m001-samples-metrics.csv` was made at base `28f6ad0` with
 //! `tacitype prep samples` → `tacitype eval` and `reeval_p95_ms` blanked (numbers and
 //! settings only). Needs the assets: run `scripts/fetch-assets.sh`, then
@@ -54,7 +57,7 @@ fn metrics_without_time(path: &Path) -> String {
     out
 }
 
-const NEW_STEP_FIELDS: &[&str] = &["key", "kana", "pending", "judged", "preedit_keys"];
+const NEW_STEP_FIELDS: &[&str] = &["key", "kana", "pending", "judged", "preedit_keys", "flushes"];
 const NEW_GOLD_FIELDS: &[&str] = &["complete_step", "chars_flushed_step"];
 
 fn assert_no_fields(path: &Path, fields: &[&str]) {
@@ -80,16 +83,21 @@ fn bunsetsu_eval_matches_m001_except_the_time_column() {
     let config = manifest().join("config/default.toml");
     tacitype(&["prep", "samples", "--out", corpus_s, "--romaji", romaji.to_str().unwrap()]);
 
-    // The config file with `step = "bunsetsu"`.
+    // The config file with `step = "bunsetsu"` and `rule = "m002"`.
     let text = read(&config);
     assert!(text.contains("step = \"keystroke\""));
+    assert!(text.contains("rule = \"m003\""));
     let bunsetsu_config = dir.path().join("bunsetsu.toml");
-    std::fs::write(&bunsetsu_config, text.replace("step = \"keystroke\"", "step = \"bunsetsu\"")).unwrap();
+    std::fs::write(
+        &bunsetsu_config,
+        text.replace("step = \"keystroke\"", "step = \"bunsetsu\"").replace("rule = \"m003\"", "rule = \"m002\""),
+    )
+    .unwrap();
 
     let cli_out = dir.path().join("cli");
     let cfg_out = dir.path().join("cfg");
     tacitype(&[
-        "eval", "--corpus", corpus_s, "--config", config.to_str().unwrap(), "--step", "bunsetsu", "--out",
+        "eval", "--corpus", corpus_s, "--config", config.to_str().unwrap(), "--step", "bunsetsu", "--rule", "m002", "--out",
         cli_out.to_str().unwrap(),
     ]);
     tacitype(&[
@@ -102,6 +110,15 @@ fn bunsetsu_eval_matches_m001_except_the_time_column() {
         assert_no_fields(&out.join("gold.jsonl"), NEW_GOLD_FIELDS);
     }
     for f in ["log.jsonl", "gold.jsonl", "misdecisions.csv", "exclusions.csv"] {
-        assert_eq!(read(&cli_out.join(f)), read(&cfg_out.join(f)), "{f}: --step bunsetsu and step = \"bunsetsu\" differ");
+        assert_eq!(
+            read(&cli_out.join(f)),
+            read(&cfg_out.join(f)),
+            "{f}: --step bunsetsu --rule m002 and step = \"bunsetsu\", rule = \"m002\" differ"
+        );
+    }
+    for out in [&cli_out, &cfg_out] {
+        let run: serde_json::Value = serde_json::from_str(&read(&out.join("run.json"))).unwrap();
+        assert_eq!(run["config"]["rule"], "m002", "{}", out.display());
+        assert_eq!(run["config"]["step"], "bunsetsu", "{}", out.display());
     }
 }

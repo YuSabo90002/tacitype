@@ -1,15 +1,15 @@
 ---
 pipeline: gsd-path/v2
 project: tacitype
-milestone: keystroke-sim-public-corpus
+milestone: flush-time-decision-rule
 phase: shipped
                     # inspect only for brownfield; greenfield starts at define
                     # roadmap only in program flow (CHARTER.md exists)
 status: done
-branch: gsd-path/M002
+branch: gsd-path/M003
                     # the router rebinds before any next-milestone file change
                     # the bound branch is never main; ship integrates it there
-archive: .project/archive/002-keystroke-sim-public-corpus
+archive: .project/archive/003-flush-time-decision-rule
 integration_default: direct
 integration: direct
 integration_source: default
@@ -54,6 +54,23 @@ it on completion. If this file and the artifacts disagree, the artifacts win
 - 2026-11-28 — plan — planning started
 - 2026-11-28 — plan — plan approved
 - 2026-11-28 — build — build started
+- 2026-11-28 — ship — build done; final review pending
+- 2026-11-28 — ship — final gate passed; shipping approval pending
+- 2026-11-28 — shipped — archive preflight passed; shipment recorded
+- 2026-11-28 — inspect — next milestone bound — base 476a1f649ed2d33d1c67a746dcf45f3bbe73a43f, previous archive .project/archive/002-keystroke-sim-public-corpus, ship 887ebaf, integration 476a1f649ed2d33d1c67a746dcf45f3bbe73a43f
+- 2026-11-28 — inspect — inspection artifacts passed
+- 2026-11-28 — define — definition started
+- 2026-11-28 — define — milestone intent approved
+- 2026-11-28 — research — research started
+- 2026-11-28 — research — research evidence gate failed after one corrected redispatch: evidence-stack.md 'Questions assigned' keeps a '[RESEARCH] ' prefix on each question
+- 2026-11-28 — research — research resumed: user authorized one further header correction for evidence-stack.md ("修正を許可")
+- 2026-11-28 — research — research complete — manifest .project/research/RESEARCH.md; dispatched stack, pitfalls; skipped domain, similar; 3 questions
+- 2026-11-28 — decide — decision synthesis started
+- 2026-11-28 — decide — decision synthesis complete — .project/research/SYNTHESIS.md (U1 recorded)
+- 2026-11-28 — plan — planning started
+- 2026-11-28 — plan — plan approved
+- 2026-11-28 — build — build started
+- 2026-11-28 — build — wave 1 review cycle 1 passed; plan defect repaired: T004 AC1 names the steps.jsonl flushes margin +inf form ("inf") per the T002 orchestrator answer
 - 2026-11-28 — ship — build done; final review pending
 - 2026-11-28 — ship — final gate passed; shipping approval pending
 - 2026-11-28 — shipped — archive preflight passed; shipment recorded

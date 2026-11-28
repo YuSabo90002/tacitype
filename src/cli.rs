@@ -64,6 +64,12 @@ pub struct SimArgs {
     /// 設定ファイルの step を上書きする（keystroke: 1 打鍵ずつ、bunsetsu: M001 の正解文節 1 つずつ）
     #[arg(long, value_enum)]
     pub step: Option<crate::sim::Step>,
+    /// 設定ファイルの rule を上書きする（m003: 流す時点で決める規則、m002: M002 の規則）
+    #[arg(long, value_enum)]
+    pub rule: Option<crate::sim::Rule>,
+    /// 設定ファイルの right_reading を上書きする（m003 の規則で判定に使う読み。preedit: preedit 全体、completed: 入りきった正解文節の終わりまで）
+    #[arg(long, value_enum)]
+    pub right_reading: Option<crate::sim::RightReading>,
     /// 打鍵をかなにするローマ字表
     #[arg(long, default_value = "config/romaji.tsv")]
     pub romaji: std::path::PathBuf,
@@ -83,6 +89,12 @@ pub struct EvalArgs {
     /// 設定ファイルの step を上書きする（keystroke: 1 打鍵ずつ、bunsetsu: M001 の正解文節 1 つずつ）
     #[arg(long, value_enum)]
     pub step: Option<crate::sim::Step>,
+    /// 設定ファイルの rule を上書きする（m003: 流す時点で決める規則、m002: M002 の規則）
+    #[arg(long, value_enum)]
+    pub rule: Option<crate::sim::Rule>,
+    /// 設定ファイルの right_reading を上書きする（m003 の規則で判定に使う読み。preedit: preedit 全体、completed: 入りきった正解文節の終わりまで）
+    #[arg(long, value_enum)]
+    pub right_reading: Option<crate::sim::RightReading>,
     /// 打鍵をかなにするローマ字表
     #[arg(long, default_value = "config/romaji.tsv")]
     pub romaji: std::path::PathBuf,
@@ -105,6 +117,12 @@ pub struct LearnArgs {
     /// 設定ファイルの step を上書きする（keystroke: 1 打鍵ずつ、bunsetsu: M001 の正解文節 1 つずつ）
     #[arg(long, value_enum)]
     pub step: Option<crate::sim::Step>,
+    /// 設定ファイルの rule を上書きする（m003: 流す時点で決める規則、m002: M002 の規則）
+    #[arg(long, value_enum)]
+    pub rule: Option<crate::sim::Rule>,
+    /// 設定ファイルの right_reading を上書きする（m003 の規則で判定に使う読み。preedit: preedit 全体、completed: 入りきった正解文節の終わりまで）
+    #[arg(long, value_enum)]
+    pub right_reading: Option<crate::sim::RightReading>,
     /// 打鍵をかなにするローマ字表
     #[arg(long, default_value = "config/romaji.tsv")]
     pub romaji: std::path::PathBuf,

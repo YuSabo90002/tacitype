@@ -248,6 +248,30 @@ pub fn cut_points(segs: &[SpanCandidate], judged: &[bool], r: usize) -> Vec<Opti
         .collect()
 }
 
+/// Checks the cut of a [`super::Request`] (`cut: Some(c)`): `0 < c <= reading.len()`
+/// and `c` on a character boundary of `reading`.
+pub fn check_cut(reading: &str, c: usize) -> anyhow::Result<()> {
+    if c == 0 || c > reading.len() || !reading.is_char_boundary(c) {
+        bail!(
+            "切り位置 cut {c} が不正です（読みの長さ {}、0 より大きく読みの長さ以下の文字の境界であること）",
+            reading.len()
+        );
+    }
+    Ok(())
+}
+
+/// For each segment, the cut used to judge it when the request fixes the cut at `c`
+/// (`cut: Some(c)`): `c` for judged segments ending at or before `c`, the end of the
+/// last segment (the full reading) for judged segments ending after `c`. `None` for
+/// segments that are not judged (decided spans).
+pub fn cut_points_at(segs: &[SpanCandidate], judged: &[bool], c: usize) -> Vec<Option<usize>> {
+    let full = segs.last().map_or(0, |s| s.end);
+    segs.iter()
+        .zip(judged)
+        .map(|(s, &j)| j.then(|| if s.end <= c { c } else { full }))
+        .collect()
+}
+
 /// Segments grouped by cut, in ascending cut order (one judgment per cut).
 pub fn group_cuts(cuts: &[Option<usize>]) -> Vec<(usize, Vec<usize>)> {
     let mut groups: Vec<(usize, Vec<usize>)> = Vec::new();

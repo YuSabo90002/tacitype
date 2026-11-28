@@ -8,7 +8,7 @@ use tacitype::assets::Model;
 use tacitype::corpus::{GoldBunsetsu, Sentence};
 use tacitype::engine::{Judge, Request, Response, SegmentView, SpanCandidate};
 use tacitype::eval::metrics::{self, METRICS_HEADER, METRICS_HEADER_KEYSTROKE, metrics_csv_row, wilson_95};
-use tacitype::sim::{
+use tacitype::sim::{Rule, RightReading, 
     Candidates, Comma, Conditions, Decision, GoldRecord, Learn, LearnedSets, SimConfig, SimLog, Step, StepRecord,
     install_romaji, run,
 };
@@ -62,6 +62,8 @@ fn cfg(step: Step, hold: u8) -> SimConfig {
     SimConfig {
         model: Model::Xsmall,
         step,
+        rule: Rule::M002,
+        right_reading: RightReading::Preedit,
         decision: Decision { threshold_nats: 3.0, strong_nats: 1.39, hold, right_context: 3, comma: Comma::Plain },
         conditions: Conditions { homophones: true, reselected: true, disagreement: true, unknown_word: true },
         candidates: Candidates { nbest: 10, segment_k: 5 },
@@ -129,6 +131,7 @@ fn kstep(step: u64, judged: bool, preedit_chars: usize, preedit_keys: usize, ela
         pending: Some(String::new()),
         judged: Some(judged),
         preedit_keys: Some(preedit_keys),
+        flushes: None,
     }
 }
 

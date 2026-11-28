@@ -10,7 +10,7 @@ fn engine() -> Engine {
 }
 
 fn req<'a>(left: &'a str, reading: &'a str, fixed: &'a [FixedSpan], r: usize) -> Request<'a> {
-    Request { left_context: left, reading, fixed, right_context: r, detect: false }
+    Request { left_context: left, reading, fixed, right_context: r, detect: false, cut: None }
 }
 
 fn assert_covers(reading: &str, segs: &[SegmentView]) {
@@ -296,4 +296,78 @@ fn truncated_span_frequency() {
             s.uncovered_dropped - before.uncovered_dropped
         );
     }
+}
+
+fn cut_req<'a>(left: &'a str, reading: &'a str, fixed: &'a [FixedSpan], cut: usize) -> Request<'a> {
+    Request { left_context: left, reading, fixed, right_context: 0, detect: false, cut: Some(cut) }
+}
+
+/// The first judgment of a fresh engine and its `score` call count (fresh engines keep
+/// the KV-cache state out of the comparison).
+fn fresh_judge(q: &Request<'_>) -> (Response, usize) {
+    let mut e = engine();
+    let r = e.judge(q).unwrap();
+    (without_time(r), e.stats().score_calls)
+}
+
+#[test]
+#[ignore = "needs assets"]
+fn cut_at_the_end_is_the_full_judgment() {
+    // M003 T001: `cut: Some(reading.len())` judges every segment on the full reading,
+    // whatever `right_context` says, with no extra judgment.
+    for (left, reading) in [("", "きしゃがきしゃできしゃした"), ("きのうの", "わたしはがくせいです。そうです")] {
+        let (full, full_calls) = fresh_judge(&req(left, reading, &[], 100));
+        let mut q = cut_req(left, reading, &[], reading.len());
+        let (cut, cut_calls) = fresh_judge(&q);
+        assert_eq!(cut, full, "{reading}");
+        assert_eq!(cut_calls, full_calls, "{reading}");
+        q.right_context = 3;
+        assert_eq!(fresh_judge(&q).0, full, "{reading}: right_context changed a Some(len) judgment");
+        assert_covers(reading, &cut.segments);
+    }
+}
+
+#[test]
+#[ignore = "needs assets"]
+fn cut_segments_take_the_truncated_judgment() {
+    // M003 T001: segments ending at or before c come from the judgment of reading[..c];
+    // the others from the full judgment.
+    let reading = "きしゃがきしゃできしゃした";
+    let (full, _) = fresh_judge(&req("", reading, &[], 100));
+    assert!(full.segments.len() >= 3, "{full:?}");
+    let on_boundary = full.segments[1].end;
+    let inside = full.segments[1].start + "き".len();
+    for c in [full.segments[0].end, on_boundary, inside] {
+        let (cut, _) = fresh_judge(&cut_req("", reading, &[], c));
+        let (trunc, _) = fresh_judge(&req("", &reading[..c], &[], 100));
+        assert_covers(reading, &cut.segments);
+        assert_confidence(&cut.segments);
+        // The full judgment's top fixes the segments.
+        let spans = |r: &Response| r.segments.iter().map(|s| (s.start, s.end)).collect::<Vec<_>>();
+        assert_eq!(spans(&cut), spans(&full));
+        for (s, f) in cut.segments.iter().zip(&full.segments) {
+            if s.end <= c {
+                match trunc.segments.iter().find(|t| t.start == s.start && t.end == s.end) {
+                    Some(t) => {
+                        assert_eq!((&s.surface, s.margin, s.agree), (&t.surface, t.margin, t.agree), "c={c}: {s:?}");
+                    }
+                    None => assert_eq!((s.margin, s.agree), (0.0, false), "c={c}: {s:?}"),
+                }
+            } else {
+                assert_eq!(s, f, "c={c}: segment right of the cut differs from the full judgment");
+            }
+        }
+    }
+}
+
+#[test]
+#[ignore = "needs assets"]
+fn bad_cut_is_an_error() {
+    let mut e = engine();
+    let reading = "きしゃがきしゃできしゃした";
+    for c in [0, reading.len() + 1, 1, "き".len() + 1] {
+        assert!(e.judge(&cut_req("", reading, &[], c)).is_err(), "cut {c} accepted");
+    }
+    assert!(e.judge(&cut_req("", "", &[], 0)).is_err());
+    assert!(e.judge(&cut_req("", reading, &[], reading.len())).is_ok());
 }

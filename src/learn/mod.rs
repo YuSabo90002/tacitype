@@ -155,6 +155,12 @@ pub fn run_cli(args: &crate::cli::LearnArgs) -> anyhow::Result<()> {
     if let Some(step) = args.step {
         cfg.step = step;
     }
+    if let Some(rule) = args.rule {
+        cfg.rule = rule;
+    }
+    if let Some(rr) = args.right_reading {
+        cfg.right_reading = rr;
+    }
     let assets = Assets::locate()?;
     let mut engine = Engine::load(&assets, cfg.model, cfg.engine_options())?;
     engine.set_memo(false);

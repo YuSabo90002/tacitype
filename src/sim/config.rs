@@ -29,6 +29,32 @@ pub enum Step {
     Bunsetsu,
 }
 
+/// Which decision and flush rule the simulator applies (M003 SC1, SC2).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize, clap::ValueEnum)]
+#[serde(rename_all = "lowercase")]
+pub enum Rule {
+    /// Flush-time decision (default): the leftmost segment flushes only when `hold` gold
+    /// bunsetsu are complete to its right and the same judgment is confident.
+    #[default]
+    M003,
+    /// M002: decide with the right context available, keep the decided surface, flush
+    /// `hold` gold bunsetsu later.
+    M002,
+}
+
+/// The reading the M003 rule judges on (`Request::cut`; SYNTHESIS U1).
+/// The default was measured on the first 500 Tatoeba sentences: the Wilson intervals of the
+/// two readings overlap, so U1 keeps `preedit` (docs/public-corpus.md § 右の読みの 2 案).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize, clap::ValueEnum)]
+#[serde(rename_all = "lowercase")]
+pub enum RightReading {
+    /// The whole preedit, including the reading of the bunsetsu being typed.
+    #[default]
+    Preedit,
+    /// The preedit up to the end of the last complete gold bunsetsu.
+    Completed,
+}
+
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Decision {
     /// Confidence threshold on `margin_i` (nats).
@@ -67,6 +93,13 @@ pub struct SimConfig {
     /// `step = "keystroke" | "bunsetsu"`; keystroke when omitted.
     #[serde(default)]
     pub step: Step,
+    /// `rule = "m003" | "m002"`; m003 when omitted (M003 SC1, SC2).
+    #[serde(default)]
+    pub rule: Rule,
+    /// `right_reading = "preedit" | "completed"`; preedit when omitted. Used by the
+    /// m003 rule only.
+    #[serde(default)]
+    pub right_reading: RightReading,
     pub decision: Decision,
     pub conditions: Conditions,
     pub candidates: Candidates,

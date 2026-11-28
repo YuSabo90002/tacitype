@@ -7,7 +7,7 @@ use std::time::Duration;
 use tacitype::assets::Model;
 use tacitype::corpus::{GoldBunsetsu, Sentence};
 use tacitype::engine::{FixedSpan, Judge, Request, Response, SegmentView, SpanCandidate};
-use tacitype::sim::{Step, 
+use tacitype::sim::{Rule, RightReading, Step, 
     Candidates, Comma, Conditions, Decision, ForceReason, HoldReason, Learn, LearnedSets, SegState,
     SegmentRecord, SimConfig, SimLog, run,
 };
@@ -196,6 +196,8 @@ fn cfg() -> SimConfig {
     SimConfig {
         model: Model::Xsmall,
         step: Step::Bunsetsu,
+        rule: Rule::M002,
+        right_reading: RightReading::Preedit,
         decision: Decision { threshold_nats: 3.0, strong_nats: 1.39, hold: 3, right_context: 3, comma: Comma::Plain },
         conditions: Conditions { homophones: true, reselected: true, disagreement: true, unknown_word: true },
         candidates: Candidates { nbest: 10, segment_k: 5 },
