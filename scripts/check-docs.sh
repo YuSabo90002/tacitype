@@ -5,7 +5,8 @@
 # (keystroke/bunsetsu step, --sweep-limit, the public-corpus procedure, the zenz model
 # cards, the privacy-check allowlist) and the M003 items (the flush-time rule, rule and
 # right-reading selection, flush records, the gold-boundary approximation, and the
-# sweet-zenz 40-char left-context limit). It also fails when stale text that the docs audit
+# sweet-zenz 40-char left-context limit, docs audit #11/#12 in README, and the M003 items of
+# docs/public-corpus.md). It also fails when stale text that the docs audit
 # ruled wrong is still present (checked only in the file it was found in). Exits 1 if
 # any check fails.
 #
@@ -75,6 +76,21 @@ need "$README" "正解境界の近似" "正解の文節境界で数えている"
 need "$README" "completed の推論の右端" "推論に使う読みの右端も正解の文節境界で切る"
 need "$README" "左の文脈の 40 文字の切り詰め" "直近 40 文字に切り詰められる"
 reject "$README" "古い切り離しの文" "決定済みの文節は、後ろに N 文節（既定 3）入力された時点で"
+
+# --- README: docs audit #11 (threads) and #12 (public-corpus run time and memory) ----
+need "$README" "CSV の threads の出どころ（#11）" "available_parallelism"
+need "$README" "推論プールの本数とは限らない（#11）" "sweet-zenz の推論プールの本数とは限らない"
+need "$README" "公開例文の実測の記録（#12）" "M003 の実測"
+need "$README" "公開例文の M002 規則の比較（#12）" "--rule m002 --out"
+reject "$README" "見込みだけの所要時間（#12）" "主設定 5000 行で 20 分前後"
+reject "$README" "見込みだけのメモリ（#12）" "メモリ約 1 GB"
+
+# --- docs/public-corpus.md: M003 (right-reading subset, gold-boundary approximation) ----
+CORPUS="$REPO/docs/public-corpus.md"
+need "$CORPUS" "右の読みの 2 案の節（T003）" "## 右の読みの 2 案（部分集合）"
+need "$CORPUS" "正解境界の近似（SC4・N3）" "正解の文節境界で数えている"
+need "$CORPUS" "楽な近似であること（N3）" "楽な近似"
+need "$CORPUS" "左の文脈の 40 文字の切り詰め（N4）" "直近 40 文字に切り詰められる"
 
 # --- README: sources and licences -----------------------------------------------
 need "$README" "sweet-ime の commit" "aff073b69154d25b11965e54181141508e1abb9c"

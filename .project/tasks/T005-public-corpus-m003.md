@@ -3,9 +3,9 @@ id: T005
 title: Tatoeba で新規則を測り直して docs/public-corpus.md と README（#11・#12）を書き直し、既存の検査を通す
 wave: 2
 deps: [T003, T004]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T005
+base: 4bcabb17d76d894bd21cb120e667e5aa7803993f
 worktree: null
 task_branch: null
 files:
@@ -74,3 +74,59 @@ Heavy: no
 ## Log
 
 - 2026-11-28 — created by planner
+- 2026-11-28 — build_T005 (coder): 実装と測定。
+  - 入力: `scripts/fetch-tatoeba.sh --out ~/.cache/tacitype/corpus/tatoeba` はキャッシュ再利用（新規取得なし）、bz2_sha256 2aa65d2d…f373・text_sha256 9dc1d2ae…affb・lines 5000 を確認。prep を再実行し corpus.jsonl の sha256 175023fb…b7a7 が M002 のものと一致。
+  - 主設定（既定 rule=m003・right_reading=preedit・打鍵単位）`tacitype eval --corpus … --sweep-limit 500 --out ~/.cache/tacitype/corpus/tatoeba/eval-m003`: 開始 18:20:07（1 分平均負荷 5.09、CPU 97% 空き）、終了 18:55:33（6.18）、壁時計 35:25、main_elapsed_s 1872.9・elapsed_s 2125.0、最大常駐 806500 kB、CPU 619%、出力 74 MB、exit 0。重い同居処理なし。
+  - 結果: 採用 5144 文・正解文節 26149・早期確定 3483（13.32%）・誤確定 194、誤確定率 5.57%（Wilson 4.86–6.38%）→「0.5% 未満とは言えない」。文末正解率 85.42%、確定遅れ 20.43/19/53、強制 86.68%、reeval_p95 42.38 ms。比較: M002 規則 7.98%（6.79–9.35）、M001 方式 2.84%（2.31–3.50）、区間はどちらとも重ならない。
+  - 掃引（先頭 500 文）: hold 1/2/3 = 558/14・374/8・243/4、right_context 1・2・3 は同値（243/4）、0 のみ 167/3、comma period 211/2、閾値 17 点を記録。
+  - N3 の楽観分: Tatoeba 出力の集計で強制でない流し 3674 中 538（14.64%）が正解境界でない位置で終わる。試作 samples の 7.3%（evidence-pitfalls）も出所付きで併記。構造上の上限 11727/26149（44.85%）は gold.jsonl から集計。集計値のみ、本文は出力していない。
+  - 速度: 測定後 `tacitype bench --model xsmall` 平均 3.575 ms、README 比 1.051（< 2.0、停止しない）。
+  - README #11: CSV の threads は available_parallelism、推論プールは clamp(1, 8)（sweet-ime aff073b crates/zenz/src/kernels.rs の pool()）。#12: 所要時間・メモリを M003 実測と M002 記録と負荷で書き直し、`--rule m002`・`--step bunsetsu --rule m002` の比較手順を追加。check-docs.sh に #11・#12 と public-corpus.md の need/reject を追加（既存は維持）。`## 右の読みの 2 案（部分集合）` 節はバイト単位で同一のまま残した。
+  - 検査（測定後のワークツリー）: `cargo test --locked --release -- --include-ignored --test-threads=1` exit 0（178 passed, 0 failed, 29 binaries）、`scripts/sample-run.sh` exit 0、`scripts/check-docs.sh` ok、`CHECK_PRIVACY_SCOPE=generated scripts/check-privacy.sh` すべて ok。
+  - Verify（task）: pass（public_corpus_doc 6 passed、right_reading_doc 4 passed、check-docs ok、check-privacy ok）。
+- 2026-11-28 — orchestrator Verify (sidecar gsd-path-verify/task-t005-verify): pass, exit 0; output tail:
+  ```
+     Compiling fancy-regex v0.13.0
+     Compiling clap v4.6.10
+     Compiling sweet-zenz v0.8.6 (https://github.com/frost-1256/sweet-ime?rev=aff073b69154d25b11965e54181141508e1abb9c#aff073b6)
+     Compiling toml_datetime v0.6.11
+     Compiling serde_spanned v0.6.9
+     Compiling sudachi v0.7.0 (https://github.com/WorksApplications/sudachi.rs?rev=5de0410b6edfd428fc510cc9763440772e9619d5#5de0410b)
+     Compiling toml_edit v0.22.27
+     Compiling toml v0.8.23
+     Compiling tacitype v0.1.0 (/home/yuta/.gsd-path/projects/1719c2968710601b9e013834aaf2216c0c27abe9393f5301beb646442c9b76fc/ae10e25e4ed41fe127c530146e132205b9203af343b38938fa42c431407ac861/verify/task-t005-verify)
+      Finished `release` profile [optimized] target(s) in 13.14s
+       Running tests/public_corpus_doc.rs (target/release/deps/public_corpus_doc-efaef4ec4f59f0b9)
+       Running tests/right_reading_doc.rs (target/release/deps/right_reading_doc-939f162a953b5c87)
+  check-docs: ok
+  check-privacy: ok git status --untracked-files=all に生成物・資産のパスはない（CHECK_PRIVACY_SCOPE=generated）
+  check-privacy: ok git ls-files に辞書・モデル・派生物・出力のファイルはない
+  check-privacy: ok src/・examples/ に std::net・ソケット・HTTP クライアント・Command::new はない
+  check-privacy: ok src/・examples/ に Session・simeji の参照はない
+  check-privacy: ok 依存の木に reqwest・ureq・hyper・curl・isahc はない
+  check-privacy: ok 依存のソースの外部コマンド・通信・動的ロードの箇所は許可リストと一致（11 件）
+  check-privacy: すべて ok
+  ```
+- 2026-11-28 — orchestrator regression Verify of T003 (sidecar gsd-path-verify/task-t005-verify): pass, exit 0; output tail:
+  ```
+       Running tests/right_reading_doc.rs (target/release/deps/right_reading_doc-939f162a953b5c87)
+       Running tests/sim_bunsetsu_compat.rs (target/release/deps/sim_bunsetsu_compat-9b7696e73f92afb8)
+       Running tests/sim_cli.rs (target/release/deps/sim_cli-c056c9ef179861f1)
+       Running tests/sim_flush_rule.rs (target/release/deps/sim_flush_rule-8dd9603818649bcb)
+       Running tests/sim_flush_samples.rs (target/release/deps/sim_flush_samples-01dedf06ae6437b8)
+       Running tests/sim_keystroke.rs (target/release/deps/sim_keystroke-9471db18e0e28997)
+       Running tests/sim_keystroke_compat.rs (target/release/deps/sim_keystroke_compat-5b53a7f5800b4727)
+       Running tests/sim_rules.rs (target/release/deps/sim_rules-63f572cad039a699)
+     Doc-tests tacitype
+      Finished `release` profile [optimized] target(s) in 0.03s
+       Running tests/default_config.rs (target/release/deps/default_config-fc5a60394af5ff9e)
+       Running tests/public_corpus_doc.rs (target/release/deps/public_corpus_doc-efaef4ec4f59f0b9)
+       Running tests/right_reading_doc.rs (target/release/deps/right_reading_doc-939f162a953b5c87)
+  check-privacy: ok git status --untracked-files=all に生成物・資産のパスはない（CHECK_PRIVACY_SCOPE=generated）
+  check-privacy: ok git ls-files に辞書・モデル・派生物・出力のファイルはない
+  check-privacy: ok src/・examples/ に std::net・ソケット・HTTP クライアント・Command::new はない
+  check-privacy: ok src/・examples/ に Session・simeji の参照はない
+  check-privacy: ok 依存の木に reqwest・ureq・hyper・curl・isahc はない
+  check-privacy: ok 依存のソースの外部コマンド・通信・動的ロードの箇所は許可リストと一致（11 件）
+  check-privacy: すべて ok
+  ```

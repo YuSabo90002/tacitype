@@ -162,7 +162,10 @@ target/release/tacitype bench [--model xsmall|small]... [--laps 3] [--out out/be
   比が 2 以上なら、その機械は明らかに遅いと言える。
 - **スレッド数**: sweet-zenz の推論プールに `RAYON_NUM_THREADS` は効かない。スレッド数を変えて測るときは
   `taskset -c 0-3 target/release/tacitype bench` のように `taskset` で CPU を絞る。
-  CPU 名・AVX2/FMA の有無・スレッド数は CSV に記録される。
+  CPU 名・AVX2/FMA の有無・スレッド数は CSV に記録される。ただし CSV の `threads` は
+  `std::thread::available_parallelism` の値（taskset で絞ればその CPU 数）で、sweet-zenz の推論プールの本数とは限らない。
+  推論プールは同じ値を 1〜8 に切り詰めた本数で作られる（sweet-ime `aff073b` の crates/zenz/src/kernels.rs の `pool()`、
+  `.clamp(1, 8)`）。たとえば 16 論理 CPU の機械では `threads` は 16 で、推論プールは 8 本。
 
 ### `tacitype prep` — コーパスの前処理
 
@@ -300,7 +303,9 @@ DIR=$HOME/.cache/tacitype/corpus/tatoeba
 scripts/fetch-tatoeba.sh --out "$DIR"
 target/release/tacitype prep "$DIR/tatoeba-jpn-5000.txt" --out "$DIR/prep/corpus.jsonl"
 target/release/tacitype eval --corpus "$DIR/prep/corpus.jsonl" --out "$DIR/eval"
-target/release/tacitype eval --corpus "$DIR/prep/corpus.jsonl" --step bunsetsu --out "$DIR/eval-bunsetsu"
+# 比較（M002 の規則の打鍵単位と、M001 の方式＝文節単位）
+target/release/tacitype eval --corpus "$DIR/prep/corpus.jsonl" --rule m002 --out "$DIR/eval-m002"
+target/release/tacitype eval --corpus "$DIR/prep/corpus.jsonl" --step bunsetsu --rule m002 --out "$DIR/eval-bunsetsu"
 ```
 
 - `scripts/fetch-tatoeba.sh --out <DIR> [--lines N] [--input <FILE.tsv.bz2>]` は、固定した取得元
@@ -310,11 +315,15 @@ target/release/tacitype eval --corpus "$DIR/prep/corpus.jsonl" --step bunsetsu -
   （既定 5000）だけ `<DIR>/tatoeba-jpn-<N>.txt`（1 行 1 文）に書く。標準出力に `bz2_sha256`・`text_sha256`・`lines`・`text` の
   4 行を出す。2 回目以降は照合済みの bz2 を使い、取得しない。手で取得したファイルは `--input` で渡せる。
   `<DIR>` がリポジトリの作業ツリーの内側なら何も書かずに非 0 で終わる。スクリプトは tacitype を呼ばない。
-- `prep` と `eval` は上のコマンドのとおり手で続ける。2 本目の `eval --step bunsetsu` は M001 の方式（文節単位）との比較。
-  所要時間の目安（見込み、xsmall）は、主設定 5000 行で 20 分前後、掃引（既定の先頭 500 文）で約 10 分、
-  メモリ約 1 GB。
+- `prep` と `eval` は上のコマンドのとおり手で続ける。1 本目は既定（新規則 `rule = "m003"`・打鍵単位）、
+  2 本目の `--rule m002` は M002 の規則（打鍵単位）、3 本目の `--step bunsetsu --rule m002` は M001 の方式（文節単位）との比較。
+- 所要時間とメモリの目安（M003 の実測、xsmall、16 論理 CPU の機械、2026-11-28）: 既定の 1 本目は 5000 行（採用 5144 文）で
+  主設定 `main_elapsed_s` 1873 秒（約 31 分）、掃引（既定の先頭 500 文）を含む全体 `elapsed_s` 2125 秒（約 35 分）、
+  最大常駐メモリ 807 MB、出力 74 MB。重い同居処理のない状態で測った（eval 自身が CPU 約 620% を使う）。
+  M002 の記録では、`--rule m002` の打鍵単位が全体 4665 秒（約 78 分、別の重い処理 CPU 約 640% と同居）・892 MB、
+  文節単位が全体 667 秒（約 11 分、負荷は下がっていた）・472 MB。負荷のある機械では長くなる。
 - 結果（入力ファイルの sha256、採用文数・除外文数、正解文節数、早期確定率、誤確定率と Wilson の 95% 区間、
-  確定遅れ打鍵数、実行時間、文節単位との比較）は [docs/public-corpus.md](docs/public-corpus.md) に記録する。
+  確定遅れ打鍵数、実行時間、M002 の規則・文節単位との比較）は [docs/public-corpus.md](docs/public-corpus.md) に記録する。
 - **この数字の読み方**: 公開例文での値は、他人の書いた代わりのコーパスでの値であり、ユーザー本人の文章での結果でも、
   方式の最終的な結論でもない。履歴学習の効果（`learn`）は公開例文では測っていない。本人の文章での測定は未了で、
   コーパスが集まってからの後のマイルストーンで行う。
