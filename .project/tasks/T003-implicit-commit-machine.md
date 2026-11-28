@@ -3,12 +3,12 @@ id: T003
 title: 暗黙確定の最小の状態機械 sekkai-input を作り、M001 のキー動作と端の裁定を模擬の判定器で固定する
 wave: 1
 deps: [T002]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T003
+base: d4148c7f8cca7d25e51bca9545f2f55be0237825
+member_base: 8238d94edc7087814d7f8b775b0efd3d22d9da85
 worktree: null
 task_branch: null
-member_base: null
 repo: sekkai
 files:
   - Cargo.toml
@@ -112,3 +112,36 @@ Heavy: no
 ## Log
 
 - 2026-11-28 — created by planner
+- 2026-11-28 — build_T003: implemented `crates/input` (sekkai-input) `InputMachine` per the Interface contract; workspace `members` += `crates/input`; Cargo.lock gains only the `sekkai-input` entry. Implementation choices (Approach leaves these to the coder):
+  - Space inserts full-width `　` (U+3000, the form sweet-zenz's prompt uses) as a keystroke; it is part of the reading and is judged; BackSpace removes it as one keystroke.
+  - `reset()` == `commit_all()` (flush everything incl. unresolved romaji, clear the commit log); nothing typed is dropped (N8).
+  - Flush cut (N8): keystrokes are cut after the shortest prefix whose kana equals the flushed reading, carrying its unresolved romaji over (`kitt|e` → きっ flushed, `te` remains); if no prefix ends there, the remaining kana is kept as literal head text. Invariant flushed + rest == typed reading is tested in `pending_romaji.rs`.
+  - While a period-class char is in the reading, `apply_judgment` performs no rule flush (everything up to the period is forced-decided and flushes on the next Char/Space); this keeps E4 literal for a 4-segment sentence + period (5 engine segments).
+  - After a rule flush the remaining judged segments stay on display (shifted) and the generation bumps, so `judge_ticket()` asks for a re-judgment with the new left context.
+  - `apply_judgment` also returns `false` without change when the response's segments do not cover the ticket reading contiguously (malformed response), besides the stale-generation case.
+  - Non-graphic `Key::Char` returns `false` and does nothing.
+  - `[dev-dependencies] anyhow` (workspace, already in Cargo.lock) added only so the test mock can name `anyhow::Result` in `impl sekkai_rule::Judge`; runtime deps are exactly `sekkai-rule` and `sweet-engine`.
+- 2026-11-28 — build_T003 Verify: pass (`cargo test --locked --release --manifest-path crates/input/Cargo.toml --lib --tests`: counting 2, flush_rule 3, keys 6, pending_romaji 3, period 4, short_sentence 3, stale 2; 23 passed, 0 failed). AC10 grep over `crates/input/src` for the forbidden names: 0 hits.
+- 2026-11-28 — orchestrator Verify (isolate gsd-path-task/tacitype-T003): pass, exit 0; output tail:
+  ```
+  
+  test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+  
+  
+  running 2 tests
+  test old_result_is_dropped ... ok
+  test old_result_does_not_flush ... ok
+  
+  test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+  
+  warning: Git tree '/home/yuta/.gsd-path/projects/a08b743307a27dfd7f20d22233e2430a7a81b6e4621beb8bb1a4cbd98a4826f7/2504cf4fb31c720d4c298ed35c5be8a3cf1c9b287a8194c58b8b9035813deac4/task/tacitype-T003' is dirty
+      Finished `release` profile [optimized + debuginfo] target(s) in 0.01s
+       Running unittests src/lib.rs (target/release/deps/sekkai_input-cd135c0327dc56e0)
+       Running tests/counting.rs (target/release/deps/counting-07a46a63f6ace9cf)
+       Running tests/flush_rule.rs (target/release/deps/flush_rule-925cb86c6d24196c)
+       Running tests/keys.rs (target/release/deps/keys-ffc75cb73758119b)
+       Running tests/pending_romaji.rs (target/release/deps/pending_romaji-7dd44d16e86f5a51)
+       Running tests/period.rs (target/release/deps/period-574ed17fcdca9339)
+       Running tests/short_sentence.rs (target/release/deps/short_sentence-fb5c33e26d3db1c9)
+       Running tests/stale.rs (target/release/deps/stale-588fe3a1eed03913)
+  ```
