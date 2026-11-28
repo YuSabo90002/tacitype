@@ -9,13 +9,85 @@
 
 ## Milestones
 
-### M001 — sekkai-implicit-commit-skeleton
+### M001 — commit-rule-simulator
+
+Goal: tacitype のオフラインシミュレーターで、エンジン主導の暗黙確定（決定と切り離しの規則）を文節単位で測る（プログラム sekkai より前の単独マイルストーン。番号をブランチとアーカイブにそろえるため、出荷済みの記録として載せる）。
+Depends on: []
+Surfaces: tacitype の CLI（bench・prep・sim・eval・learn）
+Status: shipped
+Archive: .project/archive/001-commit-rule-simulator
+Integrated: 28f6ad02d6d58e16c59ecafbc495253891428661
+
+Scope: in
+- archive 001 の INTENT.md のとおり
+
+Scope: out
+- archive 001 の INTENT.md のとおり
+
+Success criteria
+1. archive 001 の FINAL.md のとおり（出荷済み）
+
+Risks
+- None（出荷済み）
+
+Open questions
+- None
+
+### M002 — keystroke-sim-public-corpus
+
+Goal: tacitype のシミュレーターを打鍵単位にし、公開例文（Tatoeba）で規則を測る（プログラム sekkai より前の単独マイルストーン。出荷済みの記録として載せる）。
+Depends on: [M001]
+Surfaces: tacitype の CLI（sim・eval・learn）と評価出力、README と docs/
+Status: shipped
+Archive: .project/archive/002-keystroke-sim-public-corpus
+Integrated: 476a1f649ed2d33d1c67a746dcf45f3bbe73a43f
+
+Scope: in
+- archive 002 の INTENT.md のとおり
+
+Scope: out
+- archive 002 の INTENT.md のとおり
+
+Success criteria
+1. archive 002 の FINAL.md のとおり（出荷済み）
+
+Risks
+- None（出荷済み）
+
+Open questions
+- None
+
+### M003 — flush-time-decision-rule
+
+Goal: 流す時点で決める規則（M003 の新規則）を tacitype の既定にし、公開例文で測り直す（プログラム sekkai より前の単独マイルストーン。出荷済みの記録として載せる）。
+Depends on: [M002]
+Surfaces: tacitype の CLI（sim・eval・learn の規則の選択）と評価出力、README と docs/
+Status: shipped
+Archive: .project/archive/003-flush-time-decision-rule
+Integrated: ee34e31a814d5c133dec673063de1b8b3bfb0def
+
+Scope: in
+- archive 003 の INTENT.md のとおり
+
+Scope: out
+- archive 003 の INTENT.md のとおり
+
+Success criteria
+1. archive 003 の FINAL.md のとおり（出荷済み）
+
+Risks
+- None（出荷済み）
+
+Open questions
+- None
+
+### M004 — sekkai-implicit-commit-skeleton
 
 Goal: sweet-ime `aff073b` から履歴なしで取り込んだ `YuSabo90002/sekkai` を立ち上げ、範囲外と通信の部分を外して `sekkai` の名前で Nix flake から fcitx5 addon を入れ、M003 の規則（数え方 `eng`）の最小の状態機械で、変換キーも確定キーも押さずに Wayland と X11 のアプリへ日本語の一文を入れられるようにする。
-Depends on: []
+Depends on: [M003]
 Surfaces: fcitx5 の sekkai 入力メソッド（Hyprland の text-input-v3 アプリ）, fcitx5 の sekkai 入力メソッド（X11 アプリ）, sekkai の Nix flake（nix build と導入）
-Status: active
-Archive: null
+Status: shipped
+Archive: .project/archive/004-sekkai-implicit-commit-skeleton
 Integrated: null
 
 Scope: in
@@ -29,10 +101,10 @@ Scope: in
 - sekkai の秘匿検査の新設: 作業ツリー clean・追跡ファイルの拡張子（`*.dict *.dic *.safetensors *.swz *.gguf *.jsonl *.log` 禁止、`*.tsv` は名指しの許可リストのみ）・コードの語（通信の語と HTTP クライアント、許可リスト外の `Command::new`、`ZenzReranker`・`with_reranker`・`with_history`・`with_user_dict`・`correct_with_gain`・`UndoCommit` の参照、surrounding text の書き換え）・クレート・依存ソースの許可リスト完全一致の 5 検査（SYNTHESIS「秘匿検査」）
 
 Scope: out
-- 候補表示中・編集モード・Ctrl+J・Ctrl+K・移動キーとクリックでの強制確定・候補窓 — M003
-- tacitype の依存の切り替え、数え方の選択と Tatoeba での測定、設定ファイルの規則の項目と区切りの安定 K — M002
-- 英日の判別 — M004
-- 入力ログ — M005
+- 候補表示中・編集モード・Ctrl+J・Ctrl+K・移動キーとクリックでの強制確定・候補窓 — M006
+- tacitype の依存の切り替え、数え方の選択と Tatoeba での測定、設定ファイルの規則の項目と区切りの安定 K — M005
+- 英日の判別 — M007
+- 入力ログ — M008
 - IBus・macOS・Windows・Android、インストーラー・設定画面 — 憲章の拒否
 - GitHub のフォーク機能、sweet-ime の履歴の取り込み、上流への定期的な追従 — 憲章の拒否（C5）
 - `ZenzReranker` の使用、打ち間違いの補正、履歴の学習、流れた文節の呼び戻し、流し終わった文節の書き換え — 憲章の拒否
@@ -52,17 +124,17 @@ Risks
 - 作業スレッドの判定と主ループへの反映の経路が規則の判定にそのまま流用できるかは推論（evidence-stack.md confidence medium）。流用できなければ非同期の載せ替えを書き起こす分だけ規模が増える
 - zenz のモデルをコミットせずに導入済みの addon から読ませる方法（Nix の固定ハッシュの取得か、sha256 固定の取得手順か）が未決で、取り方によっては Nix のビルドが通信を要する
 - `Converter` が型として参照する学習・利用者辞書のモジュールを外せない場合は呼び出しなしで残すので、上流との差分と秘匿検査の禁止語が増える（accept risk）
-- 数え方 `eng` の質は測られていない（confidence low）。M001 の流れ方は M002 の測定で既定が変わりうる
-- Hyprland の input-method-v2 では下線の区別が届かず、状態は文字種だけで伝わる（区別の確認は M003）
+- 数え方 `eng` の質は測られていない（confidence low）。M004 の流れ方は M005 の測定で既定が変わりうる
+- Hyprland の input-method-v2 では下線の区別が届かず、状態は文字種だけで伝わる（区別の確認は M006）
 - 再評価の速度（p95 50 ms の目安）は所見として記録し、止める条件にしない（LESSONS 002）
 
 Open questions
 - None
 
-### M002 — shared-rule-core-counting
+### M005 — shared-rule-core-counting
 
 Goal: tacitype が sekkai の共有クレートを rev 固定で使うように切り替えて M001〜M003 の互換を保ったまま、正解境界なしの数え方（`eng`・`stable:K`）を tacitype の Tatoeba 全文で測り、その結果で sekkai の既定の数え方と設定ファイルの規則の項目を決める。
-Depends on: [M001]
+Depends on: [M004]
 Surfaces: tacitype の sim・eval コマンド, sekkai の設定ファイル config.txt
 Status: pending
 Archive: null
@@ -78,9 +150,9 @@ Scope: in
 - tacitype の秘匿検査の更新: 検査 2 に `*.log` と `*.tsv`（`scripts/privacy-allowlist.tsv` などの名指しの許可を除く）を足し、依存の出どころが sekkai に移ったことに合わせて検査 5 の許可リストを更新する
 
 Scope: out
-- 入力ログの記録の型と `import-log` — M005
+- 入力ログの記録の型と `import-log` — M008
 - 英日の判別を tacitype で測ること — このプログラムでは IME 上の確認だけ（SYNTHESIS「英日の判別の置き場と測り方」）
-- sweet-zenz の左の文脈 40 文字の制限の変更 — M006 で効果が示されたときだけ
+- sweet-zenz の左の文脈 40 文字の制限の変更 — M009 で効果が示されたときだけ
 - 設定画面 — 憲章の拒否
 
 Success criteria
@@ -92,7 +164,7 @@ Success criteria
 6. tacitype の秘匿検査（`*.log`・`*.tsv` を足した検査 2 と更新した検査 5）と sekkai の秘匿検査が両方通る。
 
 Risks
-- `eng` も `stable:3` も hold 4 の `eng` も `gold` と区間が重ならなければ、既定の数え方が NEEDS-USER になり、M003 以降の流れ方が決まらない
+- `eng` も `stable:3` も hold 4 の `eng` も `gold` と区間が重ならなければ、既定の数え方が NEEDS-USER になり、M006 以降の流れ方が決まらない
 - Tatoeba 全文の測定は 1 本約 31 分で、負荷のかかった機械では伸びる。時間は所見として扱い、止める条件にしない（LESSONS 002）
 - 依存の出どころの切り替えで Cargo.lock と Nix の `outputHashes` が変わり、fixture のバイト一致が崩れると互換の確認だけで手戻りになる
 - sekkai と tacitype の両方を触るので、どちらかの秘匿検査が落ちると出荷できない
@@ -100,10 +172,10 @@ Risks
 Open questions
 - None
 
-### M003 — operation-and-display
+### M006 — operation-and-display
 
 Goal: 設計メモ「操作体系」の表の全部（普段の入力・候補表示中・編集モード・強制確定の場面）と「表示」の節（決定済みと保留中の区別・候補窓・編集モードのローマ字表示）を sekkai の状態機械に載せ、Wayland・IM モジュール・XIM の各経路で表どおりに動き、表どおりに見えるようにする。
-Depends on: [M002]
+Depends on: [M005]
 Surfaces: fcitx5 の sekkai 入力メソッド（text-input-v3 アプリ）, fcitx5 の sekkai 入力メソッド（text-input-v1 アプリ）, fcitx5 の sekkai 入力メソッド（IM モジュールのアプリ）, fcitx5 の sekkai 入力メソッド（XIM のアプリ）, fcitx5 の候補窓
 Status: pending
 Archive: null
@@ -118,8 +190,8 @@ Scope: in
 - 確認の仕組み: 操作体系の表を一行ずつ状態機械の単体テストにし、`crates/fcitx5/tests/dbus_harness.py` を新しいキー動作の自動確認に流用できるかを確かめ、使えなければ手順を書いた確認だけにする。確認手順は text-input-v3（GTK4・Qt 6・Firefox）・text-input-v1（Chromium）・IM モジュール・XIM の経路に分けて書き、保留が句点まで延びる長い文（preedit 4000 バイトの上限）を含める
 
 Scope: out
-- 英日の判別と「明らかな英単語＋空白」の強制決定 — M004
-- 入力ログ — M005
+- 英日の判別と「明らかな英単語＋空白」の強制決定 — M007
+- 入力ログ — M008
 - 流れた文節の呼び戻し、流し終わった文節の書き換え（surrounding text の書き換えを含む） — 憲章の拒否
 - 確定キーの追加、従来の確定方式への切り替え — 憲章の拒否
 - 打つ前に区切りや言語を宣言する操作 — 設計メモが最後の手段として保留
@@ -143,10 +215,10 @@ Risks
 Open questions
 - None
 
-### M004 — english-japanese-detection
+### M007 — english-japanese-detection
 
 Goal: 英日の判別を sekkai の状態機械に入れ、ローマ字として成り立たない英単語＋空白は英語のまま流れ、英語とも日本語とも読める語は保留され、明らかな英単語＋空白で左の保留が決定するようにする。
-Depends on: [M003]
+Depends on: [M006]
 Surfaces: fcitx5 の sekkai 入力メソッド（text-input-v3 アプリ）, fcitx5 の sekkai 入力メソッド（X11 アプリ）
 Status: pending
 Archive: null
@@ -172,16 +244,16 @@ Success criteria
 
 Risks
 - 「明らかな英単語」の線引き（SCOWL 35 の語表と同梱綴り）が日本語のローマ字と重なる語で誤判定し、日常の入力で英語が誤って流れる
-- 英日の判別は tacitype で測らないので、誤りの率は IME 上の確認と M006 のログの代理指標でしか見えない
-- 半角/全角による英日の反転は M003 の define の裁定しだいで、この範囲に入る可能性がある
+- 英日の判別は tacitype で測らないので、誤りの率は IME 上の確認と M009 のログの代理指標でしか見えない
+- 半角/全角による英日の反転は M006 の define の裁定しだいで、この範囲に入る可能性がある
 
 Open questions
 - None
 
-### M005 — input-log-privacy
+### M008 — input-log-privacy
 
 Goal: 打鍵・確定・選び直しの入力ログをリポジトリの外の手元にだけ、記録してはいけない場面を除いて残し、設定で止められるようにし、tacitype でログから `prep`・`eval` を走らせて指標が出るようにする。
-Depends on: [M004]
+Depends on: [M007]
 Surfaces: sekkai の入力ログ置き場（XDG_STATE_HOME の sekkai/log）, sekkai の設定ファイル config.txt, tacitype の import-log・prep・eval コマンド
 Status: pending
 Archive: null
@@ -199,7 +271,7 @@ Scope: out
 - 入力ログの送信、外部 API による推論 — 憲章の拒否
 - 入力ログ・個人コーパス・派生物のコミット — 憲章の拒否
 - ログの打鍵を tacitype の `sim` にそのまま再生する入力形式 — SYNTHESIS「入力ログの設計」の次点で採らない
-- 規則の既定値の変更 — M006
+- 規則の既定値の変更 — M009
 
 Success criteria
 1. 導入済みの sekkai で手順を書いた確認に沿って打つと、sekkai の入力ログ置き場に 0700 のディレクトリと 0600 の日ごとの JSON Lines ができ、区切り・打鍵・流した文節・選び直し・編集モードの出入り・素通りの BackSpace の回数が記録される。ログはどちらのリポジトリの中にもできない。
@@ -217,10 +289,10 @@ Risks
 Open questions
 - None
 
-### M006 — rule-tuning-from-log
+### M009 — rule-tuning-from-log
 
 Goal: 貯まった本人の入力ログを tacitype で測り直し、誤確定が多ければ暗黙確定のまま設定で待つ側（閾値・保留数・区切りの安定 K）に寄せた既定値を sekkai に入れ、その判断と数字を記録する。
-Depends on: [M005]
+Depends on: [M008]
 Surfaces: tacitype の import-log・prep・eval コマンド, sekkai の設定ファイル config.txt
 Status: pending
 Archive: null
