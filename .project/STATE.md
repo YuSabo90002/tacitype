@@ -2,7 +2,7 @@
 pipeline: gsd-path/v2
 project: tacitype
 milestone: sekkai-implicit-commit-skeleton
-phase: build
+phase: ship
                     # inspect only for brownfield; greenfield starts at define
                     # roadmap only in program flow (CHARTER.md exists)
 status: active
@@ -95,3 +95,4 @@ it on completion. If this file and the artifacts disagree, the artifacts win
 - 2026-11-28 — build — plan defect repaired: T001/T004/T005/T006 Verify ends with git reset -q (staged deletions break the member landing pathspec add)
 - 2026-11-28 — build — plan defect repaired: T006 Approach absence list names update.rs as text (path removed by T001)
 - 2026-11-28 — build — plan defect repaired: T006 Approach absence list names files removed by T005 as text
+- 2026-11-28 — ship — build done; final review pending
