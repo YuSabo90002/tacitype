@@ -3,12 +3,12 @@ id: T004
 title: SweetContext.session を新しい状態機械に替え、判定を作業スレッドから主ループに戻し、実物の addon の確認と手順書を作る
 wave: 1
 deps: [T001, T002, T003]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T004
+base: 97338dd5b9046a7fed6a43bff5bd93ed02251f0d
+member_base: 0913fa727eb54332586deaa4e7956e7ebfc1960e
 worktree: null
 task_branch: null
-member_base: null
 repo: sekkai
 files:
   - Cargo.lock
@@ -109,3 +109,29 @@ Heavy: yes
 ## Log
 
 - 2026-11-28 — created by planner
+- 2026-11-28 — build_T004 implementation: SweetContext.session を `sekkai_input::InputMachine`（RuleConfig::default()）に替えた。新設 `crates/fcitx5/src/worker.rs` の `JudgeWorker::new(judge)`（1 本の thread、未着手の依頼は最新だけ残す、catch_unwind、Err は捨てる）をプロセスで 1 つ（`OnceLock`、1 つの `sekkai_rule::Engine`）共有。`process_key`・`apply_live` の後に `judge_ticket()` を依頼（同じ generation は再依頼しない）、結果は `LiveShared` に `(JudgeTicket, Response)` で置いて notify、`sweet_apply_live` が `apply_judgment` に当てる。`keysym.rs` は `translate`（Ctrl/Alt はアプリへ、ASCII 印字可能は Char、Space/Return/KP_Enter/BackSpace、他は preedit 空なら Pass・空でなければ Swallow、Zenkaku_Hankaku 系で入り切り・Henkan で入・Muhenkan で切、keymap は使わない）。資産は Interface contract の探し順で探し、stderr に `sekkai: zenz model loaded from <model> (system.dict: <dict>)` か `sekkai: system.dict not found` / `sekkai: zenz model not found` の 1 行だけ。C ABI: `allow_cloud`・`SweetUiTheme`・`sweet_ui_load_theme` を外した。`sweet_set_left_context` は AC6（他の sweet_ 関数は残る）と SYNTHESIS「左の文脈」を両立させるため ABI に残して引数を無視する。`sweet_select_candidate` は false を返す。engine.cpp: allowCloud・setLeftContext・utf8.h を外し、未消費のキーでも確定文字列があれば先に updateUI。preedit 書式は全区間 Underline（HighLight なし）に加えて `DontCommit`: 初回の D-Bus 確認で FocusOut 時に fcitx5 自身が client preedit を commit し（ClientUnfocusCommit がない場合のサーバー側 commit）、`n`→「nん」・`k`→「kk」と二重に届いたため。DontCommit で fcitx5 側の commit を止め、deactivate の `sweet_commit_all` だけが流す（E8・N8）。Cargo: fcitx5 の依存を sweet-engine・sekkai-rule・sekkai-input にし sweet-zenz を外した、dev-dep anyhow（Cargo.lock はオフラインで更新）。D-Bus 確認は DefaultIM/項目 `sekkai`、SEKKAI_DICT/SEKKAI_ZENZ を unset、私的な XDG と dbus-run-session、各打鍵の後は preedit の更新が 0.6 s 止まるまで待つ。docs/walkthrough.md（導入・Hyprland・X11・機械で確かめる部分・よくある失敗・記録欄）を新設し、README から link。
+- 2026-11-28 — build_T004 Verify (exact task command): pass, exit 0. out=/nix/store/i7kgksx5hz0hyvn4hb9ar6vdqvpmnp0g-sekkai-0.1.0。cargo test: unit 1 + tests/worker.rs 4 passed。run-dbus-harness: ALL PASSED（model loaded from $out/share/sekkai/zenz-v3.1-xsmall; 空 preedit の space/Return/BackSpace 未消費; 短い文 kyouhaame → preedit「今日はあめ」、流れなし、印なし、全区間下線; `.` の後の打鍵で「今日は雨。」が流れ preedit「と」が残る; preedit ありの Return で commit が届き未消費; FocusOut で n→「ん」、k→「k」）。git index clean after.
+- 2026-11-28 — build_T004 findings (pass/fail ではない): 長い文（harness の LONG）で Enter 前に自動で流れた回数 5（['私は明日の朝は6時に','起きて','駅まで','歩いて','授業に']）。打鍵から最後の preedit 更新までの時間（D-Bus 込み、102 打鍵）は median 0 ms、p95 25 ms。判定 1 回の時間はこの上限内（p95 50 ms の目安は止める条件にしない、LESSONS 002）。
+- 2026-11-28 — orchestrator Verify (isolate gsd-path-task/tacitype-T004): pass, exit 0; output tail:
+  ```
+  ok   after period: commit ends with 。: True
+  ok   after period: new preedit remains: True
+       committed: '今日は雨。', preedit: 'と'
+  ok   Return with preedit: commit arrives: True
+  ok   Return with preedit: not eaten: False
+  ok   Return with preedit: preedit cleared: ''
+  ok   focus out after 'n': commit: 'ん'
+  ok   focus out after 'n': preedit empty: ''
+  ok   focus out after 'k': commit: 'k'
+  ok   focus out after 'k': preedit empty: ''
+       finding: long sentence flushed 5 time(s) before Enter: ['私は明日の朝は6時に', '起きて', '駅まで', '歩いて', '授業に']
+       finding: committed in total '私は明日の朝は6時に起きて駅まで歩いて授業に間に合うものだろうかと思います'
+       finding: keystroke -> last preedit update over 102 keys: median 0 ms, p95 15 ms (includes D-Bus)
+  ALL PASSED
+  warning: Git tree '/home/yuta/.gsd-path/projects/a08b743307a27dfd7f20d22233e2430a7a81b6e4621beb8bb1a4cbd98a4826f7/2504cf4fb31c720d4c298ed35c5be8a3cf1c9b287a8194c58b8b9035813deac4/task/tacitype-T004' is dirty
+  warning: Git tree '/home/yuta/.gsd-path/projects/a08b743307a27dfd7f20d22233e2430a7a81b6e4621beb8bb1a4cbd98a4826f7/2504cf4fb31c720d4c298ed35c5be8a3cf1c9b287a8194c58b8b9035813deac4/task/tacitype-T004' is dirty
+      Finished `release` profile [optimized + debuginfo] target(s) in 0.02s
+       Running unittests src/lib.rs (target/release/deps/sweet_fcitx5-22ee83e4d62df899)
+       Running tests/worker.rs (target/release/deps/worker-a678c491f564f602)
+     Doc-tests sweet_fcitx5
+  ```
