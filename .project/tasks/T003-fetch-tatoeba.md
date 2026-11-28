@@ -3,9 +3,9 @@ id: T003
 title: Tatoeba 日本語文の固定スナップショットを取得・検証し 1 行 1 文に変換するスクリプトを作る
 wave: 1
 deps: [T002]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T003
+base: 1d736142c5313dfb20da862c9e0e64f0e6339df5
 worktree: null
 task_branch: null
 files:
@@ -62,3 +62,29 @@ Heavy: no
 ## Log
 
 - 2026-11-28 — created by planner
+- 2026-11-28 — build_T003: added scripts/fetch-tatoeba.sh (args --out/--lines/--input; pinned Wayback URL + sha256 in script; TACITYPE_TATOEBA_SHA256 override warns on stderr; --out resolved with realpath -m and rejected when inside the repo root derived from the script; curl to a mktemp dir inside --out then rename; reuses a verified cached jpn_sentences.tsv.bz2; bzcat | awk checks every row for exactly 3 tab columns and column 2 = jpn, reporting the row number; writes column 3 of the first N rows to a temp file then renames to tatoeba-jpn-<N>.txt; prints bz2_sha256/text_sha256/lines/text). Added tests/fixtures/tatoeba-mini.tsv (10 self-written rows) and tests/fetch_tatoeba.rs (8 tests: file-order column 3, --lines 3, stdout 4-line shape with text_sha256 = sha256sum of the file, sha mismatch pinned and override, 4-column row incl. beyond the --lines window, eng row, in-repo --out (subdir and repo root), --lines 0, missing --out; failures keep an earlier text byte-for-byte and leave no extra files). No network in tests.
+- 2026-11-28 — build_T003 wave-1 spike: one real fetch `nix develop -c scripts/fetch-tatoeba.sh --out ~/.cache/tacitype/corpus/tatoeba` (outside the repo, not committed): bz2 3,418,173 bytes, bz2_sha256 2aa65d2dc7bdf3c47716605bd184b6d55e54c362e08ead1787bc3152d18af373 (matches the pin), 248,947 rows after bzcat, all rows passed the 3-column/jpn check; default --lines 5000 → lines 5000, text_sha256 9dc1d2aef267a48396358ce2c8e4c9dc9f16e93efc20f62916ad2852e865affb (364,573 bytes). A second run reused the cached bz2 (no fetch) and printed the same 4 values.
+- 2026-11-28 — build_T003 Verify (task command) passed; tail: `test result: ok. 8 passed; 0 failed; 0 ignored` … `check-privacy: ok 依存のソースの外部コマンド・通信・動的ロードの箇所は許可リストと一致（11 件）` / `check-privacy: すべて ok`. git status shows only the task file, scripts/fetch-tatoeba.sh, tests/fetch_tatoeba.rs, tests/fixtures/.
+- 2026-11-28 — orchestrator Verify (sidecar gsd-path-verify/task-t003-verify): pass, exit 0; output tail:
+  ```
+     Compiling tempfile v3.27.0
+     Compiling fancy-regex v0.13.0
+     Compiling regex v1.13.2
+     Compiling clap v4.6.10
+     Compiling sweet-zenz v0.8.6 (https://github.com/frost-1256/sweet-ime?rev=aff073b69154d25b11965e54181141508e1abb9c#aff073b6)
+     Compiling toml_datetime v0.6.11
+     Compiling serde_spanned v0.6.9
+     Compiling sudachi v0.7.0 (https://github.com/WorksApplications/sudachi.rs?rev=5de0410b6edfd428fc510cc9763440772e9619d5#5de0410b)
+     Compiling toml_edit v0.22.27
+     Compiling toml v0.8.23
+     Compiling tacitype v0.1.0 (/home/yuta/.gsd-path/projects/1719c2968710601b9e013834aaf2216c0c27abe9393f5301beb646442c9b76fc/ae10e25e4ed41fe127c530146e132205b9203af343b38938fa42c431407ac861/verify/task-t003-verify)
+      Finished `release` profile [optimized] target(s) in 12.58s
+       Running tests/fetch_tatoeba.rs (target/release/deps/fetch_tatoeba-0ae3b48df3124b84)
+  check-privacy: ok git status --untracked-files=all に生成物・資産のパスはない（CHECK_PRIVACY_SCOPE=generated）
+  check-privacy: ok git ls-files に辞書・モデル・派生物・出力のファイルはない
+  check-privacy: ok src/・examples/ に std::net・ソケット・HTTP クライアント・Command::new はない
+  check-privacy: ok src/・examples/ に Session・simeji の参照はない
+  check-privacy: ok 依存の木に reqwest・ureq・hyper・curl・isahc はない
+  check-privacy: ok 依存のソースの外部コマンド・通信・動的ロードの箇所は許可リストと一致（11 件）
+  check-privacy: すべて ok
+  ```
