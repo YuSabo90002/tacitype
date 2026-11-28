@@ -36,6 +36,7 @@ files:
   - scripts/get-zenz.ps1
   - scripts/get-zenz.sh
   - scripts/install.ps1
+  - scripts/uninstall.ps1
   - scripts/package-linux.sh
   - scripts/make-icon.py
   - scripts/check-nix-output.sh
@@ -129,3 +130,6 @@ Heavy: yes
 ## Log
 
 - 2026-11-28 — created by planner
+- NEEDS-ORCHESTRATOR: `scripts/uninstall.ps1` is tracked at member base e9c02ca, and AC7 / Approach require every `scripts/*.ps1` to be gone from `git ls-files`. But `files` lists only build-dictionary, build, fetch-sudachidict, get-zenz, and install `.ps1`. May T001 delete `scripts/uninstall.ps1` (i.e. add it to `files`)? — readings: (a) add `scripts/uninstall.ps1` to `files` and delete it (meets AC7 and Approach); (b) keep it and narrow AC7 to the listed `.ps1` files (contradicts Approach `scripts/*.ps1`)
+- 2026-11-28 — coder preflight: all other checks pass. Context/Approach paths exist or are declared, SC1/SC2/SC3 exist in INTENT, and the Interface contract lines appear verbatim in T004 (and T005 for the user-data-paths block). No product path was changed; the worktree is untouched apart from this Log.
+- Orchestrator answer: (a) — `scripts/uninstall.ps1` を `files` に足して削除する。— T001 Approach「`scripts/*.ps1`…を削除」と AC7 が同じ範囲を求め、`files` の漏れは計画の不備（plan-defect repair: `files` に追加）。
