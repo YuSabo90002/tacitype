@@ -3,12 +3,12 @@ id: T001
 title: 共有クレート sekkai-rule に E10 の句読点・句読点を前の文節に付ける関数・区切りの安定 K・値の検査を足す
 wave: 1
 deps: []
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T001
+base: 5705fa899d1b3189b98d164c45194a9aa9f2697d
+member_base: 6ceb66e16c875178c8189be62b54217a8368b363
 worktree: null
 task_branch: null
-member_base: null
 repo: sekkai
 files:
   - crates/rule/Cargo.toml
@@ -76,3 +76,28 @@ Heavy: no
 ## Log
 
 - 2026-11-29 — created by planner
+- 2026-11-29 — build_T001: added crates/rule/src/{punct,stable,values}.rs (PUNCT/is_punct/Punct/parse_punct/Attached/attach_punct; Bound/bound/carry_survival/stable_counts; HOLD_MAX/check_hold/parse_stable_k/check_nats), re-exported from lib.rs with M005 crate docs; tests crates/rule/tests/{punct,stable,values}.rs (Punct serde names fixed via serde::de::value::StrDeserializer, no new dev-dependency). rule.rs/engine.rs/logic.rs, Cargo.toml, Cargo.lock, crates/engine, crates/zenz unchanged. A leading punctuation-only segment whose surface is longer than its reading stays unmoved (cannot go to `lead` without losing surface; rule 6).
+- 2026-11-29 — build_T001: Verify (task command, cargo test --workspace --locked --release) exit 0, all test results ok; git index clean.
+- 2026-11-28 — orchestrator Verify (isolate gsd-path-task/tacitype-T001): pass, exit 0; output tail:
+  ```
+       Running tests/logic.rs (target/release/deps/logic-9cb8f7b3b9b41c13)
+       Running tests/punct.rs (target/release/deps/punct-bc416b39298af00a)
+       Running tests/rule_core.rs (target/release/deps/rule_core-2dde65f4de558045)
+       Running tests/stable.rs (target/release/deps/stable-431223bbdd901be4)
+       Running tests/values.rs (target/release/deps/values-3e0669feb0548765)
+       Running unittests src/main.rs (target/release/deps/sweet_cli-c859c95792a63118)
+       Running unittests src/main.rs (target/release/deps/sweet_dictc-92304daa05d05eee)
+       Running unittests src/lib.rs (target/release/deps/sweet_engine-f0a3a4dbc5e7f9cc)
+       Running tests/paths_sekkai.rs (target/release/deps/paths_sekkai-15b33c34666b028e)
+       Running tests/romaji_table.rs (target/release/deps/romaji_table-2247b64cd21ff6aa)
+       Running unittests src/lib.rs (target/release/deps/sweet_fcitx5-22ee83e4d62df899)
+       Running tests/worker.rs (target/release/deps/worker-a678c491f564f602)
+       Running unittests src/lib.rs (target/release/deps/sweet_zenz-d1cb4b0d92585702)
+       Running unittests src/bin/sweet-zenz-pack.rs (target/release/deps/sweet_zenz_pack-e56aed490224f104)
+       Running tests/tokenizer.rs (target/release/deps/tokenizer-982c5b933cb0be32)
+     Doc-tests sekkai_input
+     Doc-tests sekkai_rule
+     Doc-tests sweet_engine
+     Doc-tests sweet_fcitx5
+     Doc-tests sweet_zenz
+  ```
