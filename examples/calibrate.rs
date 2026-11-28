@@ -189,6 +189,7 @@ fn run_margins(
                     fixed: &[],
                     right_context: r,
                     detect: false,
+                    cut: None,
                 })?;
                 let after = e.stats();
                 trunc[r][0] += after.truncated_judged - before.truncated_judged;
@@ -472,6 +473,7 @@ fn run_filtering(
                 fixed: &fixed,
                 right_context: RIGHT_CONTEXT,
                 detect: false,
+                cut: None,
             })?;
             let fb_any = e.stats().fallbacks - before.fallbacks;
             let (correct, _) = correctness(&gold, &resp);
@@ -621,6 +623,7 @@ fn run_timing(assets: &Assets, sentences: &[Sentence], out: &std::path::Path) ->
                     fixed: &[],
                     right_context: RIGHT_CONTEXT,
                     detect: false,
+                    cut: None,
                 })?;
                 let t = resp.elapsed.as_secs_f64() * 1000.0;
                 writeln!(w, "{},{si},{k},{},{left_chars},{t}", model.name(), resp.segments.len())?;

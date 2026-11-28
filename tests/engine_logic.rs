@@ -3,7 +3,7 @@
 
 use tacitype::engine::FixedSpan;
 use tacitype::engine::logic::{
-    Cand, agree, constrain, covers, cut_points, decided_mask, fixed_layout, group_cuts, hiragana_cand,
+    Cand, agree, check_cut, constrain, covers, cut_points, cut_points_at, decided_mask, fixed_layout, group_cuts, hiragana_cand,
     homophone_gap, insertions, margin, overlapping, pick_top, pick_top_cands, replace_decided, span,
     truncate_layout, union_dedup,
 };
@@ -170,6 +170,39 @@ fn cuts_follow_right_context_and_group() {
     assert_eq!(group_cuts(&[Some(39), None, Some(12), Some(39)]), vec![(12, vec![2]), (39, vec![0, 3])]);
     // One segment: cut is the end of the reading.
     assert_eq!(cut_points(&segs[..1], &[true], 2), vec![Some(12)]);
+}
+
+#[test]
+fn fixed_cut_splits_segments_at_c() {
+    // M003 T001: `Request::cut = Some(c)`.
+    let segs = vec![span(0, 12, "a"), span(12, 24, "b"), span(24, 39, "c")];
+    let judged = vec![true, true, true];
+    // Segments ending at or before c take the cut; the others the full reading.
+    assert_eq!(cut_points_at(&segs, &judged, 12), vec![Some(12), Some(39), Some(39)]);
+    assert_eq!(cut_points_at(&segs, &judged, 24), vec![Some(24), Some(24), Some(39)]);
+    // c inside a segment: only the segments wholly left of it are cut.
+    assert_eq!(cut_points_at(&segs, &judged, 18), vec![Some(18), Some(39), Some(39)]);
+    // c at the end: every segment is judged on the full reading (no extra judgment).
+    assert_eq!(cut_points_at(&segs, &judged, 39), vec![Some(39), Some(39), Some(39)]);
+    assert_eq!(group_cuts(&cut_points_at(&segs, &judged, 39)), vec![(39, vec![0, 1, 2])]);
+    assert_eq!(group_cuts(&cut_points_at(&segs, &judged, 24)), vec![(24, vec![0, 1]), (39, vec![2])]);
+    // Decided spans are not judged; right_context plays no part.
+    assert_eq!(cut_points_at(&segs, &[false, true, true], 24), vec![None, Some(24), Some(39)]);
+    assert_eq!(cut_points_at(&segs[..1], &[true], 12), vec![Some(12)]);
+}
+
+#[test]
+fn fixed_cut_is_checked() {
+    assert!(check_cut(R, R.len()).is_ok());
+    assert!(check_cut(R, 3).is_ok());
+    assert!(check_cut(R, 12).is_ok());
+    assert!(check_cut(R, 0).is_err());
+    assert!(check_cut(R, R.len() + 1).is_err());
+    assert!(check_cut(R, R.len() + 3).is_err());
+    // Not a character boundary.
+    assert!(check_cut(R, 1).is_err());
+    assert!(check_cut(R, 13).is_err());
+    assert!(check_cut("", 0).is_err());
 }
 
 #[test]

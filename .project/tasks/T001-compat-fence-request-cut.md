@@ -3,9 +3,9 @@ id: T001
 title: M002 打鍵単位の一致の柵を立て、判定要求に右の読みの切り位置 cut を足す
 wave: 1
 deps: []
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T001
+base: 7641b91521fd2a8cc63b7be30da8ea4480e842fd
 worktree: null
 task_branch: null
 files:
@@ -69,3 +69,29 @@ Heavy: yes
 ## Log
 
 - 2026-11-28 — created by planner
+- 2026-11-28 — build_T001: fixture をコード変更前に作成。base `7641b91521fd2a8cc63b7be30da8ea4480e842fd`（`git diff 476a1f6 HEAD -- . ':!.project'` は空＝M002 と同じコード）で、primary worktree にて `scripts/fetch-assets.sh` → `cargo build --locked --release` → `target/release/tacitype prep samples --out <scratch>/corpus.jsonl` → `target/release/tacitype eval --corpus <scratch>/corpus.jsonl --out <scratch>/eval`（既定＝打鍵単位、`--sweep-limit` 既定 500）→ awk で `reeval_p95_ms` 列（ヘッダーから位置を求めた 19 列目）の値を空にして `tests/fixtures/m002-samples-keystroke-metrics.csv`。sha256 `66e3379f32677156312493d6c328c329d8711b71b67bd7b77b8a0c7097ba08a7`（元の metrics.csv は `372f2094…6e62`）。`METRICS_HEADER_KEYSTROKE` の時間の列は `reeval_p95_ms` だけ（`lag_keys_*` は打鍵数）なので空にしたのはその 1 列。
+- 2026-11-28 — build_T001: `Request` に `pub cut: Option<usize>` を追加。`logic::check_cut`（`0 < c <= len` かつ文字境界、違えば Err）と `logic::cut_points_at`（`end <= c` の判定対象は c、それ以外は全文の終わり）を追加し、`impl Judge for Engine` で `cut` が `Some` のときだけ `cut_points_at` を使う（`None` は従来の `cut_points` のまま、採点の回数・順は不変。`c == len` は既存の「末尾は全文」経路で余分な decide なし）。リテラルは src/sim/mod.rs・examples/calibrate.rs（3 か所）・tests/engine_model.rs に `cut: None`。テスト追加: tests/engine_logic.rs `fixed_cut_splits_segments_at_c`・`fixed_cut_is_checked`、tests/engine_model.rs `cut_at_the_end_is_the_full_judgment`（Some(len) の返り値と score 回数が全文の判定と同じ）・`cut_segments_take_the_truncated_judgment`・`bad_cut_is_an_error`、tests/sim_keystroke_compat.rs（`keystroke_eval` に引数を集約、`--config config/default.toml --step keystroke`）。
+- 2026-11-28 — build_T001: Verify（task の Verify コマンドそのまま）pass、EXIT=0。cargo test 全件 ok、engine_logic 14・engine_model 14・sim_keystroke_compat 1・sim_bunsetsu_compat 1 が --include-ignored で ok、check-privacy すべて ok。
+- 2026-11-28 — orchestrator Verify (sidecar gsd-path-verify/task-t001-verify): pass, exit 0; output tail:
+  ```
+       Running tests/prep_romaji.rs (target/release/deps/prep_romaji-3d2ab150c24f4baa)
+       Running tests/public_corpus_doc.rs (target/release/deps/public_corpus_doc-efaef4ec4f59f0b9)
+       Running tests/sim_bunsetsu_compat.rs (target/release/deps/sim_bunsetsu_compat-9b7696e73f92afb8)
+       Running tests/sim_cli.rs (target/release/deps/sim_cli-c056c9ef179861f1)
+       Running tests/sim_keystroke.rs (target/release/deps/sim_keystroke-9471db18e0e28997)
+       Running tests/sim_keystroke_compat.rs (target/release/deps/sim_keystroke_compat-5b53a7f5800b4727)
+       Running tests/sim_rules.rs (target/release/deps/sim_rules-63f572cad039a699)
+     Doc-tests tacitype
+      Finished `release` profile [optimized] target(s) in 0.03s
+       Running tests/engine_logic.rs (target/release/deps/engine_logic-d587a92caff0bb80)
+       Running tests/engine_model.rs (target/release/deps/engine_model-9edccb8782cf48ab)
+       Running tests/sim_bunsetsu_compat.rs (target/release/deps/sim_bunsetsu_compat-9b7696e73f92afb8)
+       Running tests/sim_keystroke_compat.rs (target/release/deps/sim_keystroke_compat-5b53a7f5800b4727)
+  check-privacy: ok git status --untracked-files=all に生成物・資産のパスはない（CHECK_PRIVACY_SCOPE=generated）
+  check-privacy: ok git ls-files に辞書・モデル・派生物・出力のファイルはない
+  check-privacy: ok src/・examples/ に std::net・ソケット・HTTP クライアント・Command::new はない
+  check-privacy: ok src/・examples/ に Session・simeji の参照はない
+  check-privacy: ok 依存の木に reqwest・ureq・hyper・curl・isahc はない
+  check-privacy: ok 依存のソースの外部コマンド・通信・動的ロードの箇所は許可リストと一致（11 件）
+  check-privacy: すべて ok
+  ```

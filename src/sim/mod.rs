@@ -333,7 +333,7 @@ fn judge_and_apply<J: Judge>(
         None => Vec::new(),
     };
     let detect = st.tracks.iter().any(|tr| tr.decided.is_some());
-    let req = Request { left_context: left, reading: preedit, fixed: &fixed, right_context, detect };
+    let req = Request { left_context: left, reading: preedit, fixed: &fixed, right_context, detect, cut: None };
     let resp = judge.judge(&req).with_context(|| format!("{}の判定に失敗しました", what()))?;
     let rule_t0 = Instant::now();
     check_response(&resp, preedit, &fixed).with_context(what)?;

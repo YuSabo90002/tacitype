@@ -46,6 +46,14 @@ pub struct Request<'a> {
     pub fixed: &'a [FixedSpan],
     pub right_context: usize,
     pub detect: bool,
+    /// Where the reading is cut for the truncated judgment. `None`: each judged segment
+    /// `i` is judged on the reading cut at the end of engine segment
+    /// `min(i + right_context, n - 1)` (M002). `Some(c)`: `right_context` is unused;
+    /// judged segments ending at or before `c` take their surface, margin, agree and
+    /// candidates from the judgment of `reading[..c]` (the full judgment when
+    /// `c == reading.len()`), the others from the full judgment. `c` must satisfy
+    /// `0 < c <= reading.len()` on a character boundary, or the judgment fails.
+    pub cut: Option<usize>,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -315,6 +323,9 @@ impl Judge for Engine {
     fn judge(&mut self, req: &Request<'_>) -> anyhow::Result<Response> {
         let t0 = Instant::now();
         let reading = req.reading;
+        if let Some(c) = req.cut {
+            logic::check_cut(reading, c)?;
+        }
         if reading.is_empty() {
             if !req.fixed.is_empty() {
                 anyhow::bail!("読みが空なのに FixedSpan があります");
@@ -335,7 +346,10 @@ impl Judge for Engine {
         let top = full.cands[full.top].clone();
         let mask = logic::decided_mask(&top.segs, &decided);
         let judged: Vec<bool> = mask.iter().map(|d| !d).collect();
-        let cuts = logic::cut_points(&top.segs, &judged, req.right_context);
+        let cuts = match req.cut {
+            None => logic::cut_points(&top.segs, &judged, req.right_context),
+            Some(c) => logic::cut_points_at(&top.segs, &judged, c),
+        };
 
         // Per segment: the deciding judgment (`None` = the full reading) and the index of
         // the same span in that judgment's top (`None` = absent from the truncated top).
