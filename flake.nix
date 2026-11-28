@@ -23,6 +23,8 @@
             unzip
             coreutils
             cacert
+            jq
+            bzip2
           ];
           shellHook = ''
             _tacitype_rv="$(rustc --version | awk '{print $2}')"

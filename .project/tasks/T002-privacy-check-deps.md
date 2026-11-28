@@ -3,9 +3,9 @@ id: T002
 title: check-privacy.sh に Session・simeji の不使用と依存の外部コマンド・通信箇所の許可リスト照合を足す
 wave: 1
 deps: []
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T002
+base: c4c91297e22396e75505212937b45140a11eb5de
 worktree: null
 task_branch: null
 files:
@@ -62,3 +62,36 @@ Heavy: yes
 ## Log
 
 - 2026-11-28 — created by planner
+- 2026-11-28 — build_T002: flake.nix の packages に jq・bzip2 を追加（flake.lock 不変、`nix develop -i -c` で jq・bzcat を確認）。check-privacy.sh に CHECK_PRIVACY_ONLY／CHECK_PRIVACY_ROOT／CHECK_PRIVACY_ALLOWLIST、検査 3 に `\b(Session|simeji)\b`（ネットワーク語の照合とともにコメント行を除外、範囲は不変）、検査 5（cargo metadata --locked --offline --filter-platform の resolve を normal 辺でたどり、lib・proc-macro は src_path のディレクトリ以下の .rs（bin/tests/benches/examples を除く）、build は build スクリプト本体だけを awk で走査、許可リストの書式検査で行番号つき NG、6 列の diff -u で照合）を追加。静的照合の限界は冒頭コメントに記載。許可リストの実測は研究の 11 件と完全一致（build.rs 8 行: anyhow 2・libc 5・proc-macro2 2・quote 1・serde 1・serde_core 1・thiserror 1・zmij 1、libloading src/safe.rs dlopen 1、sudachi src/plugin/loader.rs dlopen 1、sweet-engine src/simeji.rs exec_cmd 3）。tests/check_privacy.rs は 6 件（Session 追加で code 非 0、コメント行は数えない、simeji.rs 行削除で deps 非 0 と + 行、箇所数 +1 で非 0、reason 空・ワイルドカード・列不足で行番号つき NG、無変更で code,deps が 0）、一時ディレクトリだけに書く。
+- 2026-11-28 — build_T002 Verify（task の Verify そのまま）: pass。末尾:
+  test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.87s
+  check-privacy: ok git status --untracked-files=all に生成物・資産のパスはない（CHECK_PRIVACY_SCOPE=generated）
+  check-privacy: ok git ls-files に辞書・モデル・派生物・出力のファイルはない
+  check-privacy: ok src/・examples/ に std::net・ソケット・HTTP クライアント・Command::new はない
+  check-privacy: ok src/・examples/ に Session・simeji の参照はない
+  check-privacy: ok 依存の木に reqwest・ureq・hyper・curl・isahc はない
+  check-privacy: ok 依存のソースの外部コマンド・通信・動的ロードの箇所は許可リストと一致（11 件）
+  check-privacy: すべて ok
+- 2026-11-28 — orchestrator Verify (sidecar gsd-path-verify/task-t002-verify): pass, exit 0; output tail:
+  ```
+     Compiling tempfile v3.27.0
+     Compiling regex v1.13.2
+     Compiling fancy-regex v0.13.0
+     Compiling clap v4.6.10
+     Compiling sweet-zenz v0.8.6 (https://github.com/frost-1256/sweet-ime?rev=aff073b69154d25b11965e54181141508e1abb9c#aff073b6)
+     Compiling toml_datetime v0.6.11
+     Compiling serde_spanned v0.6.9
+     Compiling toml_edit v0.22.27
+     Compiling sudachi v0.7.0 (https://github.com/WorksApplications/sudachi.rs?rev=5de0410b6edfd428fc510cc9763440772e9619d5#5de0410b)
+     Compiling toml v0.8.23
+     Compiling tacitype v0.1.0 (/home/yuta/.gsd-path/projects/1719c2968710601b9e013834aaf2216c0c27abe9393f5301beb646442c9b76fc/ae10e25e4ed41fe127c530146e132205b9203af343b38938fa42c431407ac861/verify/task-t002-verify)
+      Finished `release` profile [optimized] target(s) in 12.02s
+       Running tests/check_privacy.rs (target/release/deps/check_privacy-60f1d1d30e9a141a)
+  check-privacy: ok git status --untracked-files=all に生成物・資産のパスはない（CHECK_PRIVACY_SCOPE=generated）
+  check-privacy: ok git ls-files に辞書・モデル・派生物・出力のファイルはない
+  check-privacy: ok src/・examples/ に std::net・ソケット・HTTP クライアント・Command::new はない
+  check-privacy: ok src/・examples/ に Session・simeji の参照はない
+  check-privacy: ok 依存の木に reqwest・ureq・hyper・curl・isahc はない
+  check-privacy: ok 依存のソースの外部コマンド・通信・動的ロードの箇所は許可リストと一致（11 件）
+  check-privacy: すべて ok
+  ```

@@ -1,0 +1,15 @@
+# check-privacy.sh 検査 5 の許可リスト（依存のソースの外部コマンド起動・ソケット通信・動的ロードの箇所）。
+# UTF-8、タブ区切り。列: role crate version path pattern count reason。
+# 1 行 1 ファイル 1 パターン。ワイルドカード・ディレクトリ単位の行は書かない。reason は空にしない。
+# 照合は reason を除く 6 列の完全一致（箇所数が増えても減っても落ちる）。更新は理由を書いたコミットで行う。
+build	anyhow	1.0.105	build.rs	exec_cmd	2	ビルド時に build.rs が rustc を起動して版や機能を調べるだけで、実行時のバイナリには入らない
+build	libc	0.2.191	build.rs	exec_cmd	5	ビルド時に build.rs が rustc を起動して版や機能を調べるだけで、実行時のバイナリには入らない
+build	proc-macro2	1.0.107	build.rs	exec_cmd	2	ビルド時に build.rs が rustc を起動して版や機能を調べるだけで、実行時のバイナリには入らない
+build	quote	1.0.47	build.rs	exec_cmd	1	ビルド時に build.rs が rustc を起動して版や機能を調べるだけで、実行時のバイナリには入らない
+build	serde	1.0.229	build.rs	exec_cmd	1	ビルド時に build.rs が rustc を起動して版や機能を調べるだけで、実行時のバイナリには入らない
+build	serde_core	1.0.229	build.rs	exec_cmd	1	ビルド時に build.rs が rustc を起動して版や機能を調べるだけで、実行時のバイナリには入らない
+build	thiserror	1.0.69	build.rs	exec_cmd	1	ビルド時に build.rs が rustc を起動して版や機能を調べるだけで、実行時のバイナリには入らない
+build	zmij	1.0.23	build.rs	exec_cmd	1	ビルド時に build.rs が rustc を起動して版や機能を調べるだけで、実行時のバイナリには入らない
+lib	libloading	0.8.9	src/safe.rs	dlopen	1	呼び出し元は sudachi の src/plugin/loader.rs だけで、tacitype は設定ファイルを渡さず（src/corpus/analyzer.rs の Config::new(None, None, …)）、同梱の com.worksap.nlp.sudachi.* プラグインだけを使うので、DSO を開く分岐に届かない
+lib	sudachi	0.7.0	src/plugin/loader.rs	dlopen	1	tacitype は設定ファイルを渡さず（src/corpus/analyzer.rs の Config::new(None, None, …)）、同梱の com.worksap.nlp.sudachi.* プラグインだけを使うので、DSO を開く分岐に届かない
+lib	sweet-engine	0.8.6	src/simeji.rs	exec_cmd	3	curl を起動する simeji は sweet-engine の Session からだけ呼ばれ、tacitype は Session・simeji を参照しない（検査 3 が確かめる）
