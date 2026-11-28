@@ -25,6 +25,14 @@ files:
   - tests/sim_punct.rs
   - tests/m003_samples_values.rs
   - tests/sim_flush_samples.rs
+  - tests/eval_atomic.rs
+  - tests/sim_keystroke.rs
+  - tests/eval_outputs.rs
+  - tests/sim_flush_rule.rs
+  - tests/eval_keystroke_metrics.rs
+  - tests/eval_metrics.rs
+  - tests/sim_rules.rs
+  - tests/learn_split.rs
 ---
 
 # T003 — 公開した sekkai の rev に 3 クレートを固定し、sim・eval に数え方 gold・eng・stable:K と句読点の扱い attach・count を足す
@@ -107,3 +115,6 @@ Heavy: yes
 ## Log
 
 - 2026-11-29 — created by planner
+- 2026-11-29 — NEEDS-ORCHESTRATOR: Approach requires adding `counting` and `punct` fields to the public struct `SimConfig` (src/sim/config.rs), but 8 undeclared test files build `SimConfig { .. }` with full struct literals and would fail to compile (E0063 missing fields; Rust 1.88 has no default field values), so `cargo test --locked --release` in Verify cannot pass without editing them: tests/eval_atomic.rs:84, tests/sim_keystroke.rs:75, tests/eval_outputs.rs:80, tests/sim_flush_rule.rs:110, tests/eval_keystroke_metrics.rs:62, tests/eval_metrics.rs:94, tests/sim_rules.rs:196, tests/learn_split.rs:98. May T003 add these 8 files to `files` for a mechanical one-line addition (`counting: Counting::Gold, punct: Punct::Count` or the defaults) in each literal? — readings: (a) add the 8 test files to T003 `files` and add the two fields to each literal (recommended; no behavior change); (b) keep `SimConfig` unchanged and carry counting/punct in a separate struct injected into run.json (deviates from Approach「SimConfig に #[serde(default)] の counting と punct を足し」).
+- 2026-11-29 — published sekkai rev: dfb66bd871aa767620ce422e3573b4bc5e11c463 (confirmed once: `git ls-remote https://github.com/YuSabo90002/sekkai refs/heads/gsd-path/tacitype-M005` → dfb66bd871aa767620ce422e3573b4bc5e11c463). Cargo.toml 3 rev lines switched 6ceb66e16c875178c8189be62b54217a8368b363 → dfb66bd8…; the single networked `nix develop -c cargo fetch` ran: "Updating git repository `https://github.com/YuSabo90002/sekkai`" / "Locking 3 packages" / Adding sekkai-rule, sweet-engine, sweet-zenz v0.8.6 (…?rev=dfb66bd871aa767620ce422e3573b4bc5e11c463#dfb66bd8). Cargo.lock diff: exactly the 3 `source` lines of sekkai-rule, sweet-engine, sweet-zenz. The git checkout is now in ~/.cargo/git, so redispatch needs no further network. No other product path changed; Verify not run (blocked before product code).
+- Orchestrator answer: (a) — 8 つのテスト（eval_atomic・sim_keystroke・eval_outputs・sim_flush_rule・eval_keystroke_metrics・eval_metrics・sim_rules・learn_split）を `files` に足し、`SimConfig` の構造体リテラルに 2 つの欄を足す。— Approach「SimConfig に counting・punct を足す」と Verify の `cargo test` を両立させる唯一の読み（plan-defect repair: `files` に追加）。ほかのタスクはこの 8 つを持たない。
