@@ -3,12 +3,12 @@ id: T006
 title: sekkai の秘匿検査（5 検査）と許可リストを新しく作り、違反を仕込んだ写しで落ちることを固定する
 wave: 2
 deps: [T005]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T006
+base: 4128cd4fed36a77f6aa7fa2b9c170781a61535e8
+member_base: b2ecf9a8f52719e15512dfc6e20f403071de94a0
 worktree: null
 task_branch: null
-member_base: null
 repo: sekkai
 files:
   - scripts/check-privacy.sh
@@ -63,3 +63,28 @@ Heavy: no
 ## Log
 
 - 2026-11-28 — created by planner
+- 2026-11-28 — build_T006: scripts/check-privacy.sh を新設（5 検査 tree・index・code・crates・deps、CHECK_PRIVACY_ONLY/SCOPE/ALLOWLIST、検査 5 は jq が devShell にないため python3 -I で metadata の解析と走査、ワークスペースのメンバーから通常の辺で届く外部 crate）。scripts/privacy-allowlist.tsv は実測の 7 行（anyhow・libc・proc-macro2・quote・serde・serde_core・zmij の build.rs exec_cmd、各行に理由）、scripts/privacy-tsv-allowlist.tsv は追跡中の 10 個の *.tsv を 1 行ずつ理由つきで名指し。検査 3 の Command::new 許可（CODE_COMMAND_ALLOW）は 0 件。N11: 3 つの許可はワイルドカード・ディレクトリ・crate 全体・空の理由・正でない箇所数を読み込むと落ちる。scripts/tests/check-privacy-test.sh は 13 件（手を加えない写し・コメント行の simeji は exit 0、*.dict・名指しにない *.tsv・TcpStream・ZenzReranker・simeji.rs・許可リストの行の追加・箇所数の変更・* の行・ディレクトリの行・空の理由・tsv 許可の * の行は非 0 と該当の NG）。違反は見つからず、files の外は変えていない。
+- 2026-11-28 — build_T006 Verify: `git add -A && CARGO_NET_OFFLINE=true nix develop -c bash -euo pipefail -c 'CHECK_PRIVACY_SCOPE=generated bash scripts/check-privacy.sh && bash scripts/tests/check-privacy-test.sh' && git reset -q` → exit 0（5 検査とも ok、deps 7 件一致、check-privacy-test 13 件すべて期待どおり）。git diff --cached は空、/tmp に写しは残っていない。
+- 2026-11-28 — orchestrator Verify (isolate gsd-path-task/tacitype-T006): pass, exit 0; output tail:
+  ```
+  check-privacy-test: ok   crates/fcitx5/src に ZenzReranker の行を足す（exit 1、NG code:）
+  check-privacy-test: ok   crates/engine/src/simeji.rs を戻す（exit 1、NG index:）
+  check-privacy-test: ok   許可リストに 1 行足す（exit 1、NG deps: 依存のソース）
+  check-privacy-test: ok   許可リストの箇所数を変える（exit 1、NG deps: 依存のソース）
+  check-privacy-test: ok   許可リストに * の行を足す（exit 1、NG deps: 許可リスト）
+  check-privacy-test: ok   許可リストにディレクトリの行を足す（exit 1、NG deps: 許可リスト）
+  check-privacy-test: ok   許可リストに理由の空の行を足す（exit 1、NG deps: 許可リスト）
+  check-privacy-test: ok   tsv の許可リストに * の行を足す（exit 1、NG index: 許可リスト）
+  check-privacy-test: 13 件すべて期待どおり
+  warning: Git tree '/home/yuta/.gsd-path/projects/a08b743307a27dfd7f20d22233e2430a7a81b6e4621beb8bb1a4cbd98a4826f7/2504cf4fb31c720d4c298ed35c5be8a3cf1c9b287a8194c58b8b9035813deac4/task/tacitype-T006' is dirty
+  check-privacy: ok tree: git status --untracked-files=all に生成物・辞書・モデルのパスはない（CHECK_PRIVACY_SCOPE=generated）
+  check-privacy: ok index: git ls-files に *.dict *.dic *.safetensors *.swz *.gguf *.jsonl *.log はない
+  check-privacy: ok index: 追跡している *.tsv は名指しした同梱データと許可リストだけ
+  check-privacy: ok index: 範囲外のクレート・android/・macos/・simeji・reports.rs・更新確認・旧 Session のパスに追跡ファイルはない
+  check-privacy: ok code: crates/ のソースに curl・simeji・std::net・ソケット・HTTP クライアント・surrounding text の語はない
+  check-privacy: ok code: crates/ のソースの Command::new は許可（0 件）の外にない
+  check-privacy: ok code: fcitx5 クレートと状態機械に ZenzReranker・with_reranker・with_history・with_user_dict・correct_with_gain・UndoCommit の参照はない
+  check-privacy: ok crates: 依存の木に reqwest・ureq・hyper・curl・isahc・eframe はない
+  check-privacy: ok deps: 依存のソースの外部コマンド・通信・動的ロードの箇所は許可リストと一致（7 件）
+  check-privacy: すべて ok
+  ```
