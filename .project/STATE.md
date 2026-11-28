@@ -2,7 +2,7 @@
 pipeline: gsd-path/v2
 project: tacitype
 milestone: sekkai-implicit-commit-skeleton
-phase: roadmap
+phase: plan
                     # inspect only for brownfield; greenfield starts at define
                     # roadmap only in program flow (CHARTER.md exists)
 status: done
@@ -84,3 +84,8 @@ it on completion. If this file and the artifacts disagree, the artifacts win
 - 2026-11-28 — decide — decision synthesis complete — .project/SYNTHESIS.md (program scope, 11 decisions)
 - 2026-11-28 — roadmap — roadmap started
 - 2026-11-28 — roadmap — program roadmap approved
+- 2026-11-28 — define — definition started
+- 2026-11-28 — define — milestone intent approved
+- 2026-11-28 — define — member repository created after user approval ("sekkai を作成して登録"): https://github.com/YuSabo90002/sekkai public, root commit e9c02cabf85b1d70bb4f05fcf9c89f1601b67afe tree 37ff47ba54b9b2f72735555f460f06c08749ea3c = upstream aff073b tree; registered in .project/MEMBERS.md (main, direct)
+- 2026-11-28 — plan — planning started
+- 2026-11-28 — plan — plan approved
