@@ -3,9 +3,9 @@ id: T004
 title: eval に打鍵ベースの指標・原子的な出力・掃引の文数上限・進捗と所要時間を入れる
 wave: 2
 deps: [T001]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T004
+base: a96990feff6d952b014a48197de26964cb59c0b7
 worktree: null
 task_branch: null
 files:
@@ -92,3 +92,62 @@ Heavy: yes
 ## Log
 
 - 2026-11-28 — created by planner
+- 2026-11-28 — build_T004 (coder, serial round, base a96990f): implemented.
+  - src/output.rs (new): `write_atomic`/`write_atomic_with`/`write_jsonl_atomic` — `.名前.tmp` in the same dir, BufWriter streaming, flush + fsync + rename, tmp removed on error, best-effort dir fsync. sim (`write_logs`/`run_json`/`write_outputs`), eval (all CSV/SVG/JSONL/run.json) and learn (compare.csv, sets.json) write through it.
+  - src/sim/mod.rs: `run_with_progress(judge, sentences, cfg, learned, &mut FnMut(done, n))`; `run` keeps its M001 signature and calls it with a no-op. `write_outputs` split into `write_logs` + `run_json` (run.json bytes unchanged for sim).
+  - src/eval/metrics.rs: `METRICS_HEADER_KEYSTROKE`, `metrics_header(step)`, `Keystroke` struct (`Metrics.keystroke: Option<_>`, Some when any step has `judged`), `metrics_csv(cfg, rows)`, `wilson_95`, `wilson_line`; `mean_preedit_chars`/`reeval_p95_ms` filter `judged != Some(false)`; row adds the 7 keystroke columns only when `cfg.step == Keystroke` (bunsetsu row/header = M001). `format_table` adds keystroke rows and the Wilson line. lag = `chars_flushed_step - complete_step` (saturating) over every gold bunsetsu with both fields. `mean_preedit_kana` uses `preedit_chars` as recorded by T001 (measured before the same keystroke's hold flush, per wave-1 warning).
+  - src/eval/compare.rs: comma.csv preedit median/p95/max now over the same judged steps as its `preedit_mean` (= mean_preedit_chars); columns unchanged, bunsetsu values unchanged.
+  - src/eval/mod.rs: `EvalJudge: Judge { set_scoring_memo }` (impl for Engine), `sweep_sentences`, `EvalRun`, `EvalReport`, `run_eval` (main run all sentences with `eval: main i/n 文` every 100 and at end → logs/exclusions/misdecisions → draft + points over first N → comparisons → metrics.csv → run.json last with `elapsed_s`, `main_elapsed_s`, `sweep {limit, sentences}`). Memo is switched off even when run_points fails. Stdout: main table under `主設定の指標（全 n 文）`, then separate line `掃引: 先頭 n 文（上限 N）` plus a line stating the sweep CSVs are counted on those sentences only (N8).
+  - src/cli.rs: `EvalArgs.sweep_limit` as contracted. src/lib.rs: `pub mod output`.
+  - Tests: new tests/eval_keystroke_metrics.rs (8: header, hand-counted all columns incl. judged-only old columns, blank denominators, E4 partial flush 2/2/0, period+paragraph-end forced 4/1/0 share 1, bunsetsu no columns, Wilson 0/600 and 2/87, table line), tests/eval_atomic.rs (4: fail in sweep → no metrics.csv/run.json/tmp; previous bytes kept then replaced on rerun; write order; E12 first-N via draft calls and hold.csv counts, limit > count uses all). Updated eval_cli.rs (keystroke header, run.json compared minus time keys, SC5 keys/progress/stdout; new ignored `--sweep-limit 10` test; non-ignored `--sweep-limit 0` fails), learn_cli.rs/eval_outputs.rs (keystroke header), eval_metrics.rs (EvalArgs literal `sweep_limit`).
+  - Verify (full task command) EXIT 0. Tail:
+    eval_cli: test result: ok. 3 passed; 0 failed; 0 ignored; finished in 304.76s
+    learn_cli: ok. 2 passed (33.88s); sim_bunsetsu_compat: ok. 1 passed (62.13s); sim_cli: ok. 1 passed (23.62s)
+    check-privacy: ok 依存のソースの外部コマンド・通信・動的ロードの箇所は許可リストと一致（11 件）
+    check-privacy: すべて ok
+- 2026-11-28 — orchestrator Verify (sidecar gsd-path-verify/task-t004-verify): pass, exit 0; output tail:
+  ```
+       Running tests/prep_romaji.rs (target/release/deps/prep_romaji-3d2ab150c24f4baa)
+       Running tests/sim_bunsetsu_compat.rs (target/release/deps/sim_bunsetsu_compat-9b7696e73f92afb8)
+       Running tests/sim_cli.rs (target/release/deps/sim_cli-c056c9ef179861f1)
+       Running tests/sim_keystroke.rs (target/release/deps/sim_keystroke-9471db18e0e28997)
+       Running tests/sim_rules.rs (target/release/deps/sim_rules-63f572cad039a699)
+     Doc-tests tacitype
+      Finished `release` profile [optimized] target(s) in 0.03s
+       Running tests/eval_atomic.rs (target/release/deps/eval_atomic-e568b38398b3a92c)
+       Running tests/eval_cli.rs (target/release/deps/eval_cli-aabea50a356b647b)
+       Running tests/eval_keystroke_metrics.rs (target/release/deps/eval_keystroke_metrics-3031abc2e2f56411)
+       Running tests/learn_cli.rs (target/release/deps/learn_cli-de180ea237361a89)
+       Running tests/sim_bunsetsu_compat.rs (target/release/deps/sim_bunsetsu_compat-9b7696e73f92afb8)
+       Running tests/sim_cli.rs (target/release/deps/sim_cli-c056c9ef179861f1)
+  check-privacy: ok git status --untracked-files=all に生成物・資産のパスはない（CHECK_PRIVACY_SCOPE=generated）
+  check-privacy: ok git ls-files に辞書・モデル・派生物・出力のファイルはない
+  check-privacy: ok src/・examples/ に std::net・ソケット・HTTP クライアント・Command::new はない
+  check-privacy: ok src/・examples/ に Session・simeji の参照はない
+  check-privacy: ok 依存の木に reqwest・ureq・hyper・curl・isahc はない
+  check-privacy: ok 依存のソースの外部コマンド・通信・動的ロードの箇所は許可リストと一致（11 件）
+  check-privacy: すべて ok
+  ```
+- 2026-11-28 — orchestrator regression Verify of T001 (sidecar gsd-path-verify/task-t004-verify): pass, exit 0; output tail:
+  ```
+       Running tests/prep_filter.rs (target/release/deps/prep_filter-8d8c78e402c7d635)
+       Running tests/prep_romaji.rs (target/release/deps/prep_romaji-3d2ab150c24f4baa)
+       Running tests/sim_bunsetsu_compat.rs (target/release/deps/sim_bunsetsu_compat-9b7696e73f92afb8)
+       Running tests/sim_cli.rs (target/release/deps/sim_cli-c056c9ef179861f1)
+       Running tests/sim_keystroke.rs (target/release/deps/sim_keystroke-9471db18e0e28997)
+       Running tests/sim_rules.rs (target/release/deps/sim_rules-63f572cad039a699)
+     Doc-tests tacitype
+      Finished `release` profile [optimized] target(s) in 0.03s
+       Running tests/eval_cli.rs (target/release/deps/eval_cli-aabea50a356b647b)
+       Running tests/learn_cli.rs (target/release/deps/learn_cli-de180ea237361a89)
+       Running tests/sim_bunsetsu_compat.rs (target/release/deps/sim_bunsetsu_compat-9b7696e73f92afb8)
+       Running tests/sim_cli.rs (target/release/deps/sim_cli-c056c9ef179861f1)
+       Running tests/sim_keystroke.rs (target/release/deps/sim_keystroke-9471db18e0e28997)
+  check-privacy: ok git status --untracked-files=all に生成物・資産のパスはない（CHECK_PRIVACY_SCOPE=generated）
+  check-privacy: ok git ls-files に辞書・モデル・派生物・出力のファイルはない
+  check-privacy: ok src/・examples/ に std::net・ソケット・HTTP クライアント・Command::new はない
+  check-privacy: ok src/・examples/ に Session・simeji の参照はない
+  check-privacy: ok 依存の木に reqwest・ureq・hyper・curl・isahc はない
+  check-privacy: ok 依存のソースの外部コマンド・通信・動的ロードの箇所は許可リストと一致（11 件）
+  check-privacy: すべて ok
+  ```

@@ -5,7 +5,7 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use tacitype::eval::metrics::METRICS_HEADER;
+use tacitype::eval::metrics::METRICS_HEADER_KEYSTROKE as METRICS_HEADER;
 
 fn manifest() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))

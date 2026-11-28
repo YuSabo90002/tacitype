@@ -365,6 +365,7 @@ fn eval_stops_without_the_summary_and_writes_nothing() {
         out: out.clone(),
         step: None,
         romaji: std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("config/romaji.tsv"),
+        sweep_limit: 500,
     };
     let err = eval::run_cli(&args).expect_err("eval without a summary must fail");
     assert!(format!("{err:#}").contains("summary.json"), "{err:#}");

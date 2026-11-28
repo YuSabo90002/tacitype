@@ -41,7 +41,8 @@ pub struct PointSummary {
     pub detected_in_grace: u64,
     /// Early-flushed wrong gold bunsetsu without that signal (flushed after the grace).
     pub undetected_after_grace: u64,
-    /// Preedit length (chars) per step: nearest-rank median, nearest-rank p95, maximum.
+    /// Preedit length (chars) per judged step: nearest-rank median, nearest-rank p95,
+    /// maximum.
     pub preedit_median: Option<u64>,
     pub preedit_p95: Option<u64>,
     pub preedit_max: Option<u64>,
@@ -53,7 +54,9 @@ impl PointSummary {
         let early_wrong = log.gold.iter().filter(|g| !g.forced && !g.correct);
         let detected = early_wrong.clone().filter(|g| g.detected_in_grace).count() as u64;
         let undetected = early_wrong.filter(|g| !g.detected_in_grace).count() as u64;
-        let preedit: Vec<u64> = log.steps.iter().map(|s| s.preedit_chars as u64).collect();
+        // The judged steps, as `mean_preedit_chars` (every bunsetsu step is judged).
+        let preedit: Vec<u64> =
+            log.steps.iter().filter(|s| s.judged != Some(false)).map(|s| s.preedit_chars as u64).collect();
         PointSummary {
             decision: decision.clone(),
             metrics,

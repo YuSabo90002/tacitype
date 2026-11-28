@@ -86,6 +86,9 @@ pub struct EvalArgs {
     /// 打鍵をかなにするローマ字表
     #[arg(long, default_value = "config/romaji.tsv")]
     pub romaji: std::path::PathBuf,
+    /// 比較の掃引（保留数・読点・右の文脈・閾値）と下書きのみの区切りに使う文数の上限（採用後の文の先頭から。主設定は常に全文）
+    #[arg(long, default_value_t = 500, value_parser = clap::value_parser!(u64).range(1..))]
+    pub sweep_limit: u64,
 }
 
 #[derive(clap::Args, Debug)]

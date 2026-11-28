@@ -8,10 +8,16 @@
 //! the early-flushed count. A rate whose denominator is 0 is `f64::NAN`.
 //!
 //! CSV values are written unrounded (`{}`); only [`format_table`] rounds.
+//!
+//! Keystroke runs (M002 SC2; SYNTHESIS § 打鍵ベースの指標の列と既存の列の数え方) add the
+//! columns of [`METRICS_HEADER_KEYSTROKE`] after the M001 ones ([`Keystroke`]). There,
+//! `mean_preedit_chars` and `reeval_p95_ms` count only the judged keystroke steps
+//! (`judged != Some(false)`); in bunsetsu runs every step is judged, so the values are
+//! M001's. Early and wrong flushes stay counted over the gold bunsetsu.
 
 use serde::Serialize;
 
-use crate::sim::{Comma, SimConfig, SimLog};
+use crate::sim::{Comma, SimConfig, SimLog, Step, StepRecord};
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct Metrics {
@@ -28,9 +34,55 @@ pub struct Metrics {
     pub mean_preedit_chars: f64,
     pub reeval_p95_ms: Option<f64>,
     pub excluded_sentences: u64,
+    /// The keystroke columns; `None` for a log without keystroke steps.
+    pub keystroke: Option<Keystroke>,
+}
+
+/// The keystroke-based metrics (M002 SC2, E4).
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct Keystroke {
+    /// Mean of `chars_flushed_step - complete_step` over every gold bunsetsu (forced
+    /// flushes included); NaN when there is none.
+    pub lag_keys_mean: f64,
+    /// Nearest-rank median and p95 of the same values.
+    pub lag_keys_median: Option<u64>,
+    pub lag_keys_p95: Option<u64>,
+    /// `forced_flushed / gold_bunsetsu`.
+    pub forced_flush_share: f64,
+    /// Mean `preedit_chars` and `preedit_keys` over every keystroke step.
+    pub mean_preedit_kana: f64,
+    pub mean_preedit_keys: f64,
 }
 
 pub const METRICS_HEADER: &str = "label,model,threshold_nats,strong_nats,hold,right_context,comma,gold_bunsetsu,early_flushed,early_wrong,forced_flushed,correct_total,early_commit_rate,misdecision_rate,misdecision_rate_all,rule_of_three_upper,final_accuracy,mean_preedit_chars,reeval_p95_ms,excluded_sentences";
+
+/// The header of a keystroke run: [`METRICS_HEADER`] and the keystroke columns.
+pub const METRICS_HEADER_KEYSTROKE: &str = "label,model,threshold_nats,strong_nats,hold,right_context,comma,gold_bunsetsu,early_flushed,early_wrong,forced_flushed,correct_total,early_commit_rate,misdecision_rate,misdecision_rate_all,rule_of_three_upper,final_accuracy,mean_preedit_chars,reeval_p95_ms,excluded_sentences,step,lag_keys_mean,lag_keys_median,lag_keys_p95,forced_flush_share,mean_preedit_kana,mean_preedit_keys";
+
+/// The metrics header for `step`.
+pub fn metrics_header(step: Step) -> &'static str {
+    match step {
+        Step::Keystroke => METRICS_HEADER_KEYSTROKE,
+        Step::Bunsetsu => METRICS_HEADER,
+    }
+}
+
+const WILSON_Z: f64 = 1.959963984540054;
+
+/// Wilson score 95% interval of `k` successes in `n` trials, clamped to `0..=1`;
+/// `None` when `n == 0`.
+pub fn wilson_95(k: u64, n: u64) -> Option<(f64, f64)> {
+    if n == 0 {
+        return None;
+    }
+    let (k, n) = (k as f64, n as f64);
+    let z2 = WILSON_Z * WILSON_Z;
+    let p = k / n;
+    let den = 1.0 + z2 / n;
+    let center = (p + z2 / (2.0 * n)) / den;
+    let half = WILSON_Z * (p * (1.0 - p) / n + z2 / (4.0 * n * n)).sqrt() / den;
+    Some(((center - half).clamp(0.0, 1.0), (center + half).clamp(0.0, 1.0)))
+}
 
 fn ratio(num: u64, den: u64) -> f64 {
     if den == 0 { f64::NAN } else { num as f64 / den as f64 }
@@ -66,14 +118,17 @@ pub fn compute(log: &SimLog, excluded_sentences: u64) -> Metrics {
             correct_total += 1;
         }
     }
-    let preedit_sum: u64 = log.steps.iter().map(|s| s.preedit_chars as u64).sum();
-    let mean_preedit_chars = ratio(preedit_sum, log.steps.len() as u64);
+    // Judged steps only (every bunsetsu step is judged).
+    let judged: Vec<&StepRecord> = log.steps.iter().filter(|s| s.judged != Some(false)).collect();
+    let preedit_sum: u64 = judged.iter().map(|s| s.preedit_chars as u64).sum();
+    let mean_preedit_chars = ratio(preedit_sum, judged.len() as u64);
     let reeval_p95_ms = if log.steps.iter().any(|s| s.memo) {
         None
     } else {
-        let us: Vec<u64> = log.steps.iter().map(|s| s.elapsed_us).collect();
+        let us: Vec<u64> = judged.iter().map(|s| s.elapsed_us).collect();
         nearest_rank(&us, 95.0).map(|v| v as f64 / 1000.0)
     };
+    let keystroke = keystroke_metrics(log, forced_flushed, gold_bunsetsu);
     Metrics {
         gold_bunsetsu,
         early_flushed,
@@ -88,7 +143,31 @@ pub fn compute(log: &SimLog, excluded_sentences: u64) -> Metrics {
         mean_preedit_chars,
         reeval_p95_ms,
         excluded_sentences,
+        keystroke,
     }
+}
+
+/// The keystroke columns; `None` when the log has no keystroke step.
+fn keystroke_metrics(log: &SimLog, forced_flushed: u64, gold_bunsetsu: u64) -> Option<Keystroke> {
+    let steps: Vec<&StepRecord> = log.steps.iter().filter(|s| s.judged.is_some()).collect();
+    if steps.is_empty() {
+        return None;
+    }
+    let lags: Vec<u64> = log
+        .gold
+        .iter()
+        .filter_map(|g| Some(g.chars_flushed_step?.saturating_sub(g.complete_step?)))
+        .collect();
+    let kana: u64 = steps.iter().map(|s| s.preedit_chars as u64).sum();
+    let keys: u64 = steps.iter().map(|s| s.preedit_keys.unwrap_or(0) as u64).sum();
+    Some(Keystroke {
+        lag_keys_mean: ratio(lags.iter().sum(), lags.len() as u64),
+        lag_keys_median: nearest_rank(&lags, 50.0),
+        lag_keys_p95: nearest_rank(&lags, 95.0),
+        forced_flush_share: ratio(forced_flushed, gold_bunsetsu),
+        mean_preedit_kana: ratio(kana, steps.len() as u64),
+        mean_preedit_keys: ratio(keys, steps.len() as u64),
+    })
 }
 
 /// Unrounded `{}` form; NaN is an empty field.
@@ -103,10 +182,12 @@ fn comma_name(c: Comma) -> &'static str {
     }
 }
 
-/// One CSV row in [`METRICS_HEADER`] order (no trailing newline).
+/// One CSV row in [`metrics_header`]`(cfg.step)` order (no trailing newline): the
+/// M001 columns, then, for a keystroke run, the keystroke columns (empty when the
+/// log had no keystroke step).
 pub fn metrics_csv_row(label: &str, cfg: &SimConfig, m: &Metrics) -> String {
     let d = &cfg.decision;
-    [
+    let mut row = [
         csv_field(label),
         cfg.model.name().to_string(),
         f(d.threshold_nats),
@@ -128,7 +209,36 @@ pub fn metrics_csv_row(label: &str, cfg: &SimConfig, m: &Metrics) -> String {
         m.reeval_p95_ms.map(f).unwrap_or_default(),
         m.excluded_sentences.to_string(),
     ]
-    .join(",")
+    .join(",");
+    if cfg.step == Step::Keystroke {
+        let opt = |v: Option<u64>| v.map(|v| v.to_string()).unwrap_or_default();
+        let k = m.keystroke.as_ref();
+        let cols = [
+            "keystroke".to_string(),
+            k.map(|k| f(k.lag_keys_mean)).unwrap_or_default(),
+            opt(k.and_then(|k| k.lag_keys_median)),
+            opt(k.and_then(|k| k.lag_keys_p95)),
+            k.map(|k| f(k.forced_flush_share)).unwrap_or_default(),
+            k.map(|k| f(k.mean_preedit_kana)).unwrap_or_default(),
+            k.map(|k| f(k.mean_preedit_keys)).unwrap_or_default(),
+        ];
+        for c in cols {
+            row.push(',');
+            row.push_str(&c);
+        }
+    }
+    row
+}
+
+/// `metrics.csv` (or `compare.csv`) text: the header for `cfg.step` and one row per
+/// `(label, metrics)`.
+pub fn metrics_csv(cfg: &SimConfig, rows: &[(&str, &Metrics)]) -> String {
+    let mut s = format!("{}\n", metrics_header(cfg.step));
+    for (label, m) in rows {
+        s.push_str(&metrics_csv_row(label, cfg, m));
+        s.push('\n');
+    }
+    s
 }
 
 /// Quotes a CSV field when it contains a comma, a quote or a line break.
@@ -166,9 +276,31 @@ pub fn format_table(m: &Metrics) -> String {
         ),
         ("除外した文", m.excluded_sentences.to_string()),
     ];
+    let mut rows = rows;
+    if let Some(k) = &m.keystroke {
+        let opt = |v: Option<u64>| v.map(|v| v.to_string()).unwrap_or_else(|| "-".to_string());
+        rows.extend([
+            ("確定遅れ打鍵数 平均", num(k.lag_keys_mean)),
+            ("確定遅れ打鍵数 中央値", opt(k.lag_keys_median)),
+            ("確定遅れ打鍵数 p95", opt(k.lag_keys_p95)),
+            ("強制で流れた文節の割合", pct(k.forced_flush_share)),
+            ("平均 preedit 長（かな文字、全打鍵）", num(k.mean_preedit_kana)),
+            ("平均 preedit 長（打鍵、全打鍵）", num(k.mean_preedit_keys)),
+        ]);
+    }
+    rows.push(("誤確定率の 95% 区間（Wilson）", wilson_line(m)));
     let mut s = String::new();
     for (k, v) in rows {
         s.push_str(&format!("  {k}: {v}\n"));
     }
     s
+}
+
+/// The Wilson 95% interval of `misdecision_rate` (÷ early-flushed) for display:
+/// `lo% – hi%` with two decimals, `-` when nothing was flushed early.
+pub fn wilson_line(m: &Metrics) -> String {
+    match wilson_95(m.early_wrong, m.early_flushed) {
+        Some((lo, hi)) => format!("{:.2}% – {:.2}%", lo * 100.0, hi * 100.0),
+        None => "-".to_string(),
+    }
 }

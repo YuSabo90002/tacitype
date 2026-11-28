@@ -50,6 +50,7 @@ use crate::assets::Assets;
 use crate::bench::CpuInfo;
 use crate::corpus::Sentence;
 use crate::engine::{Engine, FixedSpan, Judge, Request, Response, SpanCandidate};
+use crate::output;
 
 /// Period-class characters (E12).
 pub const PERIODS: &[char] = &['。', '．', '？', '！', '?', '!'];
@@ -463,6 +464,19 @@ pub fn run<J: Judge>(
     cfg: &SimConfig,
     learned: &LearnedSets,
 ) -> anyhow::Result<SimLog> {
+    run_with_progress(judge, sentences, cfg, learned, &mut |_, _| {})
+}
+
+/// [`run`] with a progress callback: `progress(done, n)` is called before each
+/// sentence with the number of sentences done so far (`0..n`), and once at the end
+/// with `(n, n)`.
+pub fn run_with_progress<J: Judge>(
+    judge: &mut J,
+    sentences: &[Sentence],
+    cfg: &SimConfig,
+    learned: &LearnedSets,
+    progress: &mut dyn FnMut(usize, usize),
+) -> anyhow::Result<SimLog> {
     cfg.validate()?;
     let rules = Rules {
         d: &cfg.decision,
@@ -480,6 +494,7 @@ pub fn run<J: Judge>(
     let mut clock: u64 = 0;
 
     for (si, sent) in sentences.iter().enumerate() {
+        progress(si, sentences.len());
         if sent.bunsetsu.is_empty() {
             continue;
         }
@@ -622,6 +637,7 @@ pub fn run<J: Judge>(
         }
         finish_sentence(st, complete.as_deref(), &mut reselected, &mut log);
     }
+    progress(sentences.len(), sentences.len());
     Ok(log)
 }
 
@@ -728,16 +744,28 @@ fn finish_sentence(
     log.segments.extend(done);
 }
 
-fn write_jsonl<T: serde::Serialize>(path: &Path, rows: &[T]) -> anyhow::Result<()> {
-    let mut buf = Vec::new();
-    for r in rows {
-        serde_json::to_writer(&mut buf, r)?;
-        buf.push(b'\n');
-    }
-    std::fs::write(path, buf).with_context(|| format!("{} を書けません", path.display()))
+/// Writes `log.jsonl`, `gold.jsonl` and `steps.jsonl` under `out`, each atomically
+/// and streamed row by row ([`crate::output`]).
+pub fn write_logs(out: &Path, log: &SimLog) -> anyhow::Result<()> {
+    std::fs::create_dir_all(out).with_context(|| format!("出力先 {} を作れません", out.display()))?;
+    output::write_jsonl_atomic(&out.join("log.jsonl"), &log.segments)?;
+    output::write_jsonl_atomic(&out.join("gold.jsonl"), &log.gold)?;
+    output::write_jsonl_atomic(&out.join("steps.jsonl"), &log.steps)?;
+    Ok(())
 }
 
-/// Writes `log.jsonl`, `gold.jsonl`, `steps.jsonl` and `run.json` under `out`.
+/// The keys of `run.json`: `config`, `model`, `cpu`, `sentences`, `steps`.
+pub fn run_json(log: &SimLog, cfg: &SimConfig, cpu: &CpuInfo, sentences: usize) -> serde_json::Value {
+    serde_json::json!({
+        "config": cfg,
+        "model": cfg.model.name(),
+        "cpu": cpu,
+        "sentences": sentences,
+        "steps": log.steps.len(),
+    })
+}
+
+/// Writes `log.jsonl`, `gold.jsonl`, `steps.jsonl` and, last, `run.json` under `out`.
 pub fn write_outputs(
     out: &Path,
     log: &SimLog,
@@ -745,19 +773,9 @@ pub fn write_outputs(
     cpu: &CpuInfo,
     sentences: usize,
 ) -> anyhow::Result<()> {
-    std::fs::create_dir_all(out).with_context(|| format!("出力先 {} を作れません", out.display()))?;
-    write_jsonl(&out.join("log.jsonl"), &log.segments)?;
-    write_jsonl(&out.join("gold.jsonl"), &log.gold)?;
-    write_jsonl(&out.join("steps.jsonl"), &log.steps)?;
-    let run = serde_json::json!({
-        "config": cfg,
-        "model": cfg.model.name(),
-        "cpu": cpu,
-        "sentences": sentences,
-        "steps": log.steps.len(),
-    });
-    let path = out.join("run.json");
-    std::fs::write(&path, serde_json::to_vec_pretty(&run)?).with_context(|| format!("{} を書けません", path.display()))
+    write_logs(out, log)?;
+    let run = run_json(log, cfg, cpu, sentences);
+    output::write_atomic(&out.join("run.json"), &serde_json::to_vec_pretty(&run)?)
 }
 
 /// `tacitype sim`.

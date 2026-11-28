@@ -14,7 +14,7 @@ use tacitype::assets::Model;
 use tacitype::corpus::{GoldBunsetsu, Sentence};
 use tacitype::engine::{Judge, Request, Response, SegmentView, SpanCandidate};
 use tacitype::eval::compare::{self, PointSummary};
-use tacitype::eval::metrics::METRICS_HEADER;
+use tacitype::eval::metrics::METRICS_HEADER_KEYSTROKE as METRICS_HEADER;
 use tacitype::eval::plot;
 use tacitype::sim::{Step, Candidates, Comma, Conditions, Decision, GoldRecord, Learn, SimConfig, SimLog};
 
