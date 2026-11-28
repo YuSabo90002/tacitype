@@ -1,15 +1,15 @@
 ---
 pipeline: gsd-path/v2
 project: tacitype
-milestone: flush-time-decision-rule
-phase: shipped
+milestone: sekkai-implicit-commit-skeleton
+phase: roadmap
                     # inspect only for brownfield; greenfield starts at define
                     # roadmap only in program flow (CHARTER.md exists)
 status: done
-branch: gsd-path/M003
+branch: gsd-path/M004
                     # the router rebinds before any next-milestone file change
                     # the bound branch is never main; ship integrates it there
-archive: .project/archive/003-flush-time-decision-rule
+archive: null
 integration_default: direct
 integration: direct
 integration_source: default
@@ -74,3 +74,13 @@ it on completion. If this file and the artifacts disagree, the artifacts win
 - 2026-11-28 — ship — build done; final review pending
 - 2026-11-28 — ship — final gate passed; shipping approval pending
 - 2026-11-28 — shipped — archive preflight passed; shipment recorded
+- 2026-11-28 — inspect — next milestone bound — base ee34e31a814d5c133dec673063de1b8b3bfb0def, previous archive .project/archive/003-flush-time-decision-rule, ship 355eb88, integration ee34e31a814d5c133dec673063de1b8b3bfb0def
+- 2026-11-28 — inspect — inspection artifacts passed
+- 2026-11-28 — define — definition started
+- 2026-11-28 — define — program charter approved
+- 2026-11-28 — research — research started
+- 2026-11-28 — research — research complete — manifest .project/research/RESEARCH.md; dispatched domain, stack, pitfalls, capability-map; skipped similar; 5 questions
+- 2026-11-28 — decide — decision synthesis started
+- 2026-11-28 — decide — decision synthesis complete — .project/SYNTHESIS.md (program scope, 11 decisions)
+- 2026-11-28 — roadmap — roadmap started
+- 2026-11-28 — roadmap — program roadmap approved
