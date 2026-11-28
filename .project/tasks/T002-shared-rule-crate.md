@@ -3,12 +3,12 @@ id: T002
 title: 共有クレート sekkai-rule に Judge・Engine・logic と規則の中心を移し、右の入力済み文節の数を呼び出し側から受け取る
 wave: 1
 deps: [T001]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T002
+base: 9f092672edec42de9913efac068da18cd031ac06
+member_base: 49c05d48af51b403f2b8aa7d87b595a7fa2f1782
 worktree: null
 task_branch: null
-member_base: null
 repo: sekkai
 files:
   - Cargo.toml
@@ -82,3 +82,28 @@ Heavy: no
 ## Log
 
 - 2026-11-28 — created by planner
+- 2026-11-28 — build_T002: crates/rule（sekkai-rule）を追加し workspace members に登録。engine.rs は tacitype src/engine/mod.rs の写しで、差分は `Engine::load(dict: &Path, model: &Path, opts)` への資産の受け取り方と module の置き場（`crate::logic`）だけ。logic.rs は tacitype src/engine/logic.rs とバイト一致。rule.rs に Conditions・RuleConfig・HoldReason・hold_reasons・Counting・right_counts・flush_count・PERIODS・COMMAS・is_period（judge_and_flush の判定条件の節と左からの流しのループの写し、right_done は引数）。lib.rs で `Engine: Send` を const で確かめ、tests/rule_core.rs にも assert_send。tests/logic.rs は tacitype tests/engine_logic.rs の import だけ書き換えた写し。tests/engine_model.rs は `#[ignore = "needs assets"]`（SEKKAI_DICT・SEKKAI_ZENZ）。依存: anyhow は workspace（lock に既にある 1.0.104 をそのまま使用、lock の変更は sekkai-rule の package 追加だけ）、serde 1.0.229（tacitype と同版、lock に既存）。
+- 2026-11-28 — build_T002 Verify: `CARGO_NET_OFFLINE=true nix develop -c cargo test --locked --release --manifest-path crates/rule/Cargo.toml` pass（logic 14 passed、rule_core 9 passed、engine_model 1 ignored、警告なし）。`git diff --cached --quiet` 成功。
+- 2026-11-28 — orchestrator Verify (isolate gsd-path-task/tacitype-T002): pass, exit 0; output tail:
+  ```
+  test engine_is_send ... ok
+  test instant_skips_threshold_and_homophones_only ... ok
+  test period_class ... ok
+  test right_done_comes_from_the_caller ... ok
+  
+  test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+  
+  
+  running 0 tests
+  
+  test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+  
+  warning: Git tree '/home/yuta/.gsd-path/projects/a08b743307a27dfd7f20d22233e2430a7a81b6e4621beb8bb1a4cbd98a4826f7/2504cf4fb31c720d4c298ed35c5be8a3cf1c9b287a8194c58b8b9035813deac4/task/tacitype-T002' is dirty
+     Compiling sekkai-rule v0.8.6 (/home/yuta/.gsd-path/projects/a08b743307a27dfd7f20d22233e2430a7a81b6e4621beb8bb1a4cbd98a4826f7/2504cf4fb31c720d4c298ed35c5be8a3cf1c9b287a8194c58b8b9035813deac4/task/tacitype-T002/crates/rule)
+      Finished `release` profile [optimized + debuginfo] target(s) in 4.29s
+       Running unittests src/lib.rs (target/release/deps/sekkai_rule-3b115a0dd8970d97)
+       Running tests/engine_model.rs (target/release/deps/engine_model-2122b30391651f1e)
+       Running tests/logic.rs (target/release/deps/logic-5d14a5a6eeeb3e65)
+       Running tests/rule_core.rs (target/release/deps/rule_core-37729417b2507ce0)
+     Doc-tests sekkai_rule
+  ```
