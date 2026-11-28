@@ -70,3 +70,4 @@ it on completion. If this file and the artifacts disagree, the artifacts win
 - 2026-11-28 — plan — planning started
 - 2026-11-28 — plan — plan approved
 - 2026-11-28 — build — build started
+- 2026-11-28 — build — wave 1 review cycle 1 passed; plan defect repaired: T004 AC1 names the steps.jsonl flushes margin +inf form ("inf") per the T002 orchestrator answer

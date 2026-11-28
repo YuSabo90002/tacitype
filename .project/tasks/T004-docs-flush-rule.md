@@ -49,7 +49,7 @@ SC4 の 1・2 点目：README の決定・切り離しの説明は SC1 の新規
 
 ## Acceptance criteria
 
-1. (SC4) README の「背景」と `tacitype sim` の節の決定・切り離しの説明が SC1 の新規則（右の入力済み正解文節 `hold` 個以上と、同じ判定での閾値・一致・保留条件。満たさなければ流れず右も流れない。流すまで preedit の表記は変わってよい。左の文脈は流し済みの文字列。句点類・段落末は M002 と同じ）になり、`rule = "m002"`／`--rule m002` で M002 の規則を、`--step bunsetsu --rule m002` で M001 方式を選べること、`--right-reading` と `right_reading` の既定、新規則の `steps.jsonl` の `flushes`、`right_context`・同音語保留・hold.csv の検出列の新規則での意味、入力済みの文節を正解の文節境界で数える近似（IME が知り得ない、`completed` では推論の右端も正解境界）が書かれる。
+1. (SC4) README の「背景」と `tacitype sim` の節の決定・切り離しの説明が SC1 の新規則（右の入力済み正解文節 `hold` 個以上と、同じ判定での閾値・一致・保留条件。満たさなければ流れず右も流れない。流すまで preedit の表記は変わってよい。左の文脈は流し済みの文字列。句点類・段落末は M002 と同じ）になり、`rule = "m002"`／`--rule m002` で M002 の規則を、`--step bunsetsu --rule m002` で M001 方式を選べること、`--right-reading` と `right_reading` の既定、新規則の `steps.jsonl` の `flushes`（`margin` が +∞ なら文字列 `"inf"`、判定の値がなければ `null` — T002 Log の Orchestrator answer）、`right_context`・同音語保留・hold.csv の検出列の新規則での意味、入力済みの文節を正解の文節境界で数える近似（IME が知り得ない、`completed` では推論の右端も正解境界）が書かれる。
 2. (SC4, N4) `docs/sweet-ime-gaps.md` に sweet-zenz が左の文脈を直近 40 文字に切り詰めること（`MAX_CONTEXT_CHARS`、crates/zenz/src/lib.rs:25、aff073b）と、そのため設計の「左は文頭から」とは長い文で一致しないことが書かれ、README の左の文脈の説明がこれと矛盾しない（「文頭から使っている」とだけ書かない）。
 3. `scripts/check-docs.sh` が AC1・AC2 の文言の need と古い切り離しの文の reject を持ち、`check-docs: ok` を返す。わざと need の文言を README から消すと NG になる。
 4. `scripts/sample-run.sh` が通る（README のサンプル実行ブロックが新規則の既定で動く）。
