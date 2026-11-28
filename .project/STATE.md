@@ -1,15 +1,15 @@
 ---
 pipeline: gsd-path/v2
 project: tacitype
-milestone: sekkai-implicit-commit-skeleton
-phase: shipped
+milestone: shared-rule-core-counting
+phase: define
                     # inspect only for brownfield; greenfield starts at define
                     # roadmap only in program flow (CHARTER.md exists)
-status: done
-branch: gsd-path/M004
+status: active
+branch: gsd-path/M005
                     # the router rebinds before any next-milestone file change
                     # the bound branch is never main; ship integrates it there
-archive: .project/archive/004-sekkai-implicit-commit-skeleton
+archive: null
 integration_default: direct
 integration: direct
 integration_source: default
@@ -98,3 +98,7 @@ it on completion. If this file and the artifacts disagree, the artifacts win
 - 2026-11-28 — ship — build done; final review pending
 - 2026-11-29 — ship — final gate passed; shipping approval pending
 - 2026-11-29 — shipped — archive preflight passed; shipment recorded
+- 2026-11-29 — inspect — next milestone bound — base d27ddb12adbcc0a6e47ba74565eef814041ebbf3, previous archive .project/archive/004-sekkai-implicit-commit-skeleton, ship ef7efe6, integration d27ddb12adbcc0a6e47ba74565eef814041ebbf3, build branch gsd-path/M004
+- 2026-11-29 — inspect — inspection artifacts passed
+- 2026-11-29 — define — definition started
+- 2026-11-29 — define — program roadmap re-slice approved
