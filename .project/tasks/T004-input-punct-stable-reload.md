@@ -3,12 +3,12 @@ id: T004
 title: 状態機械 sekkai-input に句読点の付け方・反映された判定ごとに数える区切りの安定 K・設定の差し替えを入れる
 wave: 2
 deps: [T001]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T004
+base: f702c486b5730eb70a0fef77b2c3eafa138d593e
+member_base: dfb66bd871aa767620ce422e3573b4bc5e11c463
 worktree: null
 task_branch: null
-member_base: null
 repo: sekkai
 files:
   - crates/input/Cargo.toml
@@ -81,3 +81,28 @@ Heavy: no
 ## Log
 
 - 2026-11-29 — created by planner
+- 2026-11-29 — build_T004: implemented in crates/input/src/lib.rs: `pub use sekkai_rule::Punct`, `InputConfig` (Default rule/Attach/K=1), `with_config`/`config`/`set_config` (differing value bumps generation only; preedit, out, log, survival untouched), `new(RuleConfig)` delegates to `with_config`. apply_judgment: attach_punct (Attach) before hold_reasons/segs/count/flush; survival carried by `bound` in flushed-offset coordinates on reflected judgments only; K=1 → right_counts(Eng), else stable_counts; `lead` flushed before the rule flush. handle: in Attach, a punctuation-only reading flushes at the keystroke (after the period_end flush). Crate doc records the two-way divergence from tacitype's per-keystroke K. Tests: punct.rs (5), stable_k.rs (5), reload.rs (3); support/mod.rs adds config/machine_with/judge_once/type_collect. Existing 7 test files unchanged and pass under default Attach. Cargo.toml unchanged (no new dependency needed).
+- 2026-11-29 — build_T004: Verify (`test -s ... && test -z "$(git status --porcelain -- crates/rule crates/engine crates/zenz)" && CARGO_NET_OFFLINE=true nix develop -c cargo test --workspace --locked --release`) exit 0; all workspace test results ok (incl. crates/fcitx5/tests/worker.rs). Index clean.
+- 2026-11-28 — orchestrator Verify (isolate gsd-path-task/tacitype-T004): pass, exit 0; output tail:
+  ```
+       Running tests/logic.rs (target/release/deps/logic-9cb8f7b3b9b41c13)
+       Running tests/punct.rs (target/release/deps/punct-bc416b39298af00a)
+       Running tests/rule_core.rs (target/release/deps/rule_core-2dde65f4de558045)
+       Running tests/stable.rs (target/release/deps/stable-431223bbdd901be4)
+       Running tests/values.rs (target/release/deps/values-3e0669feb0548765)
+       Running unittests src/main.rs (target/release/deps/sweet_cli-c859c95792a63118)
+       Running unittests src/main.rs (target/release/deps/sweet_dictc-92304daa05d05eee)
+       Running unittests src/lib.rs (target/release/deps/sweet_engine-f0a3a4dbc5e7f9cc)
+       Running tests/paths_sekkai.rs (target/release/deps/paths_sekkai-15b33c34666b028e)
+       Running tests/romaji_table.rs (target/release/deps/romaji_table-2247b64cd21ff6aa)
+       Running unittests src/lib.rs (target/release/deps/sweet_fcitx5-22ee83e4d62df899)
+       Running tests/worker.rs (target/release/deps/worker-a678c491f564f602)
+       Running unittests src/lib.rs (target/release/deps/sweet_zenz-d1cb4b0d92585702)
+       Running unittests src/bin/sweet-zenz-pack.rs (target/release/deps/sweet_zenz_pack-e56aed490224f104)
+       Running tests/tokenizer.rs (target/release/deps/tokenizer-982c5b933cb0be32)
+     Doc-tests sekkai_input
+     Doc-tests sekkai_rule
+     Doc-tests sweet_engine
+     Doc-tests sweet_fcitx5
+     Doc-tests sweet_zenz
+  ```
