@@ -9,7 +9,7 @@ use tacitype::corpus::{GoldBunsetsu, Sentence};
 use tacitype::engine::{Judge, Request, Response, SegmentView, SpanCandidate};
 use tacitype::eval::metrics::{METRICS_HEADER, compute};
 use tacitype::learn::{build_sets, compare_csv, run_learning, sets_json, split_point};
-use tacitype::sim::{Candidates, Comma, Conditions, Decision, HoldReason, Learn, LearnedSets, SimConfig};
+use tacitype::sim::{Step, Candidates, Comma, Conditions, Decision, HoldReason, Learn, LearnedSets, SimConfig};
 
 // ---------------------------------------------------------------- mock judge
 
@@ -97,6 +97,7 @@ impl Judge for Mock {
 fn cfg() -> SimConfig {
     SimConfig {
         model: Model::Xsmall,
+        step: Step::Bunsetsu,
         decision: Decision { threshold_nats: 3.0, strong_nats: 1.39, hold: 3, right_context: 3, comma: Comma::Plain },
         conditions: Conditions { homophones: true, reselected: true, disagreement: true, unknown_word: true },
         candidates: Candidates { nbest: 10, segment_k: 5 },

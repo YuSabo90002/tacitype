@@ -98,6 +98,7 @@ pub fn write_tables(out: &Path, cfg: &SimConfig, log: &SimLog, summary: &PrepSum
 }
 
 pub fn run_cli(args: &crate::cli::EvalArgs) -> anyhow::Result<()> {
+    sim::install_romaji(&args.romaji)?;
     let summary_file = crate::corpus::summary_path(&args.corpus);
     if !summary_file.is_file() {
         bail!(
@@ -112,6 +113,9 @@ pub fn run_cli(args: &crate::cli::EvalArgs) -> anyhow::Result<()> {
     let mut cfg = SimConfig::load(&args.config)?;
     if let Some(m) = args.model {
         cfg.model = m;
+    }
+    if let Some(step) = args.step {
+        cfg.step = step;
     }
     let assets = Assets::locate()?;
     let mut engine = Engine::load(&assets, cfg.model, cfg.engine_options())?;

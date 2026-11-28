@@ -31,6 +31,29 @@ fn on_grid(x: f64, lo: f64, hi: f64, step: f64) -> bool {
 }
 
 #[test]
+fn step_is_keystroke() {
+    let c = config();
+    assert_eq!(c.get("step").and_then(Value::as_str), Some("keystroke"), "step must default to keystroke (SC1)");
+    let parsed = tacitype::sim::SimConfig::load(std::path::Path::new(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/config/default.toml"
+    )))
+    .expect("load config/default.toml");
+    assert_eq!(parsed.step, tacitype::sim::Step::Keystroke);
+}
+
+#[test]
+fn step_defaults_to_keystroke_and_accepts_bunsetsu() {
+    let text = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/config/default.toml")).unwrap();
+    let without: String = text.lines().filter(|l| !l.starts_with("step ")).map(|l| format!("{l}\n")).collect();
+    let cfg: tacitype::sim::SimConfig = toml::from_str(&without).expect("config without step");
+    assert_eq!(cfg.step, tacitype::sim::Step::Keystroke);
+    let bunsetsu = text.replace("step = \"keystroke\"", "step = \"bunsetsu\"");
+    let cfg: tacitype::sim::SimConfig = toml::from_str(&bunsetsu).expect("config with bunsetsu");
+    assert_eq!(cfg.step, tacitype::sim::Step::Bunsetsu);
+}
+
+#[test]
 fn model_is_known() {
     let c = config();
     let m = c.get("model").and_then(Value::as_str).expect("model string");

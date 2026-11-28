@@ -3,9 +3,9 @@ id: T001
 title: シミュレーターを打鍵単位で駆動し、文節単位を選択肢として M001 と一致させる
 wave: 1
 deps: []
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T001
+base: c4c91297e22396e75505212937b45140a11eb5de
 worktree: null
 task_branch: null
 files:
@@ -91,3 +91,28 @@ Heavy: yes
 ## Log
 
 - 2026-11-28 — created by planner
+- 2026-11-28 — build_T001: fixture tests/fixtures/m001-samples-metrics.csv made first from the unchanged code (src/tests/config identical to 28f6ad0) with `prep samples` → `eval`, reeval_p95_ms blanked (numbers/settings only). Added `Step` (config.rs, default keystroke), `--step`/`--romaji` on sim/eval/learn, `sim::install_romaji` called first in each run_cli. Rules body moved to one `judge_and_apply` in src/sim/mod.rs used by both drivers; hold clock separate from step (bunsetsu: clock = step; keystroke: +1 per gold bunsetsu whose reading completed at that keystroke, `since`/`appear` compared with it). Keystroke driver (src/sim/keystroke.rs `KeyFeed`): one Composer per sentence over concatenated keys; judge only when kana grew; period-class char in the added kana triggers decide-all, flush at next keystroke; reading must stay a prefix of gold and end complete with empty pending, else error naming 文 N. StepRecord `kana`/`preedit_chars`/`preedit_keys` are measured at judge time (after the pending period flush, before this keystroke's hold flush), matching M001's preedit_chars meaning. New fields are Option + skip_serializing_if; bunsetsu mode emits none. Existing tests set `step: Step::Bunsetsu`; sim_cli/eval_cli now assert keystroke step counts (= total keys). Observed (not graded): samples keystroke eval takes ~2m17s vs ~39s bunsetsu.
+- 2026-11-28 — build_T001 Verify: pass (EXIT 0). Tail: sim_keystroke 8 passed; sim_cli 1 passed (28.63s); sim_bunsetsu_compat 1 passed (73.36s); learn_cli 2 passed (35.13s); eval_cli 1 passed (287.63s); `check-privacy: すべて ok`.
+- 2026-11-28 — orchestrator Verify (sidecar gsd-path-verify/task-t001-verify): pass, exit 0; output tail:
+  ```
+       Running tests/learn_split.rs (target/release/deps/learn_split-d82dc0e4f620f8f2)
+       Running tests/prep_cli.rs (target/release/deps/prep_cli-cad33e0155f6f913)
+       Running tests/prep_filter.rs (target/release/deps/prep_filter-8d8c78e402c7d635)
+       Running tests/prep_romaji.rs (target/release/deps/prep_romaji-3d2ab150c24f4baa)
+       Running tests/sim_bunsetsu_compat.rs (target/release/deps/sim_bunsetsu_compat-9b7696e73f92afb8)
+       Running tests/sim_cli.rs (target/release/deps/sim_cli-c056c9ef179861f1)
+       Running tests/sim_keystroke.rs (target/release/deps/sim_keystroke-9471db18e0e28997)
+       Running tests/sim_rules.rs (target/release/deps/sim_rules-63f572cad039a699)
+     Doc-tests tacitype
+      Finished `release` profile [optimized] target(s) in 0.03s
+       Running tests/eval_cli.rs (target/release/deps/eval_cli-aabea50a356b647b)
+       Running tests/learn_cli.rs (target/release/deps/learn_cli-de180ea237361a89)
+       Running tests/sim_bunsetsu_compat.rs (target/release/deps/sim_bunsetsu_compat-9b7696e73f92afb8)
+       Running tests/sim_cli.rs (target/release/deps/sim_cli-c056c9ef179861f1)
+       Running tests/sim_keystroke.rs (target/release/deps/sim_keystroke-9471db18e0e28997)
+  check-privacy: ok git status --untracked-files=all に生成物・資産のパスはない（CHECK_PRIVACY_SCOPE=generated）
+  check-privacy: ok git ls-files に辞書・モデル・派生物・出力のファイルはない
+  check-privacy: ok src/・examples/ に std::net・ソケット・HTTP クライアント・Command::new はない
+  check-privacy: ok 依存の木に reqwest・ureq・hyper・curl・isahc はない
+  check-privacy: すべて ok
+  ```

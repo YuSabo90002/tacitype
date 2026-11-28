@@ -90,8 +90,11 @@ fn eval_writes_the_core_outputs_in_input_order_and_repeats_identically() {
     let segments: Vec<SegmentRecord> = read_rows(&out.join("log.jsonl"));
     let steps: Vec<StepRecord> = read_rows(&out.join("steps.jsonl"));
     let gold_total: usize = sentences.iter().map(|s| s.bunsetsu.len()).sum();
+    let key_total: usize = sentences.iter().flat_map(|s| &s.bunsetsu).map(|b| b.keys.chars().count()).sum();
     assert_eq!(gold.len(), gold_total);
-    assert_eq!(steps.len(), gold_total);
+    // The default config advances one keystroke per step (SC1).
+    assert_eq!(steps.len(), key_total);
+    assert!(steps.iter().all(|s| s.key.is_some() && s.judged.is_some()));
 
     // metrics.csv: header and one `main` row consistent with gold.jsonl.
     let metrics = read(&out.join("metrics.csv"));
