@@ -16,7 +16,7 @@
 
 - **何が足りないか**: `Converter::convert(text, boundaries, n)` の `boundaries`
   （UTF-8 バイト位置）は区切りの位置だけを固定し、区切った区間の表記は固定しない
-  （`crates/engine/src/lattice.rs` L982–1047）。つまり、表記を固定する口がない。
+  （`crates/engine/src/converter/lattice.rs` L982–1047）。つまり、表記を固定する口がない。
   決定済みの文節の表記を保ったまま右側だけを再変換する API がない。
 - **tacitype での補い方**: 決定済み文節の終わりまでの区切りを `boundaries` で固定し、
   `convert` の n-best（既定 10）から、決定済みの区間の表記が一致する候補だけを残す。
@@ -47,7 +47,7 @@
 - **何が足りないか**: 3 つのクレートには `[features]` がなく、英語の補助候補・英語語彙・
   `english`／`typo` モジュールをビルド時に feature で切れない。切れるのは実行時の
   `Converter::configure(rerank, learning)` と `set_english_words(on, katakana)` だけ
-  （`crates/engine/src/converter.rs` L19–43、`converter/extras.rs` L539・L610・L769）。
+  （`crates/engine/src/converter.rs` L200–203（`set_english_words`）・L214–217（`configure`）、`converter/extras.rs` L539・L610・L769）。
   数・挨拶・口語などの残りの組み込み補助候補は、実行時にも切る口がない。
 - **tacitype での補い方**: 初期化で `configure(false, false)`（rerank と学習を切る）と
   `set_english_words(false, false)`（英語とカタカナの補助候補を切る）を呼ぶ
@@ -61,8 +61,16 @@
   `Zenz::prompt(読み, 左文脈)` で zenz の採点にだけ渡している。下書きは左文脈なし。
 - `sweet-engine` の `simeji.rs` は外部の `curl` コマンドで Simeji のクラウドに問い合わせる。
   呼び出し元は `Session`（`session/conversion.rs` L48–63）だけで、tacitype は `Session` を
-  使わないので、この経路には届かない。`scripts/check-privacy.sh` が tacitype の実行コードと
-  依存の木にネットワークの手段がないことを確かめる。
+  使わないので、この経路には届かない。`scripts/check-privacy.sh` が確かめるのは次の範囲に限る:
+  tacitype の実行コード（`src/`・`examples/`）に `std::net`・ソケット・HTTP クライアント・`Command::new` と
+  `Session`・`simeji` の参照がないこと（検査 3、コメント行は除く）、`cargo tree --locked -e normal` に
+  ネットワーク系のクレートがないこと（検査 4）、そして `Cargo.lock` のクレートのうち tacitype から通常の依存で
+  たどれるもの（実行時に入るライブラリと proc-macro、およびその build スクリプト）のソースにある外部コマンド起動・
+  ソケット通信・動的ロードの箇所が、許可リスト `scripts/privacy-allowlist.tsv`（クレート・版・ファイル・パターン・
+  箇所数と、tacitype から届かない理由）と完全一致すること（検査 5。この `simeji.rs` の `Command::new` 3 箇所も
+  許可リストの 1 行）。箇所が増えても減っても落ち、許可リストの更新は理由を書いたコミットで行う。
+  検査 5 はソースの文字列を数える静的な照合なので、マクロ展開・別名の取り込み・build スクリプトが生成するコードを
+  経由する呼び出しは拾えず、呼び出しの解析で到達しないことを証明するものでもない。
 - `ZenzReranker`・`convert_best`・`with_reranker`・`Session`・`learn`・`with_history` は
   呼ばない。履歴学習は tacitype の中だけで行う（`src/learn/mod.rs`）。
 - sweet-zenz の推論は自前の rayon プールを使い、`RAYON_NUM_THREADS` が効かない。

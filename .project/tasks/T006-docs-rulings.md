@@ -3,9 +3,9 @@ id: T006
 title: README と docs/sweet-ime-gaps.md を裁定と M002 の動作どおりに直し、check-docs.sh で固定する
 wave: 2
 deps: [T001, T002, T003, T004]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T006
+base: c1165114acb7b7c2d54907636d0637cb4b94b994
 worktree: null
 task_branch: null
 files:
@@ -87,3 +87,28 @@ Heavy: yes
 ## Log
 
 - 2026-11-28 — created by planner
+- 2026-11-28 — build_T006: README を更新（背景に打鍵単位の再現の説明（1 打鍵ずつ読みを伸ばし、打ちかけのローマ字は渡さず、読みが変わった打鍵の後だけ判定、`judged`）と `step = "bunsetsu"`・`--step bunsetsu`；sim・eval・learn に `--step`・`--romaji`、打鍵単位の steps.jsonl／gold.jsonl のフィールド、eval の `--sweep-limit`（既定 500）と掃引の文数、metrics.csv の打鍵の 7 列、run.json の `elapsed_s`・`main_elapsed_s`・`sweep`、途中で止めた実行の扱い；設定に `step` と保留を正解文節の数で数える近似；新しい節「公開例文で測る」（fetch-tatoeba.sh → prep → eval／--step bunsetsu、Wayback URL・sha256、所要時間の見込み、docs/public-corpus.md へのリンク、N2 の注意、CC BY 2.0 FR・同梱しない）；check-privacy の説明を検査 1〜5 の実際の範囲と静的照合の限界に置き換え、「依存の木にネットワークの手段がない」を削除；通信についてに fetch-tatoeba.sh；出典表の zenz 2 行に固定 commit のモデルカード URL、Tatoeba 行；よくある失敗に 4 行。サンプルの eval の目安を 2〜3 分に直した（T001 の観測 2m17s）。sample-run ブロックは変えていない。docs/sweet-ime-gaps.md: converter/lattice.rs（#7）、converter.rs L200–203（set_english_words）・L214–217（configure）（#8、~/.cargo/git/checkouts の sweet-ime aff073b で確認）、検査の説明を検査 3〜5 の範囲に（#9）。scripts/check-docs.sh: 必須の照合を足した（`step = "bunsetsu"`・--step bunsetsu・--sweep-limit・fetch-tatoeba.sh・docs/public-corpus.md・CC BY 2.0 FR・privacy-allowlist.tsv・モデルカード URL 2 つ、gaps 側は converter/lattice.rs・L200–203・L214–217・privacy-allowlist.tsv）。否定の照合 `reject` も足した（gaps: crates/engine/src/lattice.rs・L19–43・「依存の木にネットワークの手段」、README: 「依存の木にネットワークの手段」）。docs/public-corpus.md の存在は検査しない。スクラッチのコピーで否定の照合を試した: 古いパスあり → NG で exit 1、L19–43 あり → NG で exit 1、--sweep-limit なし → NG で exit 1。
+- 2026-11-28 — build_T006 Verify（task の Verify そのまま）: EXIT 0。テスト 24 件の test result: ok、FAILED なし。`sample-run: ok — sim・eval・learn の出力 22 件がそろいました`、`check-docs: ok`、check-privacy（CHECK_PRIVACY_SCOPE=generated）は検査 1〜5 が ok で「許可リストと一致（11 件）」、`check-privacy: すべて ok`。サイドカーでの扱い: Verify は generated スコープを使う（contract どおり）。git status に出るのは task ファイル・README.md・docs/sweet-ime-gaps.md・scripts/check-docs.sh だけで、生成物はない。厳格な全体の空確認は ship で行う。
+- 2026-11-28 — orchestrator Verify (sidecar gsd-path-verify/task-t006-verify): pass, exit 0; output tail:
+  ```
+  eval: tradeoff 7/17
+  eval: tradeoff 8/17
+  eval: tradeoff 9/17
+  eval: tradeoff 10/17
+  eval: tradeoff 11/17
+  eval: tradeoff 12/17
+  eval: tradeoff 13/17
+  eval: tradeoff 14/17
+  eval: tradeoff 15/17
+  eval: tradeoff 16/17
+  eval: tradeoff 17/17
+  sample-run: ok — sim・eval・learn の出力 22 件がそろいました
+  check-docs: ok
+  check-privacy: ok git status --untracked-files=all に生成物・資産のパスはない（CHECK_PRIVACY_SCOPE=generated）
+  check-privacy: ok git ls-files に辞書・モデル・派生物・出力のファイルはない
+  check-privacy: ok src/・examples/ に std::net・ソケット・HTTP クライアント・Command::new はない
+  check-privacy: ok src/・examples/ に Session・simeji の参照はない
+  check-privacy: ok 依存の木に reqwest・ureq・hyper・curl・isahc はない
+  check-privacy: ok 依存のソースの外部コマンド・通信・動的ロードの箇所は許可リストと一致（11 件）
+  check-privacy: すべて ok
+  ```
