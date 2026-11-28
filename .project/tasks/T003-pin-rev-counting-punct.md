@@ -3,6 +3,7 @@ id: T003
 title: 公開した sekkai の rev に 3 クレートを固定し、sim・eval に数え方 gold・eng・stable:K と句読点の扱い attach・count を足す
 wave: 2
 deps: [T001, T002]
+supersedes: [T002]
 status: pending
 agent: null
 base: null
@@ -118,3 +119,31 @@ Heavy: yes
 - 2026-11-29 — NEEDS-ORCHESTRATOR: Approach requires adding `counting` and `punct` fields to the public struct `SimConfig` (src/sim/config.rs), but 8 undeclared test files build `SimConfig { .. }` with full struct literals and would fail to compile (E0063 missing fields; Rust 1.88 has no default field values), so `cargo test --locked --release` in Verify cannot pass without editing them: tests/eval_atomic.rs:84, tests/sim_keystroke.rs:75, tests/eval_outputs.rs:80, tests/sim_flush_rule.rs:110, tests/eval_keystroke_metrics.rs:62, tests/eval_metrics.rs:94, tests/sim_rules.rs:196, tests/learn_split.rs:98. May T003 add these 8 files to `files` for a mechanical one-line addition (`counting: Counting::Gold, punct: Punct::Count` or the defaults) in each literal? — readings: (a) add the 8 test files to T003 `files` and add the two fields to each literal (recommended; no behavior change); (b) keep `SimConfig` unchanged and carry counting/punct in a separate struct injected into run.json (deviates from Approach「SimConfig に #[serde(default)] の counting と punct を足し」).
 - 2026-11-29 — published sekkai rev: dfb66bd871aa767620ce422e3573b4bc5e11c463 (confirmed once: `git ls-remote https://github.com/YuSabo90002/sekkai refs/heads/gsd-path/tacitype-M005` → dfb66bd871aa767620ce422e3573b4bc5e11c463). Cargo.toml 3 rev lines switched 6ceb66e16c875178c8189be62b54217a8368b363 → dfb66bd8…; the single networked `nix develop -c cargo fetch` ran: "Updating git repository `https://github.com/YuSabo90002/sekkai`" / "Locking 3 packages" / Adding sekkai-rule, sweet-engine, sweet-zenz v0.8.6 (…?rev=dfb66bd871aa767620ce422e3573b4bc5e11c463#dfb66bd8). Cargo.lock diff: exactly the 3 `source` lines of sekkai-rule, sweet-engine, sweet-zenz. The git checkout is now in ~/.cargo/git, so redispatch needs no further network. No other product path changed; Verify not run (blocked before product code).
 - Orchestrator answer: (a) — 8 つのテスト（eval_atomic・sim_keystroke・eval_outputs・sim_flush_rule・eval_keystroke_metrics・eval_metrics・sim_rules・learn_split）を `files` に足し、`SimConfig` の構造体リテラルに 2 つの欄を足す。— Approach「SimConfig に counting・punct を足す」と Verify の `cargo test` を両立させる唯一の読み（plan-defect repair: `files` に追加）。ほかのタスクはこの 8 つを持たない。
+- 2026-11-29 — redispatch at base 30bfa43: Cargo.toml 3 rev lines → dfb66bd871aa767620ce422e3573b4bc5e11c463; `CARGO_NET_OFFLINE=true nix develop -c cargo fetch` resolved from the cargo cache (no network on this run; the one networked fetch is the earlier Log line). Cargo.lock diff = the 3 sekkai `source` lines only.
+- 2026-11-29 — implementation: `sim::Counting` (gold | eng | stable(NonZeroU32), string form shared by serde/clap/Display, K via `sekkai_rule::parse_stable_k`), `sim::Punct` = re-export of `sekkai_rule::Punct`; `SimConfig.counting`/`punct` with `#[serde(default)]`; `validate` uses `sekkai_rule::check_hold` (1..=4) and rejects non-gold with bunsetsu/m002 (`check_counting`). CLI `--counting`/`--punct` on sim and eval; `sim::load_with_overrides` checks before any output and returns `sim::UsageError` → `main.rs` exit 2 when counting/step/rule came from the CLI (eval now loads config before the summary check). `judge_and_flush`: `attach_punct` after `check_response` only on m003 keystroke; `lead` flushed at once as forced `ForceReason::Punct` (new snake_case value "punct"); counting eng = `right_counts(n, Eng)`, stable:K = per-track survival via `bound`/`carry_survival` (sentence byte coords) and `stable_counts`, counted once per kana-extending keystroke (IME approximation noted in code). `FlushRecord.right_done` stays gold; no new steps.jsonl field; metrics.csv unchanged; HOLDS stays 1・2・3; learn/compare/keystroke.rs unchanged. config/default.toml: `counting = "gold"`, `punct = "attach"`, hold note 1..=4. Tests: the 8 repaired literals use `counting: Gold, punct: Count`; tests/eval_metrics.rs EvalArgs literal gets `counting: None, punct: None`; tests/sim_rules.rs range test now rejects hold 5 (was 4) and accepts 1..=4 (check_hold); m003_samples_values uses `--punct count` + new bunsetsu-with-attach test; new tests/sim_counting.rs (CLI exit 2 / no output, config errors, run.json strings, help, stable:1 == eng gold.jsonl/log.jsonl/flushes on samples, hold 4 sim+eval) and tests/sim_punct.rs (mock judge; gold・eng・stable:3: (a) か flushes count/attach at 8/8, 8/10, 10/12; (b) count leaves 「、く」 behind, attach flushes き、 together; 、、/、。; ！？ order with force_reason punct; output text equal; ・ … stay). Under gold the right count is complete gold bunsetsu, so (a) is fixed as "the 「、」-only engine segment is no flush unit"; tests/sim_flush_samples.rs passed unchanged with the default attach.
+- 2026-11-29 — Verify (task command, full): VERIFY_EXIT=0. `cargo test --locked --release` all ok; `--include-ignored --test-threads=1` for sim_counting, sim_punct, m003_samples_values, sim_keystroke_compat, sim_bunsetsu_compat, sim_flush_samples, default_config, check_privacy all ok; `cargo tree -d` no sweet-/sekkai- duplicates; `CHECK_PRIVACY_SCOPE=generated scripts/check-privacy.sh` すべて ok (検査 5: 許可リストと一致 10 件). Log: /tmp/claude-1000/-home-yuta-Documents-tacitype/714e9d88-cb90-4274-af8b-32db4e901d0f/scratchpad/t003-verify.log
+- 2026-11-28 — orchestrator Verify (sidecar gsd-path-verify/task-t003-verify): pass, exit 0; output tail:
+  ```
+       Running tests/sim_punct.rs (target/release/deps/sim_punct-7d08ed3e19852977)
+       Running tests/sim_rules.rs (target/release/deps/sim_rules-40c863ac627a4503)
+     Doc-tests tacitype
+      Finished `release` profile [optimized] target(s) in 0.03s
+       Running tests/check_privacy.rs (target/release/deps/check_privacy-275ca8ee825c1873)
+       Running tests/default_config.rs (target/release/deps/default_config-15135d3af55ff1f0)
+       Running tests/m003_samples_values.rs (target/release/deps/m003_samples_values-c097717d0f29ab50)
+       Running tests/sim_bunsetsu_compat.rs (target/release/deps/sim_bunsetsu_compat-de432272eb218aaf)
+       Running tests/sim_counting.rs (target/release/deps/sim_counting-4cdb68b9b0b747eb)
+       Running tests/sim_flush_samples.rs (target/release/deps/sim_flush_samples-264aace6b44634be)
+       Running tests/sim_keystroke_compat.rs (target/release/deps/sim_keystroke_compat-7e778e61b6fb0c8a)
+       Running tests/sim_punct.rs (target/release/deps/sim_punct-7d08ed3e19852977)
+  check-privacy: ok git status --untracked-files=all に生成物・資産のパスはない（CHECK_PRIVACY_SCOPE=generated）
+  check-privacy: ok git ls-files に辞書・モデル・派生物・出力・ログのファイルはない
+  check-privacy: ok 追跡している *.tsv は名指しした同梱データと許可リストだけ
+  check-privacy: ok src/・examples/ に std::net・ソケット・HTTP クライアント・Command::new はない
+  check-privacy: ok src/・examples/ に Session・simeji の参照はない
+  check-privacy: ok 依存の木に reqwest・ureq・hyper・curl・isahc はない
+  check-privacy: ok 依存のソースの外部コマンド・通信・動的ロードの箇所は許可リストと一致（10 件）
+  check-privacy: すべて ok
+  ```
+- 2026-11-28 — orchestrator regression Verify of T002 (sidecar gsd-path-verify/task-t003-verify): fail, exit 1
+- 2026-11-29 — orchestrator: landing blocked by the T002 regression Verify, which pins Cargo.toml to sekkai 6ceb66e that U1 intentionally replaces with dfb66bd. User ruling 「T003 が T002 を引き継ぐ形にする」: plan-defect repair adds `supersedes: [T002]`; T003's Verify keeps the fixture byte-match, M003 values and privacy checks. Coder patch preserved (sha256 394b46c784136ab48bff44369a272e24a96a937914a31fa10425595881fc6497); isolate retired for re-isolation.

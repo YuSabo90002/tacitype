@@ -112,3 +112,4 @@ it on completion. If this file and the artifacts disagree, the artifacts win
 - 2026-11-29 — build — build started
 - 2026-11-29 — build — U1 published: sekkai bound branch gsd-path/tacitype-M005 pushed once to origin at dfb66bd871aa767620ce422e3573b4bc5e11c463 after user approval ("このまま push する"); tacitype T003 pins this rev
 - 2026-11-29 — build — plan defect repaired: T003 files gains 8 tests that build SimConfig literals; NEEDS-ORCHESTRATOR answered (a); T003 isolate retired for re-isolation
+- 2026-11-29 — build — plan defect repaired by user ruling ("T003 が T002 を引き継ぐ形にする"): T003 supersedes T002 (T002 Verify pins the pre-publication rev 6ceb66e)
