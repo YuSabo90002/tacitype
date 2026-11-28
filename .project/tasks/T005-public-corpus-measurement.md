@@ -3,9 +3,9 @@ id: T005
 title: 公開例文（Tatoeba）で主設定と文節単位を測り docs/public-corpus.md に集計値を記録する
 wave: 2
 deps: [T003, T004]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T005
+base: c1165114acb7b7c2d54907636d0637cb4b94b994
 worktree: null
 task_branch: null
 files:
@@ -72,3 +72,39 @@ Heavy: no
 ## Log
 
 - 2026-11-28 — created by planner
+- 2026-11-28 — build_T005 measurement (outputs outside the repo under ~/.cache/tacitype/corpus/tatoeba; nothing committed, no sentence text quoted): `scripts/fetch-tatoeba.sh --out ~/.cache/tacitype/corpus/tatoeba` reused the cached bz2 (bz2_sha256 2aa65d2d…f373 = pin, text_sha256 9dc1d2aef267a48396358ce2c8e4c9dc9f16e93efc20f62916ad2852e865affb, lines 5000). prep: 5000 lines → 5640 split sentences, adopted 5144 (gold bunsetsu 26149), excluded 496 (all disallowed_char). E2 check on corpus.jsonl: 0 bunsetsu keys end in a consonant (no cross-bunsetsu っ), 12 end in `xtu`.
+  - keystroke (main, `--step keystroke --sweep-limit 500`): early 1730, wrong 138, early_commit_rate 6.62 %, misdecision 7.98 % (Wilson 6.79 %–9.35 %), final_accuracy 79.64 %, forced share 93.38 %, lag keys mean 21.94 / median 19 / p95 61, mean preedit 15.00 chars (judged) / 14.35 kana / 25.15 keys, **reeval_p95_ms 119.409**, main_elapsed_s 4135.0, elapsed_s 4665.1 (wall 1:17:45, max RSS 892 MB), sweep 500/500, out dir 72 MB. Another heavy process (another worktree, ~640 % CPU, load ≈ 15) shared the CPU during most of this run.
+  - bunsetsu (`--step bunsetsu`): early 2989, wrong 85, early_commit_rate 11.43 %, misdecision 2.84 % (Wilson 2.31 %–3.50 %), final_accuracy 85.75 %, **reeval_p95_ms 66.091**, main_elapsed_s 545.3, elapsed_s 666.9 (wall 11:07, max RSS 472 MB), out dir 29 MB.
+  - Speed stop rule check: keystroke judged-step time by preedit length — ≤5 kana p95 7.3 ms, 6–10 p95 12.8 ms, 11–20 p95 42.0 ms, >20 kana (28,758 of 127,149 judged steps) mean 91.1 ms / p95 287.9 ms. Cause: early commits are rare on Tatoeba, so the preedit grows toward the whole sentence and scoring time grows with it (M001's bunsetsu method also exceeds 50 ms here). Per-call speed is not slow: `tacitype bench --model xsmall` Zenz::score mean 3.089 ms, ratio 0.909 vs README 3.4 ms (< 2).
+  - Stopped before writing docs/public-corpus.md per the Approach speed stop rule (reeval p95 ≥ 50 ms). tests/public_corpus_doc.rs is drafted (summary-table parser, Wilson/rate/count/conclusion/statement checks) and kept; docs/public-corpus.md not written; Verify not run (doc absent).
+- NEEDS-ORCHESTRATOR: The main-setting reeval p95 on Tatoeba is 119.41 ms (bunsetsu 66.09 ms), over the 50 ms stop rule, caused by long preedits (>20 kana) rather than a slow machine (bench ratio 0.91) — may I record these results in docs/public-corpus.md with the p95 exceedance and its cause stated as a finding, or must the build stop for a user ruling? — readings: (a) record as measured, state the p95 exceedance, the by-preedit-length breakdown and the CPU contention as findings, no rule/default change (consistent with R1 "report degradation as findings"); (b) halt T005 and escalate to the user (e.g. rerun on an idle machine, or decide on a preedit/left-context cap, which is outside INTENT scope).
+- Orchestrator answer: (a) record as measured; p95 50 ms is a target (INTENT § Constraints 「目安」), the stop rule is bench ≥2× README (ratio 0.91, not triggered), R1 keeps defaults — INTENT § Constraints, SYNTHESIS § User rulings R1
+- 2026-11-28 — build_T005 (after orchestrator answer (a)): wrote docs/public-corpus.md (N2 statements, source/licence CC BY 2.0 FR, reproduction commands, machine-readable `## 要約の表` with keystroke and bunsetsu columns from metrics.csv/run.json/exclusions.csv/fetch stdout, conclusion 「0.5% 未満とは言えない」 for both (early 1730/2989 ≥ 600, Wilson upper 9.35 %/3.50 %), comparison, speed section stating p95 119.41 ms exceeds the 50 ms target with the by-preedit-length breakdown, CPU contention (~640 %) so elapsed times are upper bounds, bench ratio 0.91; separate sweep table under 「掃引は先頭 500 文」; findings: hold counted in gold bunsetsu (samples 8.6/8.7/10.2 %), E2 0 cases, zenz overlap 不明（ありうる）, Tatoeba style bias, out size 72/29 MB, max RSS 892/472 MB). No sentence text quoted. Count identity chosen from real data: adopted 5144 + excluded 496 = split sentences 5640 (≥ lines 5000). tests/public_corpus_doc.rs finalized (4 tests).
+- 2026-11-28 — build_T005 Verify (task command): EXIT 0; tail:
+  test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+  check-privacy: ok git status --untracked-files=all に生成物・資産のパスはない（CHECK_PRIVACY_SCOPE=generated）
+  check-privacy: ok 依存のソースの外部コマンド・通信・動的ロードの箇所は許可リストと一致（11 件）
+  check-privacy: すべて ok
+- 2026-11-28 — orchestrator Verify (sidecar gsd-path-verify/task-t005-verify): pass, exit 0; output tail:
+  ```
+     Compiling tempfile v3.27.0
+     Compiling regex v1.13.2
+     Compiling fancy-regex v0.13.0
+     Compiling sweet-zenz v0.8.6 (https://github.com/frost-1256/sweet-ime?rev=aff073b69154d25b11965e54181141508e1abb9c#aff073b6)
+     Compiling clap v4.6.10
+     Compiling serde_spanned v0.6.9
+     Compiling toml_datetime v0.6.11
+     Compiling sudachi v0.7.0 (https://github.com/WorksApplications/sudachi.rs?rev=5de0410b6edfd428fc510cc9763440772e9619d5#5de0410b)
+     Compiling toml_edit v0.22.27
+     Compiling toml v0.8.23
+     Compiling tacitype v0.1.0 (/home/yuta/.gsd-path/projects/1719c2968710601b9e013834aaf2216c0c27abe9393f5301beb646442c9b76fc/ae10e25e4ed41fe127c530146e132205b9203af343b38938fa42c431407ac861/verify/task-t005-verify)
+      Finished `release` profile [optimized] target(s) in 12.38s
+       Running tests/public_corpus_doc.rs (target/release/deps/public_corpus_doc-efaef4ec4f59f0b9)
+  check-privacy: ok git status --untracked-files=all に生成物・資産のパスはない（CHECK_PRIVACY_SCOPE=generated）
+  check-privacy: ok git ls-files に辞書・モデル・派生物・出力のファイルはない
+  check-privacy: ok src/・examples/ に std::net・ソケット・HTTP クライアント・Command::new はない
+  check-privacy: ok src/・examples/ に Session・simeji の参照はない
+  check-privacy: ok 依存の木に reqwest・ureq・hyper・curl・isahc はない
+  check-privacy: ok 依存のソースの外部コマンド・通信・動的ロードの箇所は許可リストと一致（11 件）
+  check-privacy: すべて ok
+  ```
