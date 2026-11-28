@@ -11,10 +11,14 @@
 #      `git status --porcelain --untracked-files=all` lies under out/, assets/ or target/
 #      or matches *.dict *.dic *.safetensors *.swz *.gguf *.jsonl. (Used by a task Verify
 #      whose checkout carries its own patch uncommitted; the default is the strict form.)
-#   2. index — `git ls-files` has no file under assets/ or out/ and none matching
-#      *.dict *.dic *.safetensors *.swz *.gguf *.jsonl. The self-written samples/ corpus
-#      may be tracked. Pipeline control records under .project/ (for example the build's
-#      verify ledger, a .jsonl of command results) are not corpus data and are skipped.
+#   2. index — `git ls-files` (in CHECK_PRIVACY_ROOT) has no file under assets/ or out/
+#      and none matching *.dict *.dic *.safetensors *.swz *.gguf *.jsonl *.log. A tracked
+#      *.tsv must be named in scripts/privacy-tsv-allowlist.tsv (tab-separated `path
+#      reason`, one file per row, no wildcard or directory rows, non-empty reason) or be
+#      one of the two allowlists themselves; a named row that is not tracked also fails.
+#      *.log cannot be allowed. The self-written samples/ corpus may be tracked. Pipeline
+#      control records under .project/ (for example the build's verify ledger, a .jsonl
+#      of command results) are not corpus data and are skipped.
 #   3. code — Run code: src/ and examples/ contain none of std::net, TcpStream, UdpSocket,
 #      reqwest, ureq, hyper, isahc, Command::new, and no reference to the words Session or
 #      simeji (sweet-engine's Session is the only caller of its simeji.rs, which starts
@@ -48,8 +52,9 @@
 # Environment:
 #   CHECK_PRIVACY_ONLY       comma-separated subset of tree,index,code,crates,deps
 #                            (default: all checks)
-#   CHECK_PRIVACY_ROOT       directory whose src/ and examples/ check 3 reads
-#                            (default: the repository)
+#   CHECK_PRIVACY_ROOT       directory whose src/ and examples/ check 3 reads, and the
+#                            Git work tree (with its scripts/privacy-tsv-allowlist.tsv)
+#                            whose index check 2 reads (default: the repository)
 #   CHECK_PRIVACY_ALLOWLIST  allowlist for check 5 (default: scripts/privacy-allowlist.tsv)
 #   CHECK_PRIVACY_SCOPE      all | generated (check 1, see above)
 set -euo pipefail
@@ -124,17 +129,86 @@ fi
 
 # --- 2. index -------------------------------------------------------------------
 
+# True when $1 is the relative path of one file ending in $2 (no wildcard, directory,
+# absolute path, `.` or `..` component, or space).
+is_one_file_path() {
+  local p="$1" ext="$2"
+  case "$p" in
+    '' | /* | */ | *'*'* | *'?'* | *'['* | *']'* | *'{'* | *'}'* | *' '*) return 1 ;;
+  esac
+  [[ "$p" =~ (^|/)\.\.?(/|$) ]] && return 1
+  [[ "$p" == *"$ext" ]] || return 1
+  return 0
+}
+
+# Reads the *.tsv allowlist; prints its named paths, or reports each malformed line.
+read_tsv_allowlist() {
+  local file="$1" n=0 line path reason rest err=0
+  if [ ! -f "$file" ]; then
+    printf 'check-privacy:   %s がありません\n' "$file" >&2
+    return 1
+  fi
+  while IFS= read -r line || [ -n "$line" ]; do
+    n=$((n + 1))
+    [[ "$line" =~ ^# || "$line" =~ ^[[:space:]]*$ ]] && continue
+    IFS=$'\t' read -r path reason rest <<< "$line"
+    if [ -n "${rest:-}" ] || [[ "$line" != *$'\t'* ]]; then
+      printf 'check-privacy:   %s:%d: 列の数が 2（path reason）ではありません\n' "$file" "$n" >&2; err=1
+    elif ! is_one_file_path "$path" .tsv; then
+      printf 'check-privacy:   %s:%d: path が 1 つの .tsv ファイルの相対パスではありません（ワイルドカード・ディレクトリは書けません）\n' "$file" "$n" >&2; err=1
+    elif [[ ! "$reason" =~ [^[:space:]] ]]; then
+      printf 'check-privacy:   %s:%d: reason が空です\n' "$file" "$n" >&2; err=1
+    else
+      printf '%s\n' "$path"
+    fi
+  done < "$file"
+  return "$err"
+}
+
 if want index; then
-  tracked=()
+  tracked_all=()
   while IFS= read -r -d '' path; do
     case "$path" in .project/*) continue ;; esac
-    if is_generated "$path"; then tracked+=("$path"); fi
-  done < <(git ls-files -z)
+    tracked_all+=("$path")
+  done < <(git -C "$CODE_ROOT" ls-files -z)
+  tracked=()
+  for path in "${tracked_all[@]}"; do
+    case "$path" in
+      *.log) tracked+=("$path") ;;
+      *) if is_generated "$path"; then tracked+=("$path"); fi ;;
+    esac
+  done
   if [ "${#tracked[@]}" -gt 0 ]; then
-    bad "git ls-files に辞書・モデル・コーパスの派生物・出力のファイルがあります:"
+    bad "git ls-files に辞書・モデル・コーパスの派生物・出力・ログのファイルがあります:"
     printf '  %s\n' "${tracked[@]}" >&2
   else
-    ok "git ls-files に辞書・モデル・派生物・出力のファイルはない"
+    ok "git ls-files に辞書・モデル・派生物・出力・ログのファイルはない"
+  fi
+
+  TSV_ALLOWLIST="scripts/privacy-tsv-allowlist.tsv"
+  if ! tsv_named="$(read_tsv_allowlist "$CODE_ROOT/$TSV_ALLOWLIST")"; then
+    bad "許可リスト $TSV_ALLOWLIST の書き方が正しくありません（上の行番号を見てください）"
+  else
+    declare -A tsv_ok=([scripts/privacy-allowlist.tsv]=1 [scripts/privacy-tsv-allowlist.tsv]=1)
+    declare -A is_tracked=()
+    for path in "${tracked_all[@]}"; do is_tracked[$path]=1; done
+    stale=()
+    while IFS= read -r path; do
+      [ -n "$path" ] || continue
+      tsv_ok[$path]=1
+      [ -n "${is_tracked[$path]:-}" ] || stale+=("$path")
+    done <<< "$tsv_named"
+    tsv_hits=()
+    for path in "${tracked_all[@]}"; do
+      case "$path" in *.tsv) [ -n "${tsv_ok[$path]:-}" ] || tsv_hits+=("$path") ;; esac
+    done
+    if [ "${#tsv_hits[@]}" -gt 0 ] || [ "${#stale[@]}" -gt 0 ]; then
+      bad "追跡している *.tsv が $TSV_ALLOWLIST の名指しと一致しません:"
+      [ "${#tsv_hits[@]}" -eq 0 ] || printf '  名指しにない: %s\n' "${tsv_hits[@]}" >&2
+      [ "${#stale[@]}" -eq 0 ] || printf '  名指しにあるが追跡されていない: %s\n' "${stale[@]}" >&2
+    else
+      ok "追跡している *.tsv は名指しした同梱データと許可リストだけ"
+    fi
   fi
 fi
 

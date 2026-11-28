@@ -218,7 +218,7 @@ pub fn run_cli(args: &crate::cli::EvalArgs) -> anyhow::Result<()> {
         cfg.right_reading = rr;
     }
     let assets = Assets::locate()?;
-    let mut engine = Engine::load(&assets, cfg.model, cfg.engine_options())?;
+    let mut engine = assets.load_engine(cfg.model, cfg.engine_options())?;
     let cpu = CpuInfo::detect();
     let report = run_eval(
         &mut engine,

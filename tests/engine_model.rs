@@ -6,7 +6,7 @@ use tacitype::engine::{Engine, EngineOptions, FixedSpan, Judge, Request, Respons
 
 fn engine() -> Engine {
     let assets = Assets::locate().expect("assets");
-    Engine::load(&assets, Model::Xsmall, EngineOptions::default()).expect("engine")
+    assets.load_engine(Model::Xsmall, EngineOptions::default()).expect("engine")
 }
 
 fn req<'a>(left: &'a str, reading: &'a str, fixed: &'a [FixedSpan], r: usize) -> Request<'a> {

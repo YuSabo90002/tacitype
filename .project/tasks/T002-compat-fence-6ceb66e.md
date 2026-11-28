@@ -3,9 +3,9 @@ id: T002
 title: 互換の柵 — 依存を sekkai 6ceb66e に切り替え、規則の中心を共有クレートに替えて fixture と M003 の samples の値を固定し、秘匿検査の検査 2・5 を直す
 wave: 1
 deps: []
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T002
+base: 5705fa899d1b3189b98d164c45194a9aa9f2697d
 worktree: null
 task_branch: null
 files:
@@ -87,3 +87,30 @@ Heavy: yes
 ## Log
 
 - 2026-11-29 — created by planner
+- 2026-11-29 — build_T002: sekkai 6ceb66e は ~/.cargo/git/db にあったので、ネットワークありの cargo fetch は実行していない。Cargo.toml を sekkai の 3 行（sekkai-rule・sweet-engine・sweet-zenz、同じ URL と rev）にし、Cargo.lock は +14/-2。src/engine を消し、src/lib.rs に `pub use sekkai_rule as engine;`。`Assets::load_engine` を足し、Engine::load の 6 箇所をそれに替えた（tests の use は無変更）。`judge_and_flush` は `hold_reasons`（RuleConfig は Decision・Conditions・hold・right_context から作る）と `flush_count`（右の入力済みの数は `st.right_done(tr.end)` で先に全部数える）を呼ぶ。HoldReason は From で同じ順に写す。`judge_and_apply` は無変更。
+- 2026-11-29 — build_T002: 秘匿検査。privacy-allowlist.tsv から simeji の行を消した（実測 10 件と一致）。検査 2 に *.log（許可なし）と、新しい scripts/privacy-tsv-allowlist.tsv（config/romaji.tsv・tests/fixtures/tatoeba-mini.tsv を名指し、2 つの許可リスト自身は台本が許す、名指しで追跡されていない行も NG）を足した。検査 2 は CHECK_PRIVACY_ROOT の git の索引と許可リストを読む。tests/check_privacy.rs の simeji の 2 件を sudachi の loader.rs の行で書き直し（1 件は allowlist_without_sudachi_loader_fails_the_deps_check に改名）、検査 2 の自己テスト 3 件（写した git の木で変えなければ ok・名指しにない notes.tsv で NG・logs/run.log で NG）を足した。tests/m003_samples_values.rs を新設（設定の追加は EXTRA_ARGS の 1 箇所）。
+- 2026-11-29 — build_T002: 実装中に誤って `git rm --cached src/engine` で索引を変えたが、直後に `git restore --staged src/engine` で索引を HEAD に戻した（作業ツリーの削除だけが残る）。cargo fmt --check は base でもすでに差分がある（このタスクでは触れていない）。
+- 2026-11-29 — build_T002: Verify（task の全コマンド）を実行 → exit 0。--include-ignored の回: m003_samples_values 2 passed（91 秒）、sim_keystroke_compat 1・sim_bunsetsu_compat 1・sim_flush_samples 1 passed、engine_model 14・check_privacy 9 passed、cargo tree -d に sweet-/sekkai- の重複なし、CHECK_PRIVACY_SCOPE=generated で「すべて ok」。
+- 2026-11-28 — orchestrator Verify (sidecar gsd-path-verify/task-t002-verify): pass, exit 0; output tail:
+  ```
+       Running tests/sim_flush_samples.rs (target/release/deps/sim_flush_samples-f76703dc19519ffd)
+       Running tests/sim_keystroke.rs (target/release/deps/sim_keystroke-c61f5f1ffde1d1a8)
+       Running tests/sim_keystroke_compat.rs (target/release/deps/sim_keystroke_compat-72297631a4e14454)
+       Running tests/sim_rules.rs (target/release/deps/sim_rules-6dc1fe8f790caa36)
+     Doc-tests tacitype
+      Finished `release` profile [optimized] target(s) in 0.03s
+       Running tests/check_privacy.rs (target/release/deps/check_privacy-854a2930b8606da4)
+       Running tests/engine_model.rs (target/release/deps/engine_model-ad915c70561a37fb)
+       Running tests/m003_samples_values.rs (target/release/deps/m003_samples_values-ecac19dfb202a49f)
+       Running tests/sim_bunsetsu_compat.rs (target/release/deps/sim_bunsetsu_compat-415ac1964f29feba)
+       Running tests/sim_flush_samples.rs (target/release/deps/sim_flush_samples-f76703dc19519ffd)
+       Running tests/sim_keystroke_compat.rs (target/release/deps/sim_keystroke_compat-72297631a4e14454)
+  check-privacy: ok git status --untracked-files=all に生成物・資産のパスはない（CHECK_PRIVACY_SCOPE=generated）
+  check-privacy: ok git ls-files に辞書・モデル・派生物・出力・ログのファイルはない
+  check-privacy: ok 追跡している *.tsv は名指しした同梱データと許可リストだけ
+  check-privacy: ok src/・examples/ に std::net・ソケット・HTTP クライアント・Command::new はない
+  check-privacy: ok src/・examples/ に Session・simeji の参照はない
+  check-privacy: ok 依存の木に reqwest・ureq・hyper・curl・isahc はない
+  check-privacy: ok 依存のソースの外部コマンド・通信・動的ロードの箇所は許可リストと一致（10 件）
+  check-privacy: すべて ok
+  ```

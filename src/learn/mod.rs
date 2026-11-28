@@ -25,7 +25,7 @@ use anyhow::{Context as _, bail};
 
 use crate::assets::Assets;
 use crate::corpus::Sentence;
-use crate::engine::{Engine, Judge};
+use crate::engine::Judge;
 use crate::eval::metrics::{self, Metrics};
 use crate::output;
 use crate::sim::{self, LearnedSets, SimConfig, SimLog};
@@ -162,7 +162,7 @@ pub fn run_cli(args: &crate::cli::LearnArgs) -> anyhow::Result<()> {
         cfg.right_reading = rr;
     }
     let assets = Assets::locate()?;
-    let mut engine = Engine::load(&assets, cfg.model, cfg.engine_options())?;
+    let mut engine = assets.load_engine(cfg.model, cfg.engine_options())?;
     engine.set_memo(false);
     let o = run_learning(&mut engine, &sentences, &cfg)?;
     let (off, on) = write_outputs(&args.out, &cfg, &o, summary.excluded_total)?;

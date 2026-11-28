@@ -16,8 +16,9 @@ name = "tacitype"
 path = "src/main.rs"
 
 [dependencies]
-sweet-engine = { git = "https://github.com/frost-1256/sweet-ime", rev = "aff073b69154d25b11965e54181141508e1abb9c" }
-sweet-zenz = { git = "https://github.com/frost-1256/sweet-ime", rev = "aff073b69154d25b11965e54181141508e1abb9c" }
+sekkai-rule = { git = "https://github.com/YuSabo90002/sekkai", rev = "6ceb66e16c875178c8189be62b54217a8368b363" }
+sweet-engine = { git = "https://github.com/YuSabo90002/sekkai", rev = "6ceb66e16c875178c8189be62b54217a8368b363" }
+sweet-zenz = { git = "https://github.com/YuSabo90002/sekkai", rev = "6ceb66e16c875178c8189be62b54217a8368b363" }
 sudachi = { git = "https://github.com/WorksApplications/sudachi.rs", rev = "5de0410b6edfd428fc510cc9763440772e9619d5" }
 plotters = { version = "=0.3.7", default-features = false, features = ["svg_backend", "line_series", "point_series"] }
 clap = { version = "4", features = ["derive"] }

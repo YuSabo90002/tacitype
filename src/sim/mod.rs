@@ -68,7 +68,10 @@ use crate::align::{self, Span};
 use crate::assets::Assets;
 use crate::bench::CpuInfo;
 use crate::corpus::Sentence;
-use crate::engine::{Engine, FixedSpan, Judge, Request, Response, SpanCandidate};
+use crate::engine::{
+    Conditions as RuleConditions, FixedSpan, HoldReason as RuleHoldReason, Judge, Request, Response,
+    RuleConfig, SpanCandidate, flush_count, hold_reasons,
+};
 use crate::output;
 
 /// Period-class characters (E12).
@@ -101,6 +104,19 @@ pub enum HoldReason {
     Reselected,
     Disagreement,
     UnknownWord,
+}
+
+impl From<RuleHoldReason> for HoldReason {
+    /// Same order as the shared rule core.
+    fn from(r: RuleHoldReason) -> Self {
+        match r {
+            RuleHoldReason::Threshold => HoldReason::Threshold,
+            RuleHoldReason::Homophones => HoldReason::Homophones,
+            RuleHoldReason::Reselected => HoldReason::Reselected,
+            RuleHoldReason::Disagreement => HoldReason::Disagreement,
+            RuleHoldReason::UnknownWord => HoldReason::UnknownWord,
+        }
+    }
 }
 
 impl HoldReason {
@@ -601,7 +617,6 @@ fn judge_and_flush<J: Judge>(
     // Carry tracks over to the new segmentation; every surface follows the response.
     let old = std::mem::take(&mut st.tracks);
     let mut old = old.into_iter().map(Some).collect::<Vec<_>>();
-    let mut views = Vec::with_capacity(resp.segments.len());
     for seg in &resp.segments {
         let (start, end) = (seg.start + off, seg.end + off);
         let found = old
@@ -639,41 +654,30 @@ fn judge_and_flush<J: Judge>(
             .map(|c| SpanCandidate { start: c.start + off, end: c.end + off, surface: c.surface.clone() })
             .collect();
         tr.margin = Some(seg.margin);
-        views.push(View {
-            margin: seg.margin,
-            agree: seg.agree,
-            homophone_gap: seg.homophone_gap,
-            unknown: seg.unknown,
-        });
         st.tracks.push(tr);
     }
 
-    // The decision conditions of this judgment (as in M002), per segment.
-    let n = st.tracks.len();
-    let mut ready = Vec::with_capacity(n);
-    for (i, (tr, v)) in st.tracks.iter_mut().zip(&views).enumerate() {
-        let instant = r.learned.instant.contains(&tr.reading);
-        let mut reasons = Vec::new();
-        if !instant && !(v.margin >= d.threshold_nats) {
-            reasons.push(HoldReason::Threshold);
-        }
-        let right_available = right_context.min(n - 1 - i);
-        if c.homophones && !instant && v.homophone_gap <= d.strong_nats && right_available < 1 {
-            reasons.push(HoldReason::Homophones);
-        }
-        if c.reselected && reselected.contains(&tr.reading) {
-            reasons.push(HoldReason::Reselected);
-        }
-        if c.disagreement && !v.agree {
-            reasons.push(HoldReason::Disagreement);
-        }
-        if c.unknown_word && v.unknown {
-            reasons.push(HoldReason::UnknownWord);
-        }
+    // The decision conditions of this judgment (as in M002), per segment: the shared
+    // rule core (sekkai-rule `hold_reasons`).
+    let rule_cfg = RuleConfig {
+        threshold_nats: d.threshold_nats,
+        strong_nats: d.strong_nats,
+        hold: usize::try_from(hold).unwrap_or(usize::MAX),
+        right_context,
+        conditions: RuleConditions {
+            homophones: c.homophones,
+            reselected: c.reselected,
+            disagreement: c.disagreement,
+            unknown_word: c.unknown_word,
+        },
+    };
+    let shared = hold_reasons(&resp, &rule_cfg, reselected, &r.learned.instant);
+    let mut ready = Vec::with_capacity(st.tracks.len());
+    for (tr, reasons) in st.tracks.iter_mut().zip(shared) {
         ready.push(reasons.is_empty());
         if !reasons.is_empty() {
             for r in reasons {
-                tr.add_reason(r);
+                tr.add_reason(HoldReason::from(r));
             }
             if clock - tr.appear >= hold {
                 tr.extended = true;
@@ -700,11 +704,11 @@ fn judge_and_flush<J: Judge>(
             }
         }
     } else {
-        for ok in ready {
-            let Some(tr) = st.tracks.first() else { break };
-            if !ok || (st.right_done(tr.end) as u64) < hold {
-                break;
-            }
+        // Input segments to the right, counted from the gold boundaries (the flush does
+        // not change `gold_done`), then the shared left-to-right flush (sekkai-rule
+        // `flush_count`).
+        let right_done = st.tracks.iter().map(|tr| st.right_done(tr.end)).collect::<Vec<_>>();
+        for _ in 0..flush_count(&ready, &right_done, rule_cfg.hold) {
             let tr = &mut st.tracks[0];
             tr.decided = Some(t);
             tr.history.push(HistoryEntry { step: t, surface: tr.surface.clone(), state: SegState::Decided });
@@ -1112,7 +1116,7 @@ pub fn run_cli(args: &crate::cli::SimArgs) -> anyhow::Result<()> {
     let sentences = crate::corpus::read_jsonl(&args.corpus)
         .with_context(|| format!("コーパス {} を読めません", args.corpus.display()))?;
     let assets = Assets::locate()?;
-    let mut engine = Engine::load(&assets, cfg.model, cfg.engine_options())?;
+    let mut engine = assets.load_engine(cfg.model, cfg.engine_options())?;
     engine.set_memo(false);
     let log = run(&mut engine, &sentences, &cfg, &LearnedSets::default())?;
     let cpu = CpuInfo::detect();
