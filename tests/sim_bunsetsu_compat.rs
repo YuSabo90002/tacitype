@@ -1,0 +1,107 @@
+//! SC3, E6: `tacitype eval` with the M001 bunsetsu driver reproduces M001's
+//! `metrics.csv` on `samples/` byte for byte, except the time column. The fixture
+//! `tests/fixtures/m001-samples-metrics.csv` was made at base `28f6ad0` with
+//! `tacitype prep samples` → `tacitype eval` and `reeval_p95_ms` blanked (numbers and
+//! settings only). Needs the assets: run `scripts/fetch-assets.sh`, then
+//! `cargo test --release --test sim_bunsetsu_compat -- --include-ignored --test-threads=1`.
+
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+use tacitype::eval::metrics::METRICS_HEADER;
+
+fn manifest() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+}
+
+fn tacitype(args: &[&str]) {
+    let out = Command::new(env!("CARGO_BIN_EXE_tacitype"))
+        .current_dir(manifest())
+        .env("TACITYPE_ASSETS", manifest().join("assets"))
+        .args(args)
+        .output()
+        .expect("run tacitype");
+    assert!(
+        out.status.success(),
+        "tacitype {args:?} failed: {}\nstdout:\n{}\nstderr:\n{}",
+        out.status,
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr)
+    );
+}
+
+fn read(path: &Path) -> String {
+    std::fs::read_to_string(path).unwrap_or_else(|e| panic!("{}: {e}", path.display()))
+}
+
+/// `metrics.csv` with the `reeval_p95_ms` values blanked, line ends kept.
+fn metrics_without_time(path: &Path) -> String {
+    let i = METRICS_HEADER.split(',').position(|h| h == "reeval_p95_ms").unwrap();
+    let text = read(path);
+    let mut out = String::new();
+    for l in text.split_inclusive('\n') {
+        let (body, end) = match l.strip_suffix('\n') {
+            Some(b) => (b, "\n"),
+            None => (l, ""),
+        };
+        let mut f: Vec<&str> = body.split(',').collect();
+        if f[0] != "label" {
+            f[i] = "";
+        }
+        out.push_str(&f.join(","));
+        out.push_str(end);
+    }
+    out
+}
+
+const NEW_STEP_FIELDS: &[&str] = &["key", "kana", "pending", "judged", "preedit_keys"];
+const NEW_GOLD_FIELDS: &[&str] = &["complete_step", "chars_flushed_step"];
+
+fn assert_no_fields(path: &Path, fields: &[&str]) {
+    for line in read(path).lines() {
+        let v: serde_json::Value = serde_json::from_str(line).unwrap();
+        let obj = v.as_object().expect("object rows");
+        for f in fields {
+            assert!(!obj.contains_key(*f), "{}: new field {f} in {line}", path.display());
+        }
+    }
+}
+
+#[test]
+#[ignore = "needs assets"]
+fn bunsetsu_eval_matches_m001_except_the_time_column() {
+    let fixture = read(&manifest().join("tests/fixtures/m001-samples-metrics.csv"));
+    assert!(fixture.starts_with(&format!("{METRICS_HEADER}\n")), "{fixture}");
+
+    let dir = tempfile::tempdir().unwrap();
+    let corpus = dir.path().join("corpus.jsonl");
+    let corpus_s = corpus.to_str().unwrap();
+    let romaji = manifest().join("config/romaji.tsv");
+    let config = manifest().join("config/default.toml");
+    tacitype(&["prep", "samples", "--out", corpus_s, "--romaji", romaji.to_str().unwrap()]);
+
+    // The config file with `step = "bunsetsu"`.
+    let text = read(&config);
+    assert!(text.contains("step = \"keystroke\""));
+    let bunsetsu_config = dir.path().join("bunsetsu.toml");
+    std::fs::write(&bunsetsu_config, text.replace("step = \"keystroke\"", "step = \"bunsetsu\"")).unwrap();
+
+    let cli_out = dir.path().join("cli");
+    let cfg_out = dir.path().join("cfg");
+    tacitype(&[
+        "eval", "--corpus", corpus_s, "--config", config.to_str().unwrap(), "--step", "bunsetsu", "--out",
+        cli_out.to_str().unwrap(),
+    ]);
+    tacitype(&[
+        "eval", "--corpus", corpus_s, "--config", bunsetsu_config.to_str().unwrap(), "--out", cfg_out.to_str().unwrap(),
+    ]);
+
+    for out in [&cli_out, &cfg_out] {
+        assert_eq!(metrics_without_time(&out.join("metrics.csv")), fixture, "{}", out.display());
+        assert_no_fields(&out.join("steps.jsonl"), NEW_STEP_FIELDS);
+        assert_no_fields(&out.join("gold.jsonl"), NEW_GOLD_FIELDS);
+    }
+    for f in ["log.jsonl", "gold.jsonl", "misdecisions.csv", "exclusions.csv"] {
+        assert_eq!(read(&cli_out.join(f)), read(&cfg_out.join(f)), "{f}: --step bunsetsu and step = \"bunsetsu\" differ");
+    }
+}

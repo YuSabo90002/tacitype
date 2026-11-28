@@ -1,4 +1,5 @@
 # tacitype default configuration (T004). Values and their sources: docs/calibration.md.
+step = "keystroke"            # "keystroke"（ローマ字 1 打鍵ずつ）| "bunsetsu"（M001 の正解文節 1 つずつ）
 model = "xsmall"              # "xsmall" | "small" — small p95 70.3 ms >= 50 ms on the sample (docs/calibration.md)
 
 [decision]

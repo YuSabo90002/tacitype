@@ -1,18 +1,18 @@
 ---
 pipeline: gsd-path/v2
 project: tacitype
-milestone: commit-rule-simulator
+milestone: keystroke-sim-public-corpus
 phase: shipped
                     # inspect only for brownfield; greenfield starts at define
                     # roadmap only in program flow (CHARTER.md exists)
 status: done
-branch: gsd-path/M001        # bound per milestone as gsd-path/M00N; after integration
+branch: gsd-path/M002
                     # the router rebinds before any next-milestone file change
                     # the bound branch is never main; ship integrates it there
-archive: .project/archive/001-commit-rule-simulator
-integration_default: direct # direct | pull-request | external-landing; project setting
-integration: direct # current milestone; may override the default before build
-integration_source: default # default | milestone; preserves override provenance
+archive: .project/archive/002-keystroke-sim-public-corpus
+integration_default: direct
+integration: direct
+integration_source: default
 default_branch: main # origin default branch; initialization records it once, nothing changes it
 ---
 
@@ -41,5 +41,19 @@ it on completion. If this file and the artifacts disagree, the artifacts win
 - 2026-11-27 — build — plan defect repaired: T003 Verify API grep ignores comment-only lines; Approach scoring per user ruling R1 (two score calls on the same prompt, recorded in SYNTHESIS User rulings); T003 attempt 1 rejected, one logged redispatch follows
 - 2026-11-27 — ship — build done; final review pending
 - 2026-11-28 — ship — NEEDS-USER resolved (real corpus for SC9/SC10): user chose option 1 "設計メモで最終レビュー" — real corpus = /home/yuta/Documents/tacitype/エンジン主導の暗黙確定型 日本語入力 — 設計メモと検証計画.md (user-authored, outside the repo)
+- 2026-11-28 — ship — final gate passed; shipping approval pending
+- 2026-11-28 — shipped — archive preflight passed; shipment recorded
+- 2026-11-28 — inspect — next milestone bound: gsd-path/M002 at base 28f6ad02d6d58e16c59ecafbc495253891428661; previous archive .project/archive/001-commit-rule-simulator, ship a1bc40fa5ba3163f2d9121d7c293e7165362444e, integration 28f6ad02d6d58e16c59ecafbc495253891428661, build branch gsd-path/M001
+- 2026-11-28 — inspect — inspection artifacts passed
+- 2026-11-28 — define — definition started
+- 2026-11-28 — define — milestone intent approved
+- 2026-11-28 — research — research started
+- 2026-11-28 — research — research complete — manifest .project/research/RESEARCH.md; dispatched domain, stack, pitfalls; skipped similar; 6 questions
+- 2026-11-28 — decide — decision synthesis started
+- 2026-11-28 — decide — decision synthesis complete — .project/research/SYNTHESIS.md (R1 recorded)
+- 2026-11-28 — plan — planning started
+- 2026-11-28 — plan — plan approved
+- 2026-11-28 — build — build started
+- 2026-11-28 — ship — build done; final review pending
 - 2026-11-28 — ship — final gate passed; shipping approval pending
 - 2026-11-28 — shipped — archive preflight passed; shipment recorded

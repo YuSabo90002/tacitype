@@ -61,6 +61,12 @@ pub struct SimArgs {
     pub model: Option<Model>,
     #[arg(long, default_value = "out/sim")]
     pub out: std::path::PathBuf,
+    /// 設定ファイルの step を上書きする（keystroke: 1 打鍵ずつ、bunsetsu: M001 の正解文節 1 つずつ）
+    #[arg(long, value_enum)]
+    pub step: Option<crate::sim::Step>,
+    /// 打鍵をかなにするローマ字表
+    #[arg(long, default_value = "config/romaji.tsv")]
+    pub romaji: std::path::PathBuf,
 }
 
 #[derive(clap::Args, Debug)]
@@ -74,6 +80,15 @@ pub struct EvalArgs {
     pub model: Option<Model>,
     #[arg(long, default_value = "out/eval")]
     pub out: std::path::PathBuf,
+    /// 設定ファイルの step を上書きする（keystroke: 1 打鍵ずつ、bunsetsu: M001 の正解文節 1 つずつ）
+    #[arg(long, value_enum)]
+    pub step: Option<crate::sim::Step>,
+    /// 打鍵をかなにするローマ字表
+    #[arg(long, default_value = "config/romaji.tsv")]
+    pub romaji: std::path::PathBuf,
+    /// 比較の掃引（保留数・読点・右の文脈・閾値）と下書きのみの区切りに使う文数の上限（採用後の文の先頭から。主設定は常に全文）
+    #[arg(long, default_value_t = 500, value_parser = clap::value_parser!(u64).range(1..))]
+    pub sweep_limit: u64,
 }
 
 #[derive(clap::Args, Debug)]
@@ -87,4 +102,10 @@ pub struct LearnArgs {
     pub model: Option<Model>,
     #[arg(long, default_value = "out/learn")]
     pub out: std::path::PathBuf,
+    /// 設定ファイルの step を上書きする（keystroke: 1 打鍵ずつ、bunsetsu: M001 の正解文節 1 つずつ）
+    #[arg(long, value_enum)]
+    pub step: Option<crate::sim::Step>,
+    /// 打鍵をかなにするローマ字表
+    #[arg(long, default_value = "config/romaji.tsv")]
+    pub romaji: std::path::PathBuf,
 }

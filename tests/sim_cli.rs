@@ -1,4 +1,5 @@
-//! `tacitype prep samples` → `tacitype sim` with the real xsmall model (AC7).
+//! `tacitype prep samples` → `tacitype sim` with the real xsmall model (M001 AC7; M002
+//! SC1: the default config advances one keystroke per step).
 //! Needs the assets: run `scripts/fetch-assets.sh`, then
 //! `cargo test --release --test sim_cli -- --include-ignored --test-threads=1`.
 
@@ -56,12 +57,32 @@ fn prep_then_sim_writes_the_four_outputs_with_stable_decided_surfaces() {
     let sentences = tacitype::corpus::read_jsonl(&corpus).unwrap();
     let gold_total: usize = sentences.iter().map(|s| s.bunsetsu.len()).sum();
 
+    let key_total: usize = sentences.iter().flat_map(|s| &s.bunsetsu).map(|b| b.keys.chars().count()).sum();
+
     assert!(!segments.is_empty());
     assert_eq!(gold.len(), gold_total);
-    assert_eq!(steps.len(), gold_total);
+    // SC1: the default config advances one keystroke per step.
+    assert_eq!(run["config"]["step"], "keystroke");
+    assert!(steps.len() > gold_total, "{} steps for {gold_total} gold bunsetsu", steps.len());
+    assert_eq!(steps.len(), key_total);
+    let raw = std::fs::read_to_string(out.join("steps.jsonl")).unwrap();
+    for (i, (line, r)) in raw.lines().zip(&steps).enumerate() {
+        let v: serde_json::Value = serde_json::from_str(line).unwrap();
+        for k in ["step", "key", "kana", "pending", "judged"] {
+            assert!(v.get(k).is_some(), "steps.jsonl line {i} lacks {k}: {line}");
+        }
+        assert_eq!(r.step, i as u64);
+        assert_eq!(r.key.as_deref().map(|k| k.chars().count()), Some(1), "{line}");
+        assert!(!r.kana.as_deref().unwrap_or("").chars().any(|c| c.is_ascii()), "{line}");
+    }
+    let keys: String = sentences.iter().flat_map(|s| &s.bunsetsu).map(|b| b.keys.as_str()).collect();
+    let typed: String = steps.iter().filter_map(|r| r.key.as_deref()).collect();
+    assert_eq!(typed, keys, "the keystrokes are the corpus keys in order");
+    assert!(steps.iter().any(|r| r.judged == Some(false)));
+    assert!(gold.iter().all(|g| g.complete_step.is_some() && g.chars_flushed_step.is_some()));
     assert_eq!(run["model"], "xsmall");
     assert_eq!(run["sentences"], sentences.len());
-    assert_eq!(run["steps"], gold_total);
+    assert_eq!(run["steps"], key_total);
     assert!(run["cpu"]["threads"].as_u64().unwrap() >= 1);
     assert_eq!(run["config"]["decision"]["hold"], 3);
 

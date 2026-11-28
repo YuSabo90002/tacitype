@@ -9,7 +9,7 @@ use tacitype::corpus::{GoldBunsetsu, PrepSummary, Sentence};
 use tacitype::engine::{Judge, Request, Response, SegmentView, SpanCandidate};
 use tacitype::eval::metrics::{self, METRICS_HEADER, metrics_csv_row};
 use tacitype::eval::{self, write_tables};
-use tacitype::sim::{
+use tacitype::sim::{Step, 
     Candidates, Comma, Conditions, Decision, ForceReason, Learn, LearnedSets, SimConfig, SimLog, StepRecord, run,
 };
 
@@ -93,6 +93,7 @@ impl Judge for Mock {
 fn cfg(hold: u8) -> SimConfig {
     SimConfig {
         model: Model::Xsmall,
+        step: Step::Bunsetsu,
         decision: Decision { threshold_nats: 3.0, strong_nats: 1.39, hold, right_context: 3, comma: Comma::Plain },
         conditions: Conditions { homophones: true, reselected: true, disagreement: true, unknown_word: true },
         candidates: Candidates { nbest: 10, segment_k: 5 },
@@ -229,7 +230,7 @@ fn zero_denominators_are_nan_and_blank_in_csv() {
 }
 
 fn step(step: u64, preedit_chars: usize, elapsed_us: u64, memo: bool) -> StepRecord {
-    StepRecord { step, sentence: 0, preedit_chars, elapsed_us, memo }
+    StepRecord { step, sentence: 0, preedit_chars, elapsed_us, memo, key: None, kana: None, pending: None, judged: None, preedit_keys: None }
 }
 
 #[test]
@@ -362,6 +363,9 @@ fn eval_stops_without_the_summary_and_writes_nothing() {
         config: std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("config/default.toml"),
         model: None,
         out: out.clone(),
+        step: None,
+        romaji: std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("config/romaji.tsv"),
+        sweep_limit: 500,
     };
     let err = eval::run_cli(&args).expect_err("eval without a summary must fail");
     assert!(format!("{err:#}").contains("summary.json"), "{err:#}");

@@ -1,0 +1,2 @@
+label,model,threshold_nats,strong_nats,hold,right_context,comma,gold_bunsetsu,early_flushed,early_wrong,forced_flushed,correct_total,early_commit_rate,misdecision_rate,misdecision_rate_all,rule_of_three_upper,final_accuracy,mean_preedit_chars,reeval_p95_ms,excluded_sentences
+main,xsmall,3,1.39,3,3,plain,480,87,2,393,451,0.18125,0.022988505747126436,0.004166666666666667,0.034482758620689655,0.9395833333333333,13.23125,,5

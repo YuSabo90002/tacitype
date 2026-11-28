@@ -26,7 +26,8 @@ use anyhow::{Context as _, bail};
 use crate::assets::Assets;
 use crate::corpus::Sentence;
 use crate::engine::{Engine, Judge};
-use crate::eval::metrics::{self, METRICS_HEADER, Metrics, metrics_csv_row};
+use crate::eval::metrics::{self, Metrics};
+use crate::output;
 use crate::sim::{self, LearnedSets, SimConfig, SimLog};
 
 /// Number of first-half sentences (E8): the sentences up to and including the first
@@ -102,12 +103,9 @@ pub fn run_learning<J: Judge>(judge: &mut J, sentences: &[Sentence], cfg: &SimCo
 }
 
 /// `compare.csv`: the header and the `learn_off` and `learn_on` rows.
+/// The header follows `cfg.step` ([`metrics::metrics_header`]).
 pub fn compare_csv(cfg: &SimConfig, off: &Metrics, on: &Metrics) -> String {
-    format!(
-        "{METRICS_HEADER}\n{}\n{}\n",
-        metrics_csv_row("learn_off", cfg, off),
-        metrics_csv_row("learn_on", cfg, on)
-    )
+    metrics::metrics_csv(cfg, &[("learn_off", off), ("learn_on", on)])
 }
 
 /// `sets.json`.
@@ -121,17 +119,16 @@ pub fn sets_json(o: &Outcome) -> serde_json::Value {
     })
 }
 
-/// Writes `compare.csv` and `sets.json` under `out` and returns the two metrics.
+/// Writes `compare.csv` and `sets.json` under `out` (each atomically) and returns the
+/// two metrics.
 pub fn write_outputs(out: &Path, cfg: &SimConfig, o: &Outcome, excluded: u64) -> anyhow::Result<(Metrics, Metrics)> {
     let off = metrics::compute(&o.off, excluded);
     let on = metrics::compute(&o.on, excluded);
     std::fs::create_dir_all(out).with_context(|| format!("出力先 {} を作れません", out.display()))?;
-    let path = out.join("compare.csv");
-    std::fs::write(&path, compare_csv(cfg, &off, &on)).with_context(|| format!("{} を書けません", path.display()))?;
-    let path = out.join("sets.json");
+    output::write_atomic(&out.join("compare.csv"), compare_csv(cfg, &off, &on).as_bytes())?;
     let mut json = serde_json::to_vec_pretty(&sets_json(o))?;
     json.push(b'\n');
-    std::fs::write(&path, json).with_context(|| format!("{} を書けません", path.display()))?;
+    output::write_atomic(&out.join("sets.json"), &json)?;
     Ok((off, on))
 }
 
@@ -140,6 +137,7 @@ fn rate(x: f64) -> String {
 }
 
 pub fn run_cli(args: &crate::cli::LearnArgs) -> anyhow::Result<()> {
+    sim::install_romaji(&args.romaji)?;
     let summary_file = crate::corpus::summary_path(&args.corpus);
     if !summary_file.is_file() {
         bail!(
@@ -153,6 +151,9 @@ pub fn run_cli(args: &crate::cli::LearnArgs) -> anyhow::Result<()> {
     let mut cfg = SimConfig::load(&args.config)?;
     if let Some(m) = args.model {
         cfg.model = m;
+    }
+    if let Some(step) = args.step {
+        cfg.step = step;
     }
     let assets = Assets::locate()?;
     let mut engine = Engine::load(&assets, cfg.model, cfg.engine_options())?;

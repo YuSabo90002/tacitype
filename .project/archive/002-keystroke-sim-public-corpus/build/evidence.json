@@ -1,0 +1,152 @@
+{
+  "canonical_project_dir": ".project",
+  "command": "verify-landed",
+  "head": "a8c9793bd69fad0d4d7a998f308c58bba1c2c665",
+  "project_dir": ".project",
+  "tasks": [
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M002",
+        "candidates": [
+          {
+            "base": "c4c91297e22396e75505212937b45140a11eb5de",
+            "commit": "04f3ccb2727f44c737e6bdd867b455c924cb03a5",
+            "valid": true
+          }
+        ],
+        "head": "a8c9793bd69fad0d4d7a998f308c58bba1c2c665",
+        "subject": "T001: \u30b7\u30df\u30e5\u30ec\u30fc\u30bf\u30fc\u3092\u6253\u9375\u5358\u4f4d\u3067\u99c6\u52d5\u3057\u3001\u6587\u7bc0\u5358\u4f4d\u3092\u9078\u629e\u80a2\u3068\u3057\u3066 M001 \u3068\u4e00\u81f4\u3055\u305b\u308b"
+      },
+      "landed_commit": "04f3ccb2727f44c737e6bdd867b455c924cb03a5",
+      "reasons": [],
+      "task": {
+        "base": "c4c91297e22396e75505212937b45140a11eb5de",
+        "id": "T001",
+        "status": "done",
+        "task_file": ".project/tasks/T001-keystroke-driver.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M002",
+        "candidates": [
+          {
+            "base": "c4c91297e22396e75505212937b45140a11eb5de",
+            "commit": "c492ce7a28a1e1aaee99c2c8bfefe7dc7d9f5a10",
+            "valid": true
+          }
+        ],
+        "head": "a8c9793bd69fad0d4d7a998f308c58bba1c2c665",
+        "subject": "T002: check-privacy.sh \u306b Session\u30fbsimeji \u306e\u4e0d\u4f7f\u7528\u3068\u4f9d\u5b58\u306e\u5916\u90e8\u30b3\u30de\u30f3\u30c9\u30fb\u901a\u4fe1\u7b87\u6240\u306e\u8a31\u53ef\u30ea\u30b9\u30c8\u7167\u5408\u3092\u8db3\u3059"
+      },
+      "landed_commit": "c492ce7a28a1e1aaee99c2c8bfefe7dc7d9f5a10",
+      "reasons": [],
+      "task": {
+        "base": "c4c91297e22396e75505212937b45140a11eb5de",
+        "id": "T002",
+        "status": "done",
+        "task_file": ".project/tasks/T002-privacy-check-deps.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M002",
+        "candidates": [
+          {
+            "base": "1d736142c5313dfb20da862c9e0e64f0e6339df5",
+            "commit": "06c5f3b8dfa3f658e1c0ce077540de5de2a4b78f",
+            "valid": true
+          }
+        ],
+        "head": "a8c9793bd69fad0d4d7a998f308c58bba1c2c665",
+        "subject": "T003: Tatoeba \u65e5\u672c\u8a9e\u6587\u306e\u56fa\u5b9a\u30b9\u30ca\u30c3\u30d7\u30b7\u30e7\u30c3\u30c8\u3092\u53d6\u5f97\u30fb\u691c\u8a3c\u3057 1 \u884c 1 \u6587\u306b\u5909\u63db\u3059\u308b\u30b9\u30af\u30ea\u30d7\u30c8\u3092\u4f5c\u308b"
+      },
+      "landed_commit": "06c5f3b8dfa3f658e1c0ce077540de5de2a4b78f",
+      "reasons": [],
+      "task": {
+        "base": "1d736142c5313dfb20da862c9e0e64f0e6339df5",
+        "id": "T003",
+        "status": "done",
+        "task_file": ".project/tasks/T003-fetch-tatoeba.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M002",
+        "candidates": [
+          {
+            "base": "a96990feff6d952b014a48197de26964cb59c0b7",
+            "commit": "3868e924c904d281fe8d6f7220b7f63345e814e4",
+            "valid": true
+          }
+        ],
+        "head": "a8c9793bd69fad0d4d7a998f308c58bba1c2c665",
+        "subject": "T004: eval \u306b\u6253\u9375\u30d9\u30fc\u30b9\u306e\u6307\u6a19\u30fb\u539f\u5b50\u7684\u306a\u51fa\u529b\u30fb\u6383\u5f15\u306e\u6587\u6570\u4e0a\u9650\u30fb\u9032\u6357\u3068\u6240\u8981\u6642\u9593\u3092\u5165\u308c\u308b"
+      },
+      "landed_commit": "3868e924c904d281fe8d6f7220b7f63345e814e4",
+      "reasons": [],
+      "task": {
+        "base": "a96990feff6d952b014a48197de26964cb59c0b7",
+        "id": "T004",
+        "status": "done",
+        "task_file": ".project/tasks/T004-eval-keystroke-metrics.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M002",
+        "candidates": [
+          {
+            "base": "c1165114acb7b7c2d54907636d0637cb4b94b994",
+            "commit": "5ea13394b1a648c2a682115ea462f8d6c6c6d2a6",
+            "valid": true
+          }
+        ],
+        "head": "a8c9793bd69fad0d4d7a998f308c58bba1c2c665",
+        "subject": "T005: \u516c\u958b\u4f8b\u6587\uff08Tatoeba\uff09\u3067\u4e3b\u8a2d\u5b9a\u3068\u6587\u7bc0\u5358\u4f4d\u3092\u6e2c\u308a docs/public-corpus.md \u306b\u96c6\u8a08\u5024\u3092\u8a18\u9332\u3059\u308b"
+      },
+      "landed_commit": "5ea13394b1a648c2a682115ea462f8d6c6c6d2a6",
+      "reasons": [],
+      "task": {
+        "base": "c1165114acb7b7c2d54907636d0637cb4b94b994",
+        "id": "T005",
+        "status": "done",
+        "task_file": ".project/tasks/T005-public-corpus-measurement.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M002",
+        "candidates": [
+          {
+            "base": "c1165114acb7b7c2d54907636d0637cb4b94b994",
+            "commit": "9951b46cd072b554296373104e85aa480ee6f32a",
+            "valid": true
+          }
+        ],
+        "head": "a8c9793bd69fad0d4d7a998f308c58bba1c2c665",
+        "subject": "T006: README \u3068 docs/sweet-ime-gaps.md \u3092\u88c1\u5b9a\u3068 M002 \u306e\u52d5\u4f5c\u3069\u304a\u308a\u306b\u76f4\u3057\u3001check-docs.sh \u3067\u56fa\u5b9a\u3059\u308b"
+      },
+      "landed_commit": "9951b46cd072b554296373104e85aa480ee6f32a",
+      "reasons": [],
+      "task": {
+        "base": "c1165114acb7b7c2d54907636d0637cb4b94b994",
+        "id": "T006",
+        "status": "done",
+        "task_file": ".project/tasks/T006-docs-rulings.md"
+      }
+    }
+  ]
+}

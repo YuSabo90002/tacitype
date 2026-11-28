@@ -18,6 +18,17 @@ pub enum Comma {
     Period,
 }
 
+/// How the simulator advances (SC1, SC3).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize, clap::ValueEnum)]
+#[serde(rename_all = "lowercase")]
+pub enum Step {
+    /// One romaji keystroke per step (default).
+    #[default]
+    Keystroke,
+    /// One gold bunsetsu reading per step (M001).
+    Bunsetsu,
+}
+
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Decision {
     /// Confidence threshold on `margin_i` (nats).
@@ -53,6 +64,9 @@ pub struct Learn {
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct SimConfig {
     pub model: Model,
+    /// `step = "keystroke" | "bunsetsu"`; keystroke when omitted.
+    #[serde(default)]
+    pub step: Step,
     pub decision: Decision,
     pub conditions: Conditions,
     pub candidates: Candidates,

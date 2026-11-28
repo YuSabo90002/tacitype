@@ -13,7 +13,17 @@ SKK 系の「前から組み上げ、次の入力を始めれば前が確定す�
 
 この方式が実用になるか（誤確定をほぼゼロに保ったまま、どれだけ早く流せるか）は
 作ってみるまで分からない。tacitype は、自分の書いた文章を正解として打鍵を再現し、
-早期確定率・誤確定率などの指標を出す。変換は [sweet-ime](https://github.com/frost-1256/sweet-ime)
+早期確定率・誤確定率などの指標を出す。
+
+打鍵の再現は、既定では打鍵単位で進む。正解の文をローマ字の打鍵列（`prep` が作る正解文節ごとの `keys`）にして
+1 打鍵ずつ入力し、打鍵ごとに preedit の読み（かなに変換済みの部分）を伸ばす。打ちかけのローマ字
+（`k`・`ky`、次の打鍵で「ん」か な行かが決まる `n`、重ね子音の 1 打鍵目など）は未変換のまま残し、エンジンには渡さない。
+読みが変わった打鍵の後にだけ判定し、決定と流しの規則を適用する。読みが変わらない打鍵も 1 ステップとして記録するが、
+判定はしない（`steps.jsonl` の `judged` が `false`）。したがって文節の途中（打ちかけ）での決定・流しも起きて数えられる。
+M001 の進め方（正解文節 1 つ分の読みをまとめて足す文節単位）は、設定ファイルの `step = "bunsetsu"` か
+CLI の `--step bunsetsu` で選べる。
+
+変換は [sweet-ime](https://github.com/frost-1256/sweet-ime)
 の `sweet-engine`（辞書による下書き）と `sweet-zenz`（zenz v3.1 による採点）をそのまま使う。
 推論はすべてローカルで行い、IME への組み込み・英日判別・打ち間違いの補正は扱わない。
 
@@ -74,7 +84,8 @@ scripts/sample-run.sh
 
 `scripts/sample-run.sh` は、ブロックを実行したあと、`out/sim/`・`out/eval/`・`out/learn/` の
 出力一式（下の「各コマンド」の出力すべて）が空でないことを確かめる。欠けていれば非 0 で終わる。
-サンプルでは、`eval` が xsmall で 1 分前後かかる（主設定のほかに比較用の設定点（最大 26）を回すため）。
+サンプルでは、`eval` が xsmall で 2〜3 分かかる（打鍵単位の主設定のほかに比較用の設定点（最大 26）を回すため。
+文節単位の `--step bunsetsu` なら 1 分前後）。
 
 ## 実コーパスで動かす
 
@@ -95,9 +106,27 @@ CORPUS=/path/to/my-corpus scripts/sample-run.sh
 scripts/check-privacy.sh
 ```
 
-`git status --porcelain` が空であること、`git ls-files` に辞書・モデル・コーパスの派生物
-（`*.jsonl` など）・`assets/`・`out/` のファイルがないこと、実行コード（`src/`・`examples/`）と
-依存の木にネットワークの手段がないことを確かめ、どれかに当たれば非 0 で終わる。
+次の 5 つを確かめ、どれかに当たれば非 0 で終わる（各検査の結果が標準エラーに `check-privacy: ok …` か
+`check-privacy: NG …` で出て、最後に `check-privacy: すべて ok` か `check-privacy: 失敗`）。
+
+1. `tree` — 作業ツリー: `git status --porcelain` が空。
+2. `index` — `git ls-files` に辞書・モデル・コーパスの派生物（`*.dict`・`*.dic`・`*.safetensors`・`*.swz`・`*.gguf`・`*.jsonl`）・
+   `assets/`・`out/` のファイルがない（自作の `samples/` は追跡してよい）。
+3. `code` — 実行コード（`src/`・`examples/`）に `std::net`・`TcpStream`・`UdpSocket`・HTTP クライアント
+   （reqwest・ureq・hyper・isahc）・`Command::new` がなく、`Session`・`simeji` の参照もない（`//` で始まるコメント行は数えない）。
+4. `crates` — `cargo tree --locked -e normal` にネットワーク系のクレート（reqwest・ureq・hyper・curl・isahc）がない。
+5. `deps` — 依存のソース: `Cargo.lock` のクレートのうち tacitype から通常の依存（normal）でたどれるもの
+   （実行時に入るライブラリと proc-macro、およびそれらの build スクリプト）のソースから、外部コマンドの起動
+   （`Command::new`、`libc` の exec・fork・posix_spawn・system・popen）・ソケット通信・動的ロード（`Library::new`）の
+   箇所をファイルごとに数え、許可リスト `scripts/privacy-allowlist.tsv`（クレート・版・ファイル・パターン・箇所数と、
+   tacitype から届かない理由）と照合する。完全一致でなければ落ち、差分を表示する。リストにない箇所が増えても、
+   箇所数が変わっても、許可した箇所が見つからなくなっても落ちる。許可リストの更新（依存の更新のときなど）は、
+   理由を書いたコミットで行う。
+
+検査 5 はソースの文字列を数える静的な照合なので、マクロ展開・別名の取り込み（`use std::process::Command as C` の後の
+`C::new` など）・複数行に分けたパス・build スクリプトが生成するコードを経由する呼び出しは拾えない。また呼び出しの
+解析で到達しないことを証明するものではなく、届かないことは許可リストの各行の理由と、検査 3 が `Session`・`simeji` の
+参照を禁じることで支えている。`CHECK_PRIVACY_ONLY=code,deps` のように一部の検査だけを走らせられる。
 
 ## 各コマンド
 
@@ -136,25 +165,41 @@ target/release/tacitype prep <INPUT>... [--out out/prep/corpus.jsonl] [--romaji 
 ### `tacitype sim` — 決定と切り離しのシミュレーション
 
 ```bash
-target/release/tacitype sim [--corpus out/prep/corpus.jsonl] [--config config/default.toml] [--model xsmall|small] [--out out/sim]
+target/release/tacitype sim [--corpus out/prep/corpus.jsonl] [--config config/default.toml] [--model xsmall|small] [--step keystroke|bunsetsu] [--romaji config/romaji.tsv] [--out out/sim]
 ```
 
-文節を一つずつ入力していき、各ステップで決定と切り離しの規則を適用する。`--out` に
+既定の打鍵単位（`--step keystroke`）では、文ごとに正解文節の打鍵列を `--romaji` のローマ字表で 1 打鍵ずつかなにし、
+読みが変わった打鍵の後に決定と切り離しの規則を適用する（「背景」を参照）。`--step bunsetsu` では M001 と同じく
+正解文節を一つずつ入力し、各ステップで規則を適用する。`--step` は設定ファイルの `step` を、`--model` は `model` を上書きする。
+ローマ字表は `prep` に渡したものと同じにする。`--out` に
 `log.jsonl`（文節ログ）・`gold.jsonl`（正解文節ごとの結果）・`steps.jsonl`（ステップごとの再評価時間など）・
-`run.json`（設定・モデル・CPU・件数）を書く。`--model` は設定ファイルの `model` を上書きする。
+`run.json`（設定・モデル・CPU・件数）を書く。
+
+- 打鍵単位の `steps.jsonl` は 1 行 1 打鍵で、ステップ数は打鍵総数と同じ（正解文節数より多い）。各行は
+  `step`（打鍵の通し番号）・`sentence`・`key`（入力した打鍵）・`kana`（その時点の読み）・`pending`（未変換のローマ字）・
+  `judged`（この打鍵の後に判定したか）・`preedit_chars`（preedit のかな文字数）・`preedit_keys`（preedit の打鍵数）・
+  `elapsed_us`（再評価時間）・`memo` を持つ。`gold.jsonl` の各行には、文節の読みが入りきったステップ `complete_step` と、
+  その文節の全文字が流れたステップ `chars_flushed_step` が加わる。
+- 文節単位の `steps.jsonl`・`gold.jsonl` は M001 の形のまま（打鍵のフィールドを出さない）。
 
 ### `tacitype eval` — 指標表・追加比較・グラフ・誤確定一覧
 
 ```bash
-target/release/tacitype eval [--corpus out/prep/corpus.jsonl] [--config config/default.toml] [--model xsmall|small] [--out out/eval]
+target/release/tacitype eval [--corpus out/prep/corpus.jsonl] [--config config/default.toml] [--model xsmall|small] [--step keystroke|bunsetsu] [--romaji config/romaji.tsv] [--sweep-limit 500] [--out out/eval]
 ```
 
-正解側の文節を単位に、表記は NFC 後の完全一致で正誤を判定する。`--out` に次を書く
+打鍵単位でも文節単位でも、早期確定・誤確定は正解側の文節を単位に数え、表記は NFC 後の完全一致で正誤を判定する。
+主設定は全文で 1 回走らせ（進捗 `eval: main 100/5000 文` が 100 文ごとと最後に標準エラーに出る）、比較用の設定点
+（保留数・読点・右の文脈・閾値の掃引と下書きのみの区切り）は `--sweep-limit N`（既定 500、1 以上）で、採用後の文の
+先頭 N 文だけで回す（N が文数以上なら全文）。標準出力の要約には主設定の指標表、誤確定率の 95% 区間
+（`誤確定率の 95% 区間（Wilson）: … – …`、早期確定 0 件なら `-`）、所要時間、`掃引: 先頭 {文数} 文（上限 {N}）` の行が出る。
+掃引の CSV は主設定の指標と数えた文が違うので、比べるときは使った文数を確かめる。`--out` に次を書く
 （CSV の値は丸めない。丸めは画面の表とグラフだけ）:
 
 | ファイル | 中身 |
 |---------|------|
-| `metrics.csv` | 指標表（早期確定率、誤確定率 2 通り、rule-of-three の上限、文末の正解率、平均 preedit 長、再評価時間 p95、除外文数） |
+| `metrics.csv` | 指標表（早期確定率、誤確定率 2 通り、rule-of-three の上限、文末の正解率、平均 preedit 長、再評価時間 p95、除外文数）。打鍵単位では M001 の列の後に `step`（値は `keystroke`）・確定遅れ打鍵数の `lag_keys_mean`・`lag_keys_median`・`lag_keys_p95`・強制的に流れた文節の割合 `forced_flush_share`・平均 preedit 長の `mean_preedit_kana`（かな文字数）・`mean_preedit_keys`（打鍵数）を足す。文節単位は M001 の列のまま |
+| `run.json` | sim と同じキー（設定・モデル・CPU・件数）に、所要時間 `elapsed_s`（eval 全体の秒）・`main_elapsed_s`（主設定の秒）と、掃引に使った文数 `sweep`（`limit`・`sentences`）を足したもの |
 | `exclusions.csv` | 除外の理由別件数と合計 |
 | `misdecisions.csv` | 誤確定した文節の一覧（入力順） |
 | `log.jsonl`・`gold.jsonl`・`steps.jsonl` | 主設定の実行の記録（sim と同じ形） |
@@ -166,35 +211,84 @@ target/release/tacitype eval [--corpus out/prep/corpus.jsonl] [--config config/d
 | `tradeoff.csv`・`tradeoff.svg` | 閾値 0〜8 nats（0.5 刻み 17 点）のトレードオフ曲線 |
 | `right-context.csv`・`right-context.svg` | 右の文脈 0〜3 の文末の正解率 |
 
+- 確定遅れ打鍵数は、正解文節の最後の打鍵を 0 として、その文節の全文字が流れるまでに打った打鍵数
+  （`chars_flushed_step - complete_step`）。句点類・改行・段落末で強制的に流れた文節も含めて平均・中央値・p95 を出し、
+  その割合を `forced_flush_share` に出す。打鍵単位の `mean_preedit_chars`・`reeval_p95_ms` は判定した打鍵だけで数え、
+  `mean_preedit_kana`・`mean_preedit_keys` は全打鍵で数える。分母が 0 の指標は空欄。
+- 主設定の `metrics.csv` と `run.json` は最後に一時名から改名して書く。途中で止めた実行（エラー、Ctrl-C）では
+  その実行の `metrics.csv`・`run.json` は書かれず、前回の実行のものがあればそのまま残る。再実行は最初からやり直す。
+
 前処理の要約（`corpus.summary.json`）がなければ非 0 で止まる。設定点ごとの進捗
-（例 `eval: tradeoff 7/17`）が標準エラーに出る。small は xsmall の数倍遅い。
+（例 `eval: tradeoff 7/17`）が標準エラーに出る。打鍵単位は文節単位の数倍（サンプルで判定回数が約 4.5 倍）かかり、
+small は xsmall の数倍遅い。
 
 ### `tacitype learn` — 履歴学習
 
 ```bash
-target/release/tacitype learn [--corpus out/prep/corpus.jsonl] [--config config/default.toml] [--model xsmall|small] [--out out/learn]
+target/release/tacitype learn [--corpus out/prep/corpus.jsonl] [--config config/default.toml] [--model xsmall|small] [--step keystroke|bunsetsu] [--romaji config/romaji.tsv] [--out out/learn]
 ```
 
 時系列の前半（正解文節数の累計が半分に達した文まで）で危険語と即決定語の集合を作り、後半の文だけで
-学習あり／なしの指標を比べる。`--out` に `compare.csv`（`learn_off`・`learn_on` の 2 行、列は `metrics.csv` と同じ）と
+学習あり／なしの指標を比べる。`--step`・`--romaji` は sim と同じ。`--out` に `compare.csv`（`learn_off`・`learn_on` の 2 行、
+列は `metrics.csv` と同じで、打鍵単位なら打鍵の列を含む）と
 `sets.json`（分割位置・件数・危険語・即決定語）を書く。
 
 ## 設定と既定値
 
-設定ファイルは `config/default.toml`（確信の閾値 `threshold_nats`、同音語保留の「有力」線引き `strong_nats`、
+設定ファイルは `config/default.toml`（進め方 `step`（`"keystroke"` が既定、`"bunsetsu"` で M001 の文節単位）、確信の閾値 `threshold_nats`、同音語保留の「有力」線引き `strong_nats`、
 保留数 `hold`、右の文脈 `right_context`、読点の扱い `comma`、保留条件 4 種の ON/OFF、候補数、学習のしきい値、モデル）。
 既定値の根拠（サンプルで測った margin の分布、閾値の掃引、再評価時間）は
 [docs/calibration.md](docs/calibration.md) にある。再現は
 `cargo run --release --example calibrate -- samples --out out/calibration`。
 主設定のモデルは xsmall（small は左文脈 40 文字で p95 が 50 ms を超えたため）。
 
+既定値（閾値 3.0・strong 1.39・保留数 3 など）は M001 のまま、打鍵単位でも変えていない。保留数 `hold` と延長の判定は、
+打鍵単位でも「読みが入りきった正解文節の数」で数える（`hold = 3` は M001 と同じ 3 文節の意味）。実際の IME は
+正解の文節の区切りを知らないので、これは楽な側の近似である。
+
+## 公開例文で測る
+
+本人の文章がまだ十分にないので、公開されている口語の例文集（Tatoeba の日本語文）を代わりのコーパスとして測る。
+例文はリポジトリの**外**に取得し、本文や派生物（前処理の JSONL・ログ・誤確定一覧）はコミットしない。
+`DIR` にはリポジトリの外の絶対パスを入れる（例 `~/.cache/tacitype/corpus/tatoeba`）。
+
+```bash
+DIR=$HOME/.cache/tacitype/corpus/tatoeba
+scripts/fetch-tatoeba.sh --out "$DIR"
+target/release/tacitype prep "$DIR/tatoeba-jpn-5000.txt" --out "$DIR/prep/corpus.jsonl"
+target/release/tacitype eval --corpus "$DIR/prep/corpus.jsonl" --out "$DIR/eval"
+target/release/tacitype eval --corpus "$DIR/prep/corpus.jsonl" --step bunsetsu --out "$DIR/eval-bunsetsu"
+```
+
+- `scripts/fetch-tatoeba.sh --out <DIR> [--lines N] [--input <FILE.tsv.bz2>]` は、固定した取得元
+  https://web.archive.org/web/20261105045833id_/https://downloads.tatoeba.org/exports/per_language/jpn/jpn_sentences.tsv.bz2
+  （Wayback Machine の 2026-11-05 のスナップショット）を `<DIR>/jpn_sentences.tsv.bz2` に取得して sha256
+  `2aa65d2dc7bdf3c47716605bd184b6d55e54c362e08ead1787bc3152d18af373` を照合し、3 列目（本文）をファイル順に先頭 N 行
+  （既定 5000）だけ `<DIR>/tatoeba-jpn-<N>.txt`（1 行 1 文）に書く。標準出力に `bz2_sha256`・`text_sha256`・`lines`・`text` の
+  4 行を出す。2 回目以降は照合済みの bz2 を使い、取得しない。手で取得したファイルは `--input` で渡せる。
+  `<DIR>` がリポジトリの作業ツリーの内側なら何も書かずに非 0 で終わる。スクリプトは tacitype を呼ばない。
+- `prep` と `eval` は上のコマンドのとおり手で続ける。2 本目の `eval --step bunsetsu` は M001 の方式（文節単位）との比較。
+  所要時間の目安（見込み、xsmall）は、主設定 5000 行で 20 分前後、掃引（既定の先頭 500 文）で約 10 分、
+  メモリ約 1 GB。
+- 結果（入力ファイルの sha256、採用文数・除外文数、正解文節数、早期確定率、誤確定率と Wilson の 95% 区間、
+  確定遅れ打鍵数、実行時間、文節単位との比較）は [docs/public-corpus.md](docs/public-corpus.md) に記録する。
+- **この数字の読み方**: 公開例文での値は、他人の書いた代わりのコーパスでの値であり、ユーザー本人の文章での結果でも、
+  方式の最終的な結論でもない。履歴学習の効果（`learn`）は公開例文では測っていない。本人の文章での測定は未了で、
+  コーパスが集まってからの後のマイルストーンで行う。
+- 出典: Tatoeba（https://tatoeba.org/ ）の日本語文、ライセンス CC BY 2.0 FR。例文の本文はリポジトリに同梱しない。
+
 ## 通信について
 
-通信するのは `scripts/fetch-assets.sh`（と cargo による依存の取得）だけで、`prep`・`sim`・`eval`・`learn`・`bench` の
-実行コードにはネットワークアクセスがない（HTTP クライアント、ソケット、外部コマンドの呼び出しを使わない）。
+通信するのは `scripts/fetch-assets.sh`・`scripts/fetch-tatoeba.sh`（と cargo による依存の取得）だけで、
+`prep`・`sim`・`eval`・`learn`・`bench` の実行コードは HTTP クライアント、ソケット、外部コマンドの呼び出しを使わない。
 依存の sweet-engine には `simeji.rs`（外部の curl コマンドで Simeji のクラウドに問い合わせる）があるが、
 呼び出し元は `Session` だけで、tacitype は `Session` を使わない（`Converter`・`Dictionary`・`Zenz` を直接呼ぶ）。
-`scripts/check-privacy.sh` がこれを静的に確かめる。
+
+`scripts/check-privacy.sh` が確かめるのは、上の「実コーパスで動かす」の検査 1〜5 の範囲に限る。検査 3 が `src/`・`examples/` に
+ネットワークの手段と `Session`・`simeji` の参照がないことを、検査 4 が依存の木にネットワーク系のクレートがないことを、
+検査 5 が依存のソースの外部コマンド起動・ソケット通信・動的ロードの箇所（`simeji.rs` の `Command::new` 3 箇所を含む）が
+`scripts/privacy-allowlist.tsv` の箇所数と一致することを確かめる。どれも静的な照合で、マクロ展開や別名の取り込みのような
+経路は拾えない。
 
 ## sweet-ime で足りなかった機能
 
@@ -211,6 +305,10 @@ sweet-ime はフォークせず、固定 commit のまま使っている。足�
 | `cargo` が見つからない | `nix develop` に入っていない |
 | `scripts/check-privacy.sh` が `git status --porcelain が空ではありません` | 出力や資産が `out/`・`assets/` の外に書かれたか、作業中の変更が残っている。表示されたパスを確かめ、派生物ならリポジトリの外へ移すか消す。コミットしない |
 | `eval`・`learn` が `前処理の要約 … がありません` で止まる | 先に `tacitype prep` を実行する（`--corpus` を変えたなら同じ場所に `*.summary.json` が要る） |
+| `scripts/check-privacy.sh` が `依存のソースの外部コマンド・通信・動的ロードの箇所が許可リストと一致しません` | 依存の版が変わったか、新しい依存に該当箇所がある。表示された差分（`-` は許可リストだけ、`+` は実測だけ）の箇所を読み、tacitype から届かないと確かめてから `scripts/privacy-allowlist.tsv` を直し、理由を書いてコミットする |
+| `scripts/check-privacy.sh` が `Session・simeji … の参照があります` | `src/`・`examples/` で sweet-engine の `Session` を使っている。`Converter`・`Dictionary`・`Zenz` を直接呼ぶ形に戻す |
+| `fetch-tatoeba: error: … has sha256 …, expected …` | 取得物が固定値と合わない。Wayback の固定 URL を使っているので通常は起きない。再実行し、続くなら取得元の変化を疑う（テキストは書かれない） |
+| `fetch-tatoeba: error: --out … is inside the repository working tree …` | `--out` にリポジトリの外のディレクトリを渡す |
 
 ## 出典とライセンス
 
@@ -223,9 +321,11 @@ tacitype 自体のコードは MIT（`Cargo.toml`）。辞書とモデルはリ�
 | Mozc OSS 辞書（`src/data/dictionary_oss`） | rev `1527a4cd1217cec4611cd4bc8d46f8c66ea79e6a`（sweet-ime README の指定） | `dictionary_oss/README.txt` の条件。IPAdic（mecab-ipadic-2.7.0-20070801）のライセンスと沖縄辞書のライセンスを含む | https://github.com/google/mozc |
 | SudachiDict（raw 語彙 small・core・notcore、解析辞書 core） | 20261015 | Apache-2.0 | https://github.com/WorksApplications/SudachiDict |
 | sudachi.rs | rev `5de0410b6edfd428fc510cc9763440772e9619d5`（v0.7.0） | Apache-2.0 | https://github.com/WorksApplications/sudachi.rs |
-| zenz v3.1 xsmall | HF commit `a728931c8b4867a53ca33d1ff3fe7360b0f15cd5` | CC BY-SA 4.0（同梱しない） | https://huggingface.co/Miwa-Keita/zenz-v3.1-xsmall |
-| zenz v3.1 small | HF commit `344612e331bf3ba752a9bfef6633c93c6b933ebb` | CC BY-SA 4.0（同梱しない） | https://huggingface.co/Miwa-Keita/zenz-v3.1-small |
+| zenz v3.1 xsmall | HF commit `a728931c8b4867a53ca33d1ff3fe7360b0f15cd5` | CC BY-SA 4.0（モデルカードの `license: cc-by-sa-4.0`、https://huggingface.co/Miwa-Keita/zenz-v3.1-xsmall/blob/a728931c8b4867a53ca33d1ff3fe7360b0f15cd5/README.md 、同梱しない） | https://huggingface.co/Miwa-Keita/zenz-v3.1-xsmall |
+| zenz v3.1 small | HF commit `344612e331bf3ba752a9bfef6633c93c6b933ebb` | CC BY-SA 4.0（モデルカードの `license: cc-by-sa-4.0`、https://huggingface.co/Miwa-Keita/zenz-v3.1-small/blob/344612e331bf3ba752a9bfef6633c93c6b933ebb/README.md 、同梱しない） | https://huggingface.co/Miwa-Keita/zenz-v3.1-small |
+| Tatoeba 日本語文（`jpn_sentences.tsv.bz2`、評価用の代わりのコーパス） | Wayback の 2026-11-05 のスナップショット、sha256 `2aa65d2dc7bdf3c47716605bd184b6d55e54c362e08ead1787bc3152d18af373` | CC BY 2.0 FR（同梱しない。`scripts/fetch-tatoeba.sh` でリポジトリの外に取得） | https://tatoeba.org/ |
 | plotters | 0.3.7 | MIT | https://github.com/plotters-rs/plotters |
 
 `system.dict` は Mozc OSS 辞書と SudachiDict から `sweet-dictc` で作る派生物なので、上の両方の条件に従う。
-評価の出力（CSV・SVG・JSONL）は入力コーパスの断片を含むので、実コーパスの出力は公開しない。
+評価の出力（CSV・SVG・JSONL）は入力コーパスの断片を含むので、実コーパスと公開例文の出力は公開しない
+（文書に載せるのは集計値だけ）。

@@ -14,9 +14,9 @@ use tacitype::assets::Model;
 use tacitype::corpus::{GoldBunsetsu, Sentence};
 use tacitype::engine::{Judge, Request, Response, SegmentView, SpanCandidate};
 use tacitype::eval::compare::{self, PointSummary};
-use tacitype::eval::metrics::METRICS_HEADER;
+use tacitype::eval::metrics::METRICS_HEADER_KEYSTROKE as METRICS_HEADER;
 use tacitype::eval::plot;
-use tacitype::sim::{Candidates, Comma, Conditions, Decision, GoldRecord, Learn, SimConfig, SimLog};
+use tacitype::sim::{Step, Candidates, Comma, Conditions, Decision, GoldRecord, Learn, SimConfig, SimLog};
 
 // ---------------------------------------------------------------- mock judge
 
@@ -79,6 +79,7 @@ impl Judge for Mock {
 fn cfg() -> SimConfig {
     SimConfig {
         model: Model::Xsmall,
+        step: Step::Bunsetsu,
         decision: Decision { threshold_nats: 3.0, strong_nats: 1.39, hold: 3, right_context: 3, comma: Comma::Plain },
         conditions: Conditions { homophones: true, reselected: true, disagreement: true, unknown_word: true },
         candidates: Candidates { nbest: 10, segment_k: 5 },
@@ -117,6 +118,8 @@ fn gold(reading: &str, surface: &str, forced: bool, correct: bool) -> GoldRecord
         candidate_hit: false,
         extended: false,
         detected_in_grace: false,
+        complete_step: None,
+        chars_flushed_step: None,
     }
 }
 
@@ -230,6 +233,11 @@ fn comparison_csvs_count_over_gold_bunsetsu_unrounded() {
             preedit_chars: n,
             elapsed_us: 1,
             memo: true,
+            key: None,
+            kana: None,
+            pending: None,
+            judged: None,
+            preedit_keys: None,
         })
         .collect();
     let p = PointSummary::from_log(&cfg().decision, &log);
