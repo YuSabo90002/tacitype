@@ -110,3 +110,4 @@ it on completion. If this file and the artifacts disagree, the artifacts win
 - 2026-11-29 — plan — planning started
 - 2026-11-29 — plan — plan approved
 - 2026-11-29 — build — build started
+- 2026-11-29 — build — U1 published: sekkai bound branch gsd-path/tacitype-M005 pushed once to origin at dfb66bd871aa767620ce422e3573b4bc5e11c463 after user approval ("このまま push する"); tacitype T003 pins this rev
