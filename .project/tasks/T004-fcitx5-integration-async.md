@@ -100,7 +100,7 @@ SYNTHESIS の wave-1 の未知 (1): 新しい状態機械を `SweetContext.sessi
 ## Verify
 
 ```bash
-git add -A && out="$(nix build --no-link --print-out-paths .#default)" && CARGO_NET_OFFLINE=true nix develop -c bash -euo pipefail -c "cargo test --locked --release --manifest-path crates/fcitx5/Cargo.toml && sh crates/fcitx5/tests/run-dbus-harness.sh '$out'"
+git add -A && out="$(nix build --no-link --print-out-paths .#default)" && CARGO_NET_OFFLINE=true nix develop -c bash -euo pipefail -c "cargo test --locked --release --manifest-path crates/fcitx5/Cargo.toml && sh crates/fcitx5/tests/run-dbus-harness.sh '$out'" && git reset -q
 ```
 <!-- 初回は固定出力の取得に通信が要る（T001 と同じ）。D-Bus の確認は devShell の dbus・python3（dbus-python・pygobject3）・fcitx5 で、Wayland・X11 の表示なしで動く。 -->
 

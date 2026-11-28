@@ -55,7 +55,7 @@ SYNTHESIS「秘匿検査」: sekkai には tacitype の `scripts/check-privacy.s
 ## Verify
 
 ```bash
-git add -A && CARGO_NET_OFFLINE=true nix develop -c bash -euo pipefail -c 'CHECK_PRIVACY_SCOPE=generated bash scripts/check-privacy.sh && bash scripts/tests/check-privacy-test.sh'
+git add -A && CARGO_NET_OFFLINE=true nix develop -c bash -euo pipefail -c 'CHECK_PRIVACY_SCOPE=generated bash scripts/check-privacy.sh && bash scripts/tests/check-privacy-test.sh' && git reset -q
 ```
 
 Heavy: no

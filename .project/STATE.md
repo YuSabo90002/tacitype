@@ -92,3 +92,4 @@ it on completion. If this file and the artifacts disagree, the artifacts win
 - 2026-11-28 — build — build started
 - 2026-11-28 — build — plan defect repaired: T001 files gains scripts/uninstall.ps1 (Approach scripts/*.ps1 and AC7 require it); NEEDS-ORCHESTRATOR answered (a)
 - 2026-11-28 — build — plan defect repaired: T001/T004 Interface contract name scan exempts $out/share/sekkai/licenses/sweet-ime.txt (attribution, not an install name); NEEDS-ORCHESTRATOR answered (a)
+- 2026-11-28 — build — plan defect repaired: T001/T004/T005/T006 Verify ends with git reset -q (staged deletions break the member landing pathspec add)

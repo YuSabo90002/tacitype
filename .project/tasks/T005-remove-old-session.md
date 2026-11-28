@@ -52,7 +52,7 @@ SYNTHESIS「入力セッション」「取り外し」: 旧 `sweet_engine::Sessi
 ## Verify
 
 ```bash
-git add -A && test -z "$(git ls-files crates/engine/src/session.rs crates/engine/src/session crates/engine/tests/session.rs crates/engine/src/simeji.rs crates/engine/src/reports.rs crates/engine/src/keymap.rs crates/engine/src/live.rs)" && ! git grep -n -E '^[[:space:]]*pub(\([a-z]+\))? struct Session([^A-Za-z0-9_]|$)' -- crates/engine && CARGO_NET_OFFLINE=true nix develop -c cargo test --workspace --locked --release
+git add -A && test -z "$(git ls-files crates/engine/src/session.rs crates/engine/src/session crates/engine/tests/session.rs crates/engine/src/simeji.rs crates/engine/src/reports.rs crates/engine/src/keymap.rs crates/engine/src/live.rs)" && ! git grep -n -E '^[[:space:]]*pub(\([a-z]+\))? struct Session([^A-Za-z0-9_]|$)' -- crates/engine && CARGO_NET_OFFLINE=true nix develop -c cargo test --workspace --locked --release && git reset -q
 ```
 
 Heavy: no

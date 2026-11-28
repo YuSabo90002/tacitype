@@ -121,7 +121,7 @@ sekkai は sweet-ime `aff073b`（v0.8.6）の tree を履歴なしで取り込�
 ## Verify
 
 ```bash
-git add -A && out="$(nix build --no-link --print-out-paths .#default)" && bash scripts/check-nix-output.sh "$out" && bash scripts/check-provenance.sh && CARGO_NET_OFFLINE=true nix develop -c cargo test --locked --release --manifest-path crates/engine/Cargo.toml --test paths_sekkai && git diff --quiet -- flake.lock
+git add -A && out="$(nix build --no-link --print-out-paths .#default)" && bash scripts/check-nix-output.sh "$out" && bash scripts/check-provenance.sh && CARGO_NET_OFFLINE=true nix develop -c cargo test --locked --release --manifest-path crates/engine/Cargo.toml --test paths_sekkai && git diff --quiet -- flake.lock && git reset -q
 ```
 <!-- 初回は固定出力の取得（Mozc OSS・SudachiDict raw・zenz xsmall・crate）に通信が要る。ストアにあれば通信しない。 -->
 
@@ -180,3 +180,43 @@ Heavy: yes
   ```
 - 2026-11-28 — orchestrator: finish blocked ("member task copy Log is not append-only") because the contract repair landed after the activation base; the coder patch (sha256 recorded below) is preserved and the sidecar is retired for a fresh activation at the repaired base.
   - patch sha256: 2b87fe7677b69ecccd8fd989e27bb9d27b1c309e33e970756854754a2de2addf
+- 2026-11-28 — coder: reapplied the saved patch in the fresh sidecar at e9c02ca (`git apply --binary --index`; sha256 2b87fe7677b69ecccd8fd989e27bb9d27b1c309e33e970756854754a2de2addf matched). Only declared files changed. Full Verify exited 0: nix build gave out=/nix/store/0vf1874a1jfm90kqsn2ri8xw7viv4cvs-sekkai-0.1.0 (same as before); check-nix-output: ok; check-provenance: ok; paths_sekkai 1 passed; flake.lock unchanged.
+- 2026-11-28 — orchestrator Verify (isolate gsd-path-task/tacitype-T001): pass, exit 0; output tail:
+  ```
+  check-provenance: ok
+  
+  running 1 test
+  test config_and_data_dirs_are_under_sekkai ... ok
+  
+  test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+  
+  warning: Git tree '/home/yuta/.gsd-path/projects/a08b743307a27dfd7f20d22233e2430a7a81b6e4621beb8bb1a4cbd98a4826f7/2504cf4fb31c720d4c298ed35c5be8a3cf1c9b287a8194c58b8b9035813deac4/task/tacitype-T001' is dirty
+  warning: Git tree '/home/yuta/.gsd-path/projects/a08b743307a27dfd7f20d22233e2430a7a81b6e4621beb8bb1a4cbd98a4826f7/2504cf4fb31c720d4c298ed35c5be8a3cf1c9b287a8194c58b8b9035813deac4/task/tacitype-T001' is dirty
+     Compiling zmij v1.0.23
+     Compiling libc v0.2.191
+     Compiling serde_core v1.0.229
+     Compiling serde_json v1.0.154
+     Compiling fst v0.4.7
+     Compiling itoa v1.0.19
+     Compiling memchr v2.8.3
+     Compiling sweet-engine v0.8.6 (/home/yuta/.gsd-path/projects/a08b743307a27dfd7f20d22233e2430a7a81b6e4621beb8bb1a4cbd98a4826f7/2504cf4fb31c720d4c298ed35c5be8a3cf1c9b287a8194c58b8b9035813deac4/task/tacitype-T001/crates/engine)
+     Compiling memmap2 v0.9.12
+      Finished `release` profile [optimized + debuginfo] target(s) in 4.80s
+       Running tests/paths_sekkai.rs (target/release/deps/paths_sekkai-38fcb1a0184746be)
+  ```
+- 2026-11-28 — orchestrator Verify (isolate gsd-path-task/tacitype-T001): pass, exit 0; output tail:
+  ```
+  check-nix-output: ok (/nix/store/0vf1874a1jfm90kqsn2ri8xw7viv4cvs-sekkai-0.1.0)
+  check-provenance: ok
+  
+  running 1 test
+  test config_and_data_dirs_are_under_sekkai ... ok
+  
+  test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+  
+  warning: Git tree '/home/yuta/.gsd-path/projects/a08b743307a27dfd7f20d22233e2430a7a81b6e4621beb8bb1a4cbd98a4826f7/2504cf4fb31c720d4c298ed35c5be8a3cf1c9b287a8194c58b8b9035813deac4/task/tacitype-T001' is dirty
+  warning: Git tree '/home/yuta/.gsd-path/projects/a08b743307a27dfd7f20d22233e2430a7a81b6e4621beb8bb1a4cbd98a4826f7/2504cf4fb31c720d4c298ed35c5be8a3cf1c9b287a8194c58b8b9035813deac4/task/tacitype-T001' is dirty
+      Finished `release` profile [optimized + debuginfo] target(s) in 0.01s
+       Running tests/paths_sekkai.rs (target/release/deps/paths_sekkai-38fcb1a0184746be)
+  ```
+- 2026-11-28 — orchestrator: finish blocked at member commit ("pathspec '.coderabbit.yaml' did not match any files"): the Verify's `git add -A` leaves deletions staged, and the landing helper's pathspec `git add -A` of a staged-deleted path fails. Plan-defect repair: Verify of T001/T004/T005/T006 now ends with `&& git reset -q` so the index returns to the member base before landing. Patch preserved (sha256 2b87fe7677b69ecccd8fd989e27bb9d27b1c309e33e970756854754a2de2addf); sidecar re-activated.
