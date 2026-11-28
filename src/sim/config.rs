@@ -43,6 +43,8 @@ pub enum Rule {
 }
 
 /// The reading the M003 rule judges on (`Request::cut`; SYNTHESIS U1).
+/// The default was measured on the first 500 Tatoeba sentences: the Wilson intervals of the
+/// two readings overlap, so U1 keeps `preedit` (docs/public-corpus.md § 右の読みの 2 案).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize, clap::ValueEnum)]
 #[serde(rename_all = "lowercase")]
 pub enum RightReading {

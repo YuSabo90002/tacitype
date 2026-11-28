@@ -158,6 +158,75 @@ target/release/tacitype eval --corpus "$D/prep/corpus.jsonl" --step bunsetsu --s
   対する早期確定率は 3.0 で 7.79%、6.0 で 4.80%、8.0 で 2.85%）。
 - 先頭 500 文の既定設定（3.66%）は全文の主設定（7.98%）より低く、部分集合の値は全文の値の代わりにならない。
 
+## 右の読みの 2 案（部分集合）
+
+**Tatoeba の先頭 500 文**（採用後の文で先頭から数える。`--sweep-limit 500` が使うのと同じ 500 文、正解文節 2104）
+で、M003 の規則（`rule = "m003"`、打鍵単位、ほかは `config/default.toml` の既定値）の判定に使う右の読みを
+2 案で走らせた値（測定日 2026-11-28）。上の主設定（全 5144 文）の数字とは別物で、全文の値の代わりにならない。
+
+- `preedit`: preedit 全体（打ちかけの文節の読みを含む）を変換して判定する。
+- `completed`: preedit を、読みが入りきった最後の正解文節の終わりで切って判定する。
+- 入りきった文節は**正解の文節境界**で数えている。`completed` では推論に使う右端も正解の文節境界で切るので、
+  これは IME が知り得ない近似で、実際の IME で出せる数字ではない（M003 N3）。
+- 部分集合の作り方: prep の出力 `corpus.jsonl`（採用した文を 1 行 1 文で入力順に書く。sha256 は M002 と同じ
+  `text_sha256` の入力から作り直して M002 のものとバイト単位で一致）の先頭 500 行をリポジトリの外の
+  `head500.jsonl` に切り出し、要約は文数だけ 500 に直して写した（除外の件数は全文の prep の 496 のままで、
+  下の指標には入らない。除外された文は prep の時点で `corpus.jsonl` に入っていないので、切り出しは
+  `--sweep-limit 500` の「採用後の先頭 500 文」と同じ集合になる）。両案は同じファイル
+  （sha256 `9a42c84d068e5f65e5c07ef6539eee025ba43b1ecd8c3192573313070396181c`）を読み、`run.json` の文数・
+  正解文節数も一致した。
+
+```bash
+head -n 500 "$D/prep/corpus.jsonl" > "$D/prep/head500.jsonl"   # 要約 head500.summary.json は文数を 500 に
+target/release/tacitype eval --corpus "$D/prep/head500.jsonl" --right-reading preedit --out "$D/m003-rr-preedit"
+target/release/tacitype eval --corpus "$D/prep/head500.jsonl" --right-reading completed --out "$D/m003-rr-completed"
+```
+
+率は百分率で書く（`metrics.csv` の `main` 行の丸めない値から下 2 桁まで。`main_elapsed_s` は `run.json`）。
+
+| key | preedit | completed |
+|-----|---------|-----------|
+| sentences | 500 | 500 |
+| gold_bunsetsu | 2104 | 2104 |
+| early_flushed | 243 | 217 |
+| early_wrong | 4 | 4 |
+| early_commit_rate | 11.55 | 10.31 |
+| misdecision_rate | 1.65 | 1.84 |
+| wilson_lo | 0.64 | 0.72 |
+| wilson_hi | 4.16 | 4.64 |
+| final_accuracy | 88.97 | 88.97 |
+| forced_flush_share | 88.45 | 89.69 |
+| reeval_p95_ms | 33.17 | 63.77 |
+| main_elapsed_s | 118.75 | 208.30 |
+
+既定: preedit
+
+- 決め方（SYNTHESIS U1）: 両案の Wilson 95% 区間が重ならないときだけ誤確定率の低いほう、重なるなら `preedit`。
+  区間は 0.64% – 4.16% と 0.72% – 4.64% で重なるので、規則どおり `preedit` を既定にした
+  （`config/default.toml` の `right_reading` と `RightReading` の既定）。`completed` は `--right-reading completed`
+  か設定ファイルで選べる。
+- 早期確定は各 200 件台で、区間は広い。誤確定数は両案とも 4 件で、文末の正解率も同じ。
+- 再評価時間 p95 と所要時間は `completed` のほうが長く出た（壁時計 `preedit` 5 分 55 秒、`completed` 7 分 37 秒）。
+  2 つの実行は続けて走らせ、同じ機械の 1 分平均負荷は開始前 3.46、`preedit` の終わり 6.83、`completed` の
+  終わり 7.45（16 論理 CPU、eval 自身が約 600% を使う）。時間の値は所見で、決め方には使っていない。
+- 測定後の `tacitype bench --model xsmall` は `Zenz::score` 1 回の平均 3.450 ms、README 値 3.4 ms との比 1.015
+  （停止の基準の 2 倍に届かない）。
+
+samples（同梱の 90 文、正解文節 480）で両案の `eval` を走らせた値と、試作（案 A、evidence-pitfalls.md）の値の並び。
+試作の欄は記録のある項目だけで、`-` は記録がない項目。
+
+| key | preedit | completed | 試作（案 A） |
+|-----|---------|-----------|-------------|
+| early_flushed | 77 | 72 | 74 |
+| early_wrong | 1 | 1 | 1 |
+| misdecision_rate | 1.30 | 1.39 | - |
+| final_accuracy | 92.71 | 92.71 | - |
+| reeval_p95_ms | 52.56 | 39.73 | 49.65 |
+| main_elapsed_s | 43.08 | 37.75 | 34.56 |
+
+- samples の実行時も別の負荷があり（1 分平均負荷 7.63 → 8.18）、時間の値は上限側として読む。samples では
+  `completed` のほうが速く、部分集合とは逆になった。負荷が一定でなかったので、時間の差からどちらが速いとは言えない。
+
 ## 所見
 
 - **保留は正解文節の数で数える**（保留の時計は正解文節の読みが入りきった打鍵で 1 進む）。実際の IME は

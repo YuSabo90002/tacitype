@@ -3,9 +3,9 @@ id: T003
 title: 右の読みの 2 案を Tatoeba の部分集合で測り、U1 の規則で right_reading の既定を決めて記録する
 wave: 1
 deps: [T002]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T003
+base: 58aa1fe4ea0038b465a385f72b4806b6f39900cc
 worktree: null
 task_branch: null
 files:
@@ -67,3 +67,37 @@ Heavy: no
 ## Log
 
 - 2026-11-28 — created by planner
+- 2026-11-28 — build_T003 (coder): 実装と測定。
+  - 入力: `D=~/.cache/tacitype/corpus/tatoeba`。`scripts/fetch-tatoeba.sh --out "$D"` → ok (cached)、`bz2_sha256 2aa65d2dc7bdf3c47716605bd184b6d55e54c362e08ead1787bc3152d18af373`、`text_sha256 9dc1d2aef267a48396358ce2c8e4c9dc9f16e93efc20f62916ad2852e865affb`、lines 5000（M002 と同じ）。`target/release/tacitype prep "$D/tatoeba-jpn-5000.txt" --out "$D/prep/corpus.jsonl"` → 採用 5144、除外 496（disallowed_char 496）、正解文節 26149。`corpus.jsonl` sha256 `175023fb5b26afd007ec700c006ce9d7b335e6d4ae7a2a5f0a74fb508e96b7a7`（作り直す前の M002 のファイルと一致）。
+  - 部分集合: `head -n 500 "$D/prep/corpus.jsonl" > "$D/prep/head500.jsonl"`（prep は採用文を 1 行 1 文・入力順に書き、除外文は含まないので、`sweep_sentences(&sentences, 500)` = `&sentences[..500]` と同じ集合）。`cmp` で先頭 500 行と一致を確認。要約 `head500.summary.json` は全文の要約の写しで `sentences` だけ 500（除外件数 496 は全文の prep の値、比較の指標に入らない）。head500.jsonl sha256 `9a42c84d068e5f65e5c07ef6539eee025ba43b1ecd8c3192573313070396181c`。両案は同じファイルを読み、両 `run.json` の sentences 500・steps 17177、`metrics.csv` の gold_bunsetsu 2104 が一致。
+  - コマンド（直列、バックグラウンド、GNU time）: `target/release/tacitype eval --corpus "$D/prep/head500.jsonl" --right-reading preedit --out "$D/m003-rr-preedit"`、同 `--right-reading completed --out "$D/m003-rr-completed"`（既定 rule m003・keystroke・sweep-limit 500）。両方 exit 0。
+  - preedit: early_flushed 243、early_wrong 4、early_commit_rate 0.11549、misdecision_rate 0.01646（Wilson 0.64–4.16 %）、final_accuracy 0.88973、forced_flush_share 0.88451、reeval_p95_ms 33.174、main_elapsed_s 118.75、elapsed_s 354.99、壁時計 5:55.00、CPU 601 %、max RSS 468 MB。負荷: 開始 17:46:24 loadavg 3.46/6.69/7.23、終了 17:52:19 6.83/7.09/7.26（16 論理 CPU）。
+  - completed: early_flushed 217、early_wrong 4、early_commit_rate 0.10314、misdecision_rate 0.01843（Wilson 0.72–4.64 %）、final_accuracy 0.88973、forced_flush_share 0.89686、reeval_p95_ms 63.767、main_elapsed_s 208.30、elapsed_s 456.64、壁時計 7:36.66、CPU 576 %、max RSS 563 MB。負荷: 終了 17:59:56 loadavg 7.45/8.07/7.77。
+  - U1: 区間が重なる（0.72 < 4.16）→ 既定 `preedit`（T002 の暫定値のまま）。`config/default.toml` の `right_reading = "preedit"` と `RightReading` の `#[default] Preedit` は値を変えず、コメントだけ測定の根拠に更新。他の既定値は不変。
+  - samples（`tacitype prep samples`、out/prep/corpus.jsonl sha256 `465ddfc3de2eaee32ac496d31f72c665635cc983535889722477b20b67dfcd54`; `eval --right-reading preedit|completed --out out/m003-rr-*`、コミットしない）: preedit 早期確定 77・誤確定 1・p95 52.558・main_elapsed_s 43.08、completed 72・1・39.731・37.75（試作 74・1・49.65・34.56）。負荷 18:00:08 loadavg 7.63 → 18:03:29 8.18。
+  - 速度の停止規則: 測定後 `tacitype bench --model xsmall` 平均 3.450 ms、README 3.4 ms 比 1.015 < 2.0 → 停止しない。p95・所要時間は所見として docs に記録。
+  - docs/public-corpus.md に `## 右の読みの 2 案（部分集合）`（表・`既定: preedit`・文数・samples と試作の並び・正解境界の近似の行）を `## 所見` の前に追加。既存の M002 の節と `## 要約の表` は不変。例文の本文は引用なし。tests/right_reading_doc.rs を追加（4 テスト）。
+  - Verify: 実行して exit 0（cargo test --locked --release 全件 ok、right_reading_doc 4 passed・public_corpus_doc・default_config ok、check-privacy すべて ok）。check-docs も ok。sweet-ime は未変更。
+- 2026-11-28 — orchestrator Verify (sidecar gsd-path-verify/task-t003-verify): pass, exit 0; output tail:
+  ```
+       Running tests/right_reading_doc.rs (target/release/deps/right_reading_doc-939f162a953b5c87)
+       Running tests/sim_bunsetsu_compat.rs (target/release/deps/sim_bunsetsu_compat-9b7696e73f92afb8)
+       Running tests/sim_cli.rs (target/release/deps/sim_cli-c056c9ef179861f1)
+       Running tests/sim_flush_rule.rs (target/release/deps/sim_flush_rule-8dd9603818649bcb)
+       Running tests/sim_flush_samples.rs (target/release/deps/sim_flush_samples-01dedf06ae6437b8)
+       Running tests/sim_keystroke.rs (target/release/deps/sim_keystroke-9471db18e0e28997)
+       Running tests/sim_keystroke_compat.rs (target/release/deps/sim_keystroke_compat-5b53a7f5800b4727)
+       Running tests/sim_rules.rs (target/release/deps/sim_rules-63f572cad039a699)
+     Doc-tests tacitype
+      Finished `release` profile [optimized] target(s) in 0.03s
+       Running tests/default_config.rs (target/release/deps/default_config-fc5a60394af5ff9e)
+       Running tests/public_corpus_doc.rs (target/release/deps/public_corpus_doc-efaef4ec4f59f0b9)
+       Running tests/right_reading_doc.rs (target/release/deps/right_reading_doc-939f162a953b5c87)
+  check-privacy: ok git status --untracked-files=all に生成物・資産のパスはない（CHECK_PRIVACY_SCOPE=generated）
+  check-privacy: ok git ls-files に辞書・モデル・派生物・出力のファイルはない
+  check-privacy: ok src/・examples/ に std::net・ソケット・HTTP クライアント・Command::new はない
+  check-privacy: ok src/・examples/ に Session・simeji の参照はない
+  check-privacy: ok 依存の木に reqwest・ureq・hyper・curl・isahc はない
+  check-privacy: ok 依存のソースの外部コマンド・通信・動的ロードの箇所は許可リストと一致（11 件）
+  check-privacy: すべて ok
+  ```

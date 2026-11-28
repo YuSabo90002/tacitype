@@ -1,7 +1,7 @@
 # tacitype default configuration (T004). Values and their sources: docs/calibration.md.
 step = "keystroke"            # "keystroke"（ローマ字 1 打鍵ずつ）| "bunsetsu"（M001 の正解文節 1 つずつ）
 rule = "m003"                 # "m003"（流す時点で決める規則: 右に入りきった正解文節が hold 個以上、かつ同じ判定で確信が閾値以上のときだけ流す）| "m002"（M002 の規則）
-right_reading = "preedit"     # m003 の規則で判定に使う読み "preedit"（preedit 全体、打ちかけを含む）| "completed"（入りきった最後の正解文節の終わりまで）— 暫定（M003 SYNTHESIS U1）
+right_reading = "preedit"     # m003 の規則で判定に使う読み "preedit"（preedit 全体、打ちかけを含む）| "completed"（入りきった最後の正解文節の終わりまで）— Tatoeba 先頭 500 文で両案の Wilson 区間が重なり、U1 の規則で preedit（docs/public-corpus.md § 右の読みの 2 案）
 model = "xsmall"              # "xsmall" | "small" — small p95 70.3 ms >= 50 ms on the sample (docs/calibration.md)
 
 [decision]
