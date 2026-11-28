@@ -3,12 +3,12 @@ id: T005
 title: zenz の small を Nix で導入し、判定器のモデルを主ループを止めずに差し替える口を作る
 wave: 2
 deps: []
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T005
+base: f702c486b5730eb70a0fef77b2c3eafa138d593e
+member_base: dfb66bd871aa767620ce422e3573b4bc5e11c463
 worktree: null
 task_branch: null
-member_base: null
 repo: sekkai
 files:
   - nix/package.nix
@@ -71,3 +71,30 @@ Heavy: yes
 ## Log
 
 - 2026-11-29 — created by planner
+- 2026-11-29 — build_T005: nix/package.nix に zenzModel（size・rev・hashes）を作り、xsmall と small（rev 344612e3…、ZENZ_SMALL_SHA256 の 4 値）を同じ形で fetchurl し、$out/share/sekkai/zenz-v3.1-small/ と licenses/zenz-small.txt（CC BY-SA 4.0、xsmall の zenz.txt と同じ形）に入れた。scripts/check-nix-output.sh に small の 4 ファイルの存在・4 つの sha256・ライセンスの文書の検査を足した（今の検査はそのまま）。
+- 2026-11-29 — build_T005: worker.rs に JudgeWorker::with_key・replace(key, load)・epoch・current・loading を足した。replace はすぐ戻り、load は別スレッド（catch_unwind）で走り、成功したら作業スレッドがジョブの合間に差し替えて epoch を進める。失敗・panic は前の判定器のまま。同じ key（使用中・読み込み中）は何もしない。読み込み中に使用中の key を頼むとその読み込みを取り消す。lib.rs に ZenzModel・select_model・model_paths(model) を足し、起動時は Xsmall（ログの行は今と同じ形）。完了の時点の epoch を結果と一緒に持ち、apply_live で今の epoch と違えば捨てて依頼し直す。select_model のログは 1 行（モデル名とパスのみ）。README に small の導入・rev・CC BY-SA 4.0 を足した。dbus_harness.py・run-dbus-harness.sh は変更なし（M004 の場面はそのまま通る）。
+- 2026-11-29 — build_T005: 所見: small の読み込み（system.dict を含む Engine::load）は 235 ms（SEKKAI_TEST_PKG=$out で tests/worker.rs の small_model_loads_from_the_package_when_given を 1 回、release）。導入の small は 4 ファイルで約 173M。
+- 2026-11-29 — build_T005: Verify pass（rc=0）: check-nix-output ok（/nix/store/9r6ryjad7a7ikplg92yfbyibd2nx0aqv-sekkai-0.1.0）、cargo test 1+9 passed、run-dbus-harness ALL PASSED（モデルは $out/share/sekkai/zenz-v3.1-xsmall から）。index は空に戻した。crates/rule・engine・zenz・input は差分なし。
+- 2026-11-28 — orchestrator Verify (isolate gsd-path-task/tacitype-T005): pass, exit 0; output tail:
+  ```
+  188 | pub(crate) fn has_bundled_part(text: &str) -> bool {
+      |               ^^^^^^^^^^^^^^^^
+  
+  warning: function `display_romaji` is never used
+     --> crates/engine/src/romaji.rs:382:15
+      |
+  382 | pub(crate) fn display_romaji(reading: &str) -> String {
+      |               ^^^^^^^^^^^^^^
+  
+  warning: function `bracket_candidate` is never used
+   --> crates/engine/src/special.rs:5:15
+    |
+  5 | pub(crate) fn bracket_candidate(reading: &str) -> Option<&'static str> {
+    |               ^^^^^^^^^^^^^^^^^
+  
+  warning: `sweet-engine` (lib) generated 11 warnings
+      Finished `release` profile [optimized + debuginfo] target(s) in 0.01s
+       Running unittests src/lib.rs (target/release/deps/sweet_fcitx5-22ee83e4d62df899)
+       Running tests/worker.rs (target/release/deps/worker-a678c491f564f602)
+     Doc-tests sweet_fcitx5
+  ```
