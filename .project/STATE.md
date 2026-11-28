@@ -2,10 +2,10 @@
 pipeline: gsd-path/v2
 project: tacitype
 milestone: shared-rule-core-counting
-phase: define
+phase: plan
                     # inspect only for brownfield; greenfield starts at define
                     # roadmap only in program flow (CHARTER.md exists)
-status: active
+status: done
 branch: gsd-path/M005
                     # the router rebinds before any next-milestone file change
                     # the bound branch is never main; ship integrates it there
@@ -102,3 +102,10 @@ it on completion. If this file and the artifacts disagree, the artifacts win
 - 2026-11-29 — inspect — inspection artifacts passed
 - 2026-11-29 — define — definition started
 - 2026-11-29 — define — program roadmap re-slice approved
+- 2026-11-29 — define — milestone intent approved
+- 2026-11-29 — research — research started
+- 2026-11-29 — research — research complete — manifest .project/research/RESEARCH.md; dispatched stack, pitfalls; skipped domain, similar; 8 questions
+- 2026-11-29 — decide — decision synthesis started
+- 2026-11-29 — decide — decision synthesis complete — .project/research/SYNTHESIS.md (U1 recorded)
+- 2026-11-29 — plan — planning started
+- 2026-11-29 — plan — plan approved

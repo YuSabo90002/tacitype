@@ -249,7 +249,7 @@ Worst drift: README.md の「サンプルで一通り動かす」は samples の
 
 | Queue # | Ruling | User's words | Planned |
 |---------|--------|--------------|---------|
-| 10 | fix-doc | 文書は推奨どおり | no |
+| 10 | fix-doc | 文書は推奨どおり | T006 |
 | 18 | accept-drift | 文書は推奨どおり | n/a (accept-drift) |
 | 19 | accept-drift | 文書は推奨どおり | n/a (accept-drift) |
 | 20 | accept-drift | 文書は推奨どおり | n/a (accept-drift) |
