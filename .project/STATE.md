@@ -2,10 +2,10 @@
 pipeline: gsd-path/v2
 project: tacitype
 milestone: sekkai-implicit-commit-skeleton
-phase: plan
+phase: build
                     # inspect only for brownfield; greenfield starts at define
                     # roadmap only in program flow (CHARTER.md exists)
-status: done
+status: active
 branch: gsd-path/M004
                     # the router rebinds before any next-milestone file change
                     # the bound branch is never main; ship integrates it there
@@ -89,3 +89,4 @@ it on completion. If this file and the artifacts disagree, the artifacts win
 - 2026-11-28 — define — member repository created after user approval ("sekkai を作成して登録"): https://github.com/YuSabo90002/sekkai public, root commit e9c02cabf85b1d70bb4f05fcf9c89f1601b67afe tree 37ff47ba54b9b2f72735555f460f06c08749ea3c = upstream aff073b tree; registered in .project/MEMBERS.md (main, direct)
 - 2026-11-28 — plan — planning started
 - 2026-11-28 — plan — plan approved
+- 2026-11-28 — build — build started
