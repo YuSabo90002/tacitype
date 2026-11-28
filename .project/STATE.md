@@ -94,3 +94,4 @@ it on completion. If this file and the artifacts disagree, the artifacts win
 - 2026-11-28 — build — plan defect repaired: T001/T004 Interface contract name scan exempts $out/share/sekkai/licenses/sweet-ime.txt (attribution, not an install name); NEEDS-ORCHESTRATOR answered (a)
 - 2026-11-28 — build — plan defect repaired: T001/T004/T005/T006 Verify ends with git reset -q (staged deletions break the member landing pathspec add)
 - 2026-11-28 — build — plan defect repaired: T006 Approach absence list names update.rs as text (path removed by T001)
+- 2026-11-28 — build — plan defect repaired: T006 Approach absence list names files removed by T005 as text
