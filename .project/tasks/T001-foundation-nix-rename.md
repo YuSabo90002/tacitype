@@ -139,3 +139,44 @@ Heavy: yes
 - 2026-11-28 — coder Verify, partial (out=/nix/store/0vf1874a1jfm90kqsn2ri8xw7viv4cvs-sekkai-0.1.0): nix build ok; check-nix-output.sh exit 1 with the single failure `forbidden name in path: share/sekkai/licenses/sweet-ime.txt` (the contradiction above), and every other check passes (files, no bin, no curl, conf values, model sha256); check-provenance.sh ok; paths_sekkai test 1 passed; flake.lock unchanged; `nix develop -c cargo metadata --locked` ok; `cargo test -p sweet-fcitx5` 3 passed. AC7/AC8 greps are clean.
 - 2026-11-28 — observations (LESSONS 002): the nix build took 29 s wall with fixed outputs already in the store. The zenz files were seeded with `nix-store --add-fixed sha256` from the tacitype cache, so there was no HF fetch and the HF fixed-output URL path is unexercised. system.dict is 69.6 MiB (1,670,454 entries).
 - Orchestrator answer: (a) — `$out/share/sekkai/licenses/sweet-ime.txt` を残し、名前の検査（`check-nix-output.sh`・AC5・Interface contract「Nix の出力の配置」）からその 1 パスだけを除く。— 名前の検査の目的は導入名の衝突を防ぐこと（INTENT E3・N6）で、出典表示（INTENT N5・SC2）のファイル名は衝突しない。T001 と T004 の Interface contract を同じ文言で直した（plan-defect repair）。
+- 2026-11-28 — coder (after the sweet-ime.txt answer): `scripts/check-nix-output.sh` now exempts only the exact relative path `share/sekkai/licenses/sweet-ime.txt` from the name scan; every other check is unchanged. Full Verify ran and exited 0 (out=/nix/store/0vf1874a1jfm90kqsn2ri8xw7viv4cvs-sekkai-0.1.0): nix build ok; check-nix-output: ok; check-provenance: ok; paths_sekkai 1 passed; flake.lock unchanged. Removed the ignored `target/` left by the test run.
+- 2026-11-28 — orchestrator Verify (isolate gsd-path-task/tacitype-T001): pass, exit 0; output tail:
+  ```
+  check-provenance: ok
+  
+  running 1 test
+  test config_and_data_dirs_are_under_sekkai ... ok
+  
+  test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+  
+  warning: Git tree '/home/yuta/.gsd-path/projects/a08b743307a27dfd7f20d22233e2430a7a81b6e4621beb8bb1a4cbd98a4826f7/2504cf4fb31c720d4c298ed35c5be8a3cf1c9b287a8194c58b8b9035813deac4/task/tacitype-T001' is dirty
+  warning: Git tree '/home/yuta/.gsd-path/projects/a08b743307a27dfd7f20d22233e2430a7a81b6e4621beb8bb1a4cbd98a4826f7/2504cf4fb31c720d4c298ed35c5be8a3cf1c9b287a8194c58b8b9035813deac4/task/tacitype-T001' is dirty
+     Compiling serde_core v1.0.229
+     Compiling zmij v1.0.23
+     Compiling libc v0.2.191
+     Compiling serde_json v1.0.154
+     Compiling fst v0.4.7
+     Compiling sweet-engine v0.8.6 (/home/yuta/.gsd-path/projects/a08b743307a27dfd7f20d22233e2430a7a81b6e4621beb8bb1a4cbd98a4826f7/2504cf4fb31c720d4c298ed35c5be8a3cf1c9b287a8194c58b8b9035813deac4/task/tacitype-T001/crates/engine)
+     Compiling itoa v1.0.19
+     Compiling memchr v2.8.3
+     Compiling memmap2 v0.9.12
+      Finished `release` profile [optimized + debuginfo] target(s) in 4.78s
+       Running tests/paths_sekkai.rs (target/release/deps/paths_sekkai-38fcb1a0184746be)
+  ```
+- 2026-11-28 — orchestrator Verify (isolate gsd-path-task/tacitype-T001): pass, exit 0; output tail:
+  ```
+  check-nix-output: ok (/nix/store/0vf1874a1jfm90kqsn2ri8xw7viv4cvs-sekkai-0.1.0)
+  check-provenance: ok
+  
+  running 1 test
+  test config_and_data_dirs_are_under_sekkai ... ok
+  
+  test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+  
+  warning: Git tree '/home/yuta/.gsd-path/projects/a08b743307a27dfd7f20d22233e2430a7a81b6e4621beb8bb1a4cbd98a4826f7/2504cf4fb31c720d4c298ed35c5be8a3cf1c9b287a8194c58b8b9035813deac4/task/tacitype-T001' is dirty
+  warning: Git tree '/home/yuta/.gsd-path/projects/a08b743307a27dfd7f20d22233e2430a7a81b6e4621beb8bb1a4cbd98a4826f7/2504cf4fb31c720d4c298ed35c5be8a3cf1c9b287a8194c58b8b9035813deac4/task/tacitype-T001' is dirty
+      Finished `release` profile [optimized + debuginfo] target(s) in 0.01s
+       Running tests/paths_sekkai.rs (target/release/deps/paths_sekkai-38fcb1a0184746be)
+  ```
+- 2026-11-28 — orchestrator: finish blocked ("member task copy Log is not append-only") because the contract repair landed after the activation base; the coder patch (sha256 recorded below) is preserved and the sidecar is retired for a fresh activation at the repaired base.
+  - patch sha256: 2b87fe7677b69ecccd8fd989e27bb9d27b1c309e33e970756854754a2de2addf
