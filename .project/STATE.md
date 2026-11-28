@@ -2,10 +2,10 @@
 pipeline: gsd-path/v2
 project: tacitype
 milestone: keystroke-sim-public-corpus
-phase: plan
+phase: build
                     # inspect only for brownfield; greenfield starts at define
                     # roadmap only in program flow (CHARTER.md exists)
-status: done
+status: active
 branch: gsd-path/M002
                     # the router rebinds before any next-milestone file change
                     # the bound branch is never main; ship integrates it there
@@ -53,3 +53,4 @@ it on completion. If this file and the artifacts disagree, the artifacts win
 - 2026-11-28 — decide — decision synthesis complete — .project/research/SYNTHESIS.md (R1 recorded)
 - 2026-11-28 — plan — planning started
 - 2026-11-28 — plan — plan approved
+- 2026-11-28 — build — build started
