@@ -1,12 +1,14 @@
 # tacitype default configuration (T004). Values and their sources: docs/calibration.md.
 step = "keystroke"            # "keystroke"（ローマ字 1 打鍵ずつ）| "bunsetsu"（M001 の正解文節 1 つずつ）
+rule = "m003"                 # "m003"（流す時点で決める規則: 右に入りきった正解文節が hold 個以上、かつ同じ判定で確信が閾値以上のときだけ流す）| "m002"（M002 の規則）
+right_reading = "preedit"     # m003 の規則で判定に使う読み "preedit"（preedit 全体、打ちかけを含む）| "completed"（入りきった最後の正解文節の終わりまで）— 暫定（M003 SYNTHESIS U1）
 model = "xsmall"              # "xsmall" | "small" — small p95 70.3 ms >= 50 ms on the sample (docs/calibration.md)
 
 [decision]
 threshold_nats = 3.0          # 確信の閾値（nats、f64）— measured, kept at the provisional value
 strong_nats = 1.39            # 同音語保留の「有力」線引き（nats、f64）— measured, kept at ln 4
-hold = 3                      # 保留数（整数 1..=3）— design memo
-right_context = 3             # 決定に使う右の文脈（整数 0..=3）— design memo
+hold = 3                      # 保留数（整数 1..=3）— design memo。新規則（m003）では流す左の文節の右に要る、入りきった正解文節の数
+right_context = 3             # 決定に使う右の文脈（整数 0..=3）— design memo。新規則では判定の読みに使わない（同音語保留の式と rule = "m002" で使う）
 comma = "plain"               # 読点の扱い "plain"（特別扱いなし）| "period"（句点と同じ）
 
 [conditions]

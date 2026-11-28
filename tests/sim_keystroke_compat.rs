@@ -1,4 +1,4 @@
-//! M003 SC2, E7: the keystroke `tacitype eval` on `samples/` reproduces M002's
+//! M003 SC2, E7: the keystroke `tacitype eval --rule m002` on `samples/` reproduces M002's
 //! `metrics.csv` byte for byte, except the time column. The fixture
 //! `tests/fixtures/m002-samples-keystroke-metrics.csv` was made at base `7641b91`
 //! (the code of M002 `476a1f6`; only `.project/` differs) with
@@ -98,6 +98,16 @@ fn keystroke_eval_matches_m002_except_the_time_column() {
     let romaji = manifest().join("config/romaji.tsv");
     tacitype(&["prep", "samples", "--out", corpus.to_str().unwrap(), "--romaji", romaji.to_str().unwrap()]);
 
-    let out = keystroke_eval(dir.path(), &corpus, &[]);
+    // The M002 rule explicitly: the default (the M003 rule) is never measured here.
+    let out = keystroke_eval(dir.path(), &corpus, &["--rule", "m002"]);
     assert_eq!(metrics_without_time(&out.join("metrics.csv")), fixture, "{}", out.display());
+    let run: serde_json::Value = serde_json::from_str(&read(&out.join("run.json"))).unwrap();
+    assert_eq!(run["config"]["rule"], "m002");
+    // No M003 flush record on any M002 row.
+    let steps = read(&out.join("steps.jsonl"));
+    assert!(!steps.is_empty());
+    for line in steps.lines() {
+        let v: serde_json::Value = serde_json::from_str(line).unwrap();
+        assert!(v.get("flushes").is_none(), "flushes in an m002 row: {line}");
+    }
 }

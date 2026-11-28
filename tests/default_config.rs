@@ -53,6 +53,42 @@ fn step_defaults_to_keystroke_and_accepts_bunsetsu() {
     assert_eq!(cfg.step, tacitype::sim::Step::Bunsetsu);
 }
 
+/// M003 SC1: the flush-time rule is the default; `right_reading` is one of its two
+/// values (T003 picks which by measurement, so neither is pinned here).
+#[test]
+fn rule_is_m003_and_right_reading_is_known() {
+    let c = config();
+    assert_eq!(c.get("rule").and_then(Value::as_str), Some("m003"), "rule must default to m003 (M003 SC1)");
+    let rr = c.get("right_reading").and_then(Value::as_str).expect("right_reading string");
+    assert!(rr == "preedit" || rr == "completed", "right_reading = {rr}");
+    let parsed = tacitype::sim::SimConfig::load(std::path::Path::new(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/config/default.toml"
+    )))
+    .expect("load config/default.toml");
+    assert_eq!(parsed.rule, tacitype::sim::Rule::M003);
+}
+
+/// Omitted keys take the defaults; `rule = "m002"` and `right_reading = "completed"`
+/// are accepted.
+#[test]
+fn rule_and_right_reading_default_and_accept_the_alternatives() {
+    let text = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/config/default.toml")).unwrap();
+    let without: String = text
+        .lines()
+        .filter(|l| !l.starts_with("rule ") && !l.starts_with("right_reading "))
+        .map(|l| format!("{l}\n"))
+        .collect();
+    let cfg: tacitype::sim::SimConfig = toml::from_str(&without).expect("config without rule");
+    assert_eq!(cfg.rule, tacitype::sim::Rule::M003);
+    assert_eq!(cfg.right_reading, tacitype::sim::RightReading::Preedit);
+    // Top-level keys, so they go before the first table.
+    let alt = format!("rule = \"m002\"\nright_reading = \"completed\"\n{without}");
+    let cfg: tacitype::sim::SimConfig = toml::from_str(&alt).expect("config with m002 and completed");
+    assert_eq!(cfg.rule, tacitype::sim::Rule::M002);
+    assert_eq!(cfg.right_reading, tacitype::sim::RightReading::Completed);
+}
+
 #[test]
 fn model_is_known() {
     let c = config();

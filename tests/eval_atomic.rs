@@ -11,7 +11,7 @@ use tacitype::corpus::{GoldBunsetsu, PrepSummary, Sentence};
 use tacitype::engine::{Judge, Request, Response, SegmentView, SpanCandidate};
 use tacitype::eval::metrics::METRICS_HEADER_KEYSTROKE;
 use tacitype::eval::{self, EvalJudge, EvalRun};
-use tacitype::sim::{Candidates, Comma, Conditions, Decision, Learn, SimConfig, Step, install_romaji};
+use tacitype::sim::{Rule, RightReading, Candidates, Comma, Conditions, Decision, Learn, SimConfig, Step, install_romaji};
 
 // ---------------------------------------------------------------- mock judge
 
@@ -84,6 +84,8 @@ fn cfg(hold: u8) -> SimConfig {
     SimConfig {
         model: Model::Xsmall,
         step: Step::Keystroke,
+        rule: Rule::M002,
+        right_reading: RightReading::Preedit,
         decision: Decision { threshold_nats: 3.0, strong_nats: 1.39, hold, right_context: 3, comma: Comma::Plain },
         conditions: Conditions { homophones: true, reselected: true, disagreement: true, unknown_word: true },
         candidates: Candidates { nbest: 10, segment_k: 5 },

@@ -11,7 +11,26 @@
 //! - bunsetsu (M001): one step appends one gold bunsetsu reading; the hold clock is the
 //!   step number.
 //!
-//! At each judged step the preedit goes to the [`Judge`] and the rules apply:
+//! Two rules (`cfg.rule`). The default is the M003 flush-time rule (M003 SC1):
+//!
+//! - Nothing is fixed before it flushes: the judge gets no fixed span and no detection,
+//!   and every segment of the preedit takes the surface (and boundaries) of each new
+//!   response. The reading judged is cut by `cfg.right_reading` ([`Request::cut`]).
+//! - The leftmost segment flushes only when, in the same judgment, at least `hold`
+//!   gold bunsetsu whose reading is complete start at or after its end (`right_done`;
+//!   the bunsetsu being typed and the rest of a gold bunsetsu it ends inside are not
+//!   counted, M003 E1, E2), and its margin, agreement and hold conditions are the M002
+//!   decision conditions below (instant readings skip the threshold and the homophone
+//!   hold but not the count, M003 E5). Flushing goes on left to right while that holds
+//!   and stops at the first segment that fails, so nothing right of it flushes
+//!   (M003 E3). `decided_step` is the step of that flush.
+//! - Periods, paragraph ends and context breaks force flushes as in M002 (M003 E4);
+//!   nothing else does (no flush for the preedit's length, size or time, M003 N2).
+//! - Each flush is recorded in `steps.jsonl` (`flushes` of the row of its
+//!   `flushed_step`).
+//!
+//! The M002 rule (`rule = "m002"`) is the following. At each judged step the preedit
+//! goes to the [`Judge`] and the rules apply:
 //!
 //! - A pending segment is decided when `margin >= threshold`, `agree` holds (when the
 //!   disagreement condition is on), and no enabled hold condition applies. Instant
@@ -157,6 +176,55 @@ pub struct GoldRecord {
     pub chars_flushed_step: Option<u64>,
 }
 
+/// One flushed engine segment in `steps.jsonl` (M003 rule only, M003 SC1).
+#[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct FlushRecord {
+    /// Sentence reading byte positions, as in [`SegmentRecord`].
+    pub start: usize,
+    pub end: usize,
+    /// Complete gold bunsetsu starting at or after `end` when it flushed.
+    pub right_done: u32,
+    /// Margin of its last judgment (`null` when it has none; `"inf"` when the judgment
+    /// found no rival candidate, i.e. +∞).
+    #[serde(with = "margin_json")]
+    pub margin: Option<f64>,
+    pub forced: bool,
+}
+
+/// JSON form of [`FlushRecord::margin`]: a finite margin is a number, ±∞ the string
+/// `"inf"` / `"-inf"`, and no judgment value `null` (serde_json would write ±∞ as `null`).
+mod margin_json {
+    use serde::{Deserialize as _, Deserializer, Serializer};
+
+    pub fn serialize<S: Serializer>(m: &Option<f64>, s: S) -> Result<S::Ok, S::Error> {
+        match m {
+            None => s.serialize_none(),
+            Some(x) if *x == f64::INFINITY => s.serialize_str("inf"),
+            Some(x) if *x == f64::NEG_INFINITY => s.serialize_str("-inf"),
+            Some(x) => s.serialize_f64(*x),
+        }
+    }
+
+    #[derive(serde::Deserialize)]
+    #[serde(untagged)]
+    enum Repr {
+        Num(f64),
+        Str(String),
+    }
+
+    pub fn deserialize<'de, D: Deserializer<'de>>(d: D) -> Result<Option<f64>, D::Error> {
+        match Option::<Repr>::deserialize(d)? {
+            None => Ok(None),
+            Some(Repr::Num(x)) => Ok(Some(x)),
+            Some(Repr::Str(t)) => match t.as_str() {
+                "inf" => Ok(Some(f64::INFINITY)),
+                "-inf" => Ok(Some(f64::NEG_INFINITY)),
+                _ => Err(serde::de::Error::custom(format!("margin の値が不正です: {t}"))),
+            },
+        }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct StepRecord {
     pub step: u64,
@@ -181,6 +249,10 @@ pub struct StepRecord {
     /// character entered the reading, this one included.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub preedit_keys: Option<usize>,
+    /// M003 rule: the engine segments flushed at this step, in flush order (absent
+    /// when none flushed, and always absent under `rule = "m002"`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub flushes: Option<Vec<FlushRecord>>,
 }
 
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
@@ -206,6 +278,8 @@ struct Track {
     candidates: Vec<SpanCandidate>,
     detected: bool,
     extended: bool,
+    /// Margin of the latest judgment (M003 rule only).
+    margin: Option<f64>,
 }
 
 impl Track {
@@ -232,12 +306,40 @@ struct SentenceState<'a> {
     offset: usize,
     tracks: Vec<Track>,
     done: Vec<SegmentRecord>,
+    /// Byte end of each gold bunsetsu in the sentence reading.
+    gold_ends: Vec<usize>,
+    /// Gold bunsetsu whose reading is complete (keystroke: `KeyFeed::done`; bunsetsu:
+    /// the bunsetsu appended so far, the current one included).
+    gold_done: usize,
+    /// Record flushes ([`FlushRecord`]; M003 rule).
+    record: bool,
+    flushes: Vec<FlushRecord>,
 }
 
 impl SentenceState<'_> {
+    /// M003 SC1, E1, E2: complete gold bunsetsu starting at or after `end`
+    /// (`#{ j < gold_done : start_j >= end }`, `start_j` the end of bunsetsu `j - 1`,
+    /// `start_0 = 0`; `end > 0`, so only `j >= 1` can count).
+    fn right_done(&self, end: usize) -> usize {
+        let Some(k) = self.gold_done.checked_sub(1) else {
+            return 0;
+        };
+        let ends = &self.gold_ends[..k];
+        k - ends.partition_point(|&e| e < end)
+    }
+
     /// Flushes the leftmost track.
     fn flush_first(&mut self, step: u64, reason: Option<ForceReason>, left: &mut String) {
         let tr = self.tracks.remove(0);
+        if self.record {
+            self.flushes.push(FlushRecord {
+                start: tr.start,
+                end: tr.end,
+                right_done: self.right_done(tr.end) as u32,
+                margin: tr.margin,
+                forced: reason.is_some(),
+            });
+        }
         left.push_str(&tr.surface);
         self.offset = tr.end;
         let mut hold_reasons = tr.hold_reasons;
@@ -289,6 +391,8 @@ struct Rules<'a> {
     hold: u64,
     right_context: usize,
     learned: &'a LearnedSets,
+    rule: Rule,
+    right_reading: RightReading,
 }
 
 /// What one judged step produced.
@@ -371,6 +475,7 @@ fn judge_and_apply<J: Judge>(
                 candidates: Vec::new(),
                 detected: false,
                 extended: false,
+                margin: None,
             },
         };
         tr.candidates = seg
@@ -455,6 +560,190 @@ fn judge_and_apply<J: Judge>(
     Ok(Judged { preedit_chars, elapsed_us: (resp.elapsed + rule).as_micros() as u64, memo: resp.memo, trigger })
 }
 
+/// The M003 flush-time rule (M003 SC1, E1–E6): asks the judge about the current
+/// preedit with nothing fixed and no detection, gives every segment the surface of
+/// this response, then flushes from the left while the leftmost segment has
+/// `right_done >= hold` and meets the decision conditions in this same judgment. A
+/// period-class trigger decides everything instead (flushed at the next input, as in
+/// M002). Arguments as in [`judge_and_apply`].
+#[allow(clippy::too_many_arguments)]
+fn judge_and_flush<J: Judge>(
+    judge: &mut J,
+    r: &Rules<'_>,
+    st: &mut SentenceState<'_>,
+    left: &mut String,
+    reselected: &BTreeSet<String>,
+    t: u64,
+    clock: u64,
+    added: &str,
+    end_period: bool,
+    what: &dyn Fn() -> String,
+) -> anyhow::Result<Judged> {
+    let (d, c, hold, right_context) = (r.d, r.c, r.hold, r.right_context);
+    let preedit = &st.reading[st.offset..];
+    let off = st.offset;
+
+    // The reading judged (SYNTHESIS U1): the whole preedit, or up to the end of the last
+    // complete gold bunsetsu when that lies inside the preedit.
+    let cut = match r.right_reading {
+        RightReading::Preedit => preedit.len(),
+        RightReading::Completed => match st.gold_done.checked_sub(1).map(|k| st.gold_ends[k]) {
+            Some(e) if e > off => e - off,
+            _ => preedit.len(),
+        },
+    };
+    let req = Request { left_context: left, reading: preedit, fixed: &[], right_context, detect: false, cut: Some(cut) };
+    let resp = judge.judge(&req).with_context(|| format!("{}の判定に失敗しました", what()))?;
+    let rule_t0 = Instant::now();
+    check_response(&resp, preedit, &[]).with_context(what)?;
+    let preedit_chars = preedit.chars().count();
+
+    // Carry tracks over to the new segmentation; every surface follows the response.
+    let old = std::mem::take(&mut st.tracks);
+    let mut old = old.into_iter().map(Some).collect::<Vec<_>>();
+    let mut views = Vec::with_capacity(resp.segments.len());
+    for seg in &resp.segments {
+        let (start, end) = (seg.start + off, seg.end + off);
+        let found = old
+            .iter_mut()
+            .find(|o| o.as_ref().is_some_and(|o| o.start == start && o.end == end))
+            .and_then(Option::take);
+        let mut tr = match found {
+            Some(mut tr) => {
+                if tr.surface != seg.surface {
+                    tr.surface = seg.surface.clone();
+                    tr.since = clock;
+                    tr.history.push(HistoryEntry { step: t, surface: seg.surface.clone(), state: SegState::Pending });
+                }
+                tr
+            }
+            None => Track {
+                start,
+                end,
+                reading: seg.reading.clone(),
+                surface: seg.surface.clone(),
+                history: vec![HistoryEntry { step: t, surface: seg.surface.clone(), state: SegState::Pending }],
+                appear: clock,
+                since: clock,
+                decided: None,
+                hold_reasons: Vec::new(),
+                candidates: Vec::new(),
+                detected: false,
+                extended: false,
+                margin: None,
+            },
+        };
+        tr.candidates = seg
+            .candidates
+            .iter()
+            .map(|c| SpanCandidate { start: c.start + off, end: c.end + off, surface: c.surface.clone() })
+            .collect();
+        tr.margin = Some(seg.margin);
+        views.push(View {
+            margin: seg.margin,
+            agree: seg.agree,
+            homophone_gap: seg.homophone_gap,
+            unknown: seg.unknown,
+        });
+        st.tracks.push(tr);
+    }
+
+    // The decision conditions of this judgment (as in M002), per segment.
+    let n = st.tracks.len();
+    let mut ready = Vec::with_capacity(n);
+    for (i, (tr, v)) in st.tracks.iter_mut().zip(&views).enumerate() {
+        let instant = r.learned.instant.contains(&tr.reading);
+        let mut reasons = Vec::new();
+        if !instant && !(v.margin >= d.threshold_nats) {
+            reasons.push(HoldReason::Threshold);
+        }
+        let right_available = right_context.min(n - 1 - i);
+        if c.homophones && !instant && v.homophone_gap <= d.strong_nats && right_available < 1 {
+            reasons.push(HoldReason::Homophones);
+        }
+        if c.reselected && reselected.contains(&tr.reading) {
+            reasons.push(HoldReason::Reselected);
+        }
+        if c.disagreement && !v.agree {
+            reasons.push(HoldReason::Disagreement);
+        }
+        if c.unknown_word && v.unknown {
+            reasons.push(HoldReason::UnknownWord);
+        }
+        ready.push(reasons.is_empty());
+        if !reasons.is_empty() {
+            for r in reasons {
+                tr.add_reason(r);
+            }
+            if clock - tr.appear >= hold {
+                tr.extended = true;
+            }
+        }
+    }
+
+    // Period-class trigger (M003 E4), or the flush-time flush (M003 E3).
+    let mut trigger = if added.contains(PERIODS) {
+        Some(ForceReason::Period)
+    } else if d.comma == Comma::Period && added.contains(COMMAS) {
+        Some(ForceReason::Comma)
+    } else {
+        None
+    };
+    if trigger.is_none() && end_period {
+        trigger = Some(ForceReason::Period);
+    }
+    if trigger.is_some() {
+        for tr in &mut st.tracks {
+            if tr.decided.is_none() {
+                tr.decided = Some(t);
+                tr.history.push(HistoryEntry { step: t, surface: tr.surface.clone(), state: SegState::Decided });
+            }
+        }
+    } else {
+        for ok in ready {
+            let Some(tr) = st.tracks.first() else { break };
+            if !ok || (st.right_done(tr.end) as u64) < hold {
+                break;
+            }
+            let tr = &mut st.tracks[0];
+            tr.decided = Some(t);
+            tr.history.push(HistoryEntry { step: t, surface: tr.surface.clone(), state: SegState::Decided });
+            st.flush_first(t, None, left);
+        }
+    }
+
+    let rule = rule_t0.elapsed();
+    Ok(Judged { preedit_chars, elapsed_us: (resp.elapsed + rule).as_micros() as u64, memo: resp.memo, trigger })
+}
+
+/// Applies the configured rule at one judged step ([`judge_and_apply`] for M002,
+/// [`judge_and_flush`] for M003).
+#[allow(clippy::too_many_arguments)]
+fn judge_step<J: Judge>(
+    judge: &mut J,
+    r: &Rules<'_>,
+    st: &mut SentenceState<'_>,
+    left: &mut String,
+    reselected: &BTreeSet<String>,
+    t: u64,
+    clock: u64,
+    added: &str,
+    end_period: bool,
+    what: &dyn Fn() -> String,
+) -> anyhow::Result<Judged> {
+    match r.rule {
+        Rule::M002 => judge_and_apply(judge, r, st, left, reselected, t, clock, added, end_period, what),
+        Rule::M003 => judge_and_flush(judge, r, st, left, reselected, t, clock, added, end_period, what),
+    }
+}
+
+/// Moves the recorded flushes into a step row's `flushes` (`None` when there are none).
+fn take_flushes(st: &mut SentenceState<'_>, carry: &mut Vec<FlushRecord>) -> Option<Vec<FlushRecord>> {
+    let mut f = std::mem::take(carry);
+    f.append(&mut st.flushes);
+    (!f.is_empty()).then_some(f)
+}
+
 /// Runs the rules over `sentences` (in input order) with one judge, serially.
 /// `cfg.step` selects the keystroke driver (the romaji table installed by
 /// [`install_romaji`]) or the M001 bunsetsu driver.
@@ -484,6 +773,8 @@ pub fn run_with_progress<J: Judge>(
         hold: u64::from(cfg.decision.hold),
         right_context: usize::from(cfg.decision.right_context),
         learned,
+        rule: cfg.rule,
+        right_reading: cfg.right_reading,
     };
 
     let mut log = SimLog { segments: Vec::new(), gold: Vec::new(), steps: Vec::new() };
@@ -492,6 +783,9 @@ pub fn run_with_progress<J: Judge>(
     let mut step: u64 = 0;
     // Hold clock of the keystroke driver: number of gold bunsetsu complete so far.
     let mut clock: u64 = 0;
+    // M003 rule: flushes at the end of a sentence followed in its paragraph, recorded on
+    // the next sentence's first row (their `flushed_step`).
+    let mut carry: Vec<FlushRecord> = Vec::new();
 
     for (si, sent) in sentences.iter().enumerate() {
         progress(si, sentences.len());
@@ -503,12 +797,22 @@ pub fn run_with_progress<J: Judge>(
         let next_breaks = next_same_paragraph && next.is_some_and(|n| n.context_break);
         let continues = next_same_paragraph && !next_breaks;
 
+        let mut gold_ends = Vec::with_capacity(sent.bunsetsu.len());
+        let mut pos = 0;
+        for b in &sent.bunsetsu {
+            pos += b.reading.len();
+            gold_ends.push(pos);
+        }
         let mut st = SentenceState {
             sent,
             reading: String::new(),
             offset: 0,
             tracks: Vec::new(),
             done: Vec::new(),
+            gold_ends,
+            gold_done: 0,
+            record: cfg.rule == Rule::M003,
+            flushes: Vec::new(),
         };
         let mut pending_flush: Option<ForceReason> = None;
         let mut complete: Option<Vec<Option<u64>>> = None;
@@ -523,8 +827,9 @@ pub fn run_with_progress<J: Judge>(
                         st.flush_all(t, reason, &mut left);
                     }
                     st.reading.push_str(&b.reading);
+                    st.gold_done = bi + 1;
                     let what = || format!("文 {} の第 {} 文節（ステップ {t}）", sent.index, bi);
-                    let j = judge_and_apply(
+                    let j = judge_step(
                         judge,
                         &rules,
                         &mut st,
@@ -548,6 +853,7 @@ pub fn run_with_progress<J: Judge>(
                         pending: None,
                         judged: None,
                         preedit_keys: None,
+                        flushes: take_flushes(&mut st, &mut carry),
                     });
                 }
             }
@@ -569,6 +875,7 @@ pub fn run_with_progress<J: Judge>(
                     }
                     let before = feed.done();
                     let ev = feed.push(key)?;
+                    st.gold_done = feed.done();
                     for slot in &mut done_at[before..before + ev.completed] {
                         *slot = Some(t);
                     }
@@ -580,7 +887,7 @@ pub fn run_with_progress<J: Judge>(
                         st.reading.push_str(added);
                         entered.resize(st.reading.len(), t);
                         let what = || format!("文 {} の打鍵 {ki}（ステップ {t}）", sent.index);
-                        let j = judge_and_apply(
+                        let j = judge_step(
                             judge,
                             &rules,
                             &mut st,
@@ -614,6 +921,7 @@ pub fn run_with_progress<J: Judge>(
                         pending: Some(feed.pending().to_string()),
                         judged: Some(judged),
                         preedit_keys: Some(preedit_keys as usize),
+                        flushes: take_flushes(&mut st, &mut carry),
                     });
                 }
                 feed.finish()?;
@@ -626,6 +934,7 @@ pub fn run_with_progress<J: Judge>(
             // Flushed at the next input (the next sentence's first step).
             let reason = pending_flush.unwrap_or(ForceReason::Period);
             st.flush_all(step, reason, &mut left);
+            carry.append(&mut st.flushes);
         } else {
             let reason = if next_breaks {
                 ForceReason::ContextBreak
@@ -634,6 +943,12 @@ pub fn run_with_progress<J: Judge>(
             };
             st.flush_all(step - 1, reason, &mut left);
             left.clear();
+            // Recorded on this sentence's last row (step `step - 1`).
+            if !st.flushes.is_empty()
+                && let Some(row) = log.steps.last_mut()
+            {
+                row.flushes.get_or_insert_with(Vec::new).append(&mut st.flushes);
+            }
         }
         finish_sentence(st, complete.as_deref(), &mut reselected, &mut log);
     }
@@ -787,6 +1102,12 @@ pub fn run_cli(args: &crate::cli::SimArgs) -> anyhow::Result<()> {
     }
     if let Some(step) = args.step {
         cfg.step = step;
+    }
+    if let Some(rule) = args.rule {
+        cfg.rule = rule;
+    }
+    if let Some(rr) = args.right_reading {
+        cfg.right_reading = rr;
     }
     let sentences = crate::corpus::read_jsonl(&args.corpus)
         .with_context(|| format!("コーパス {} を読めません", args.corpus.display()))?;

@@ -3,9 +3,9 @@ id: T002
 title: 流す時点で決める規則（rule = "m003"）を既定にし、M002 の規則を rule = "m002" で選べるようにする
 wave: 1
 deps: [T001]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T002
+base: 155782991a335425a4f27bcc21c27393691f109f
 worktree: null
 task_branch: null
 files:
@@ -108,3 +108,30 @@ Heavy: yes
 ## Log
 
 - 2026-11-28 — created by planner
+- NEEDS-ORCHESTRATOR: 判定器の margin が +∞（対抗候補なし、src/engine/logic.rs:193-208 `margin` が `f64::INFINITY` を返す）の文節が強制でなく流れたとき、`FlushRecord.margin`（`Option<f64>`）を steps.jsonl にどう書くか。serde_json は非有限の f64 を `null` に書くので、契約どおりの derive のままだと「判定の値がない」の `null` と区別できず、AC3（強制でない流しの margin が null でなく >= 3.0）が samples で落ちる（実測：`FlushRecord { start: 21, end: 24, right_done: 3, margin: None, forced: false }`）— readings: (a) 型は `Option<f64>` のまま `margin` に `#[serde(with = …)]` を付け、+∞ を文字列 `"inf"` で書いて読み戻す（推奨：値を偽らず null と区別できる。T004 の文書に「対抗候補がないとき "inf"」と書く）; (b) +∞ を有限の `f64::MAX` に置き換えて数値で書く（JSON の数値のまま読めるが値が変わる）; (c) 契約どおり null のままにし、AC3 の検査を「null は +∞ を含む」と読み替える（null の意味が 2 つになり契約の「判定の値がなければ null」と食い違う）
+- 2026-11-28 — build_T002（blocked、上の質問のみ未決）：実装は済み。`Rule`・`RightReading`（src/sim/config.rs）、`SimConfig.rule`・`right_reading`、CLI `--rule`・`--right-reading`（sim・eval・learn）、新規則の関数 `judge_and_flush`（`judge_and_apply` は Track の新フィールド `margin: None` の初期化以外は無変更、`judge_step` で呼び分け）、`SentenceState` に正解文節の終わり・`gold_done`・数え方 `right_done`（partition_point）、`FlushRecord`・`StepRecord.flushes`（句点類の次の入力の行／文末 continues は次の文の最初の行／段落末はその文の最後の行）、config/default.toml の `rule = "m003"`・`right_reading = "preedit"` とコメント、既存テストの `rule: Rule::M002`・`flushes: None`、互換テストの `--rule m002` と設定ファイル経路・`NEW_STEP_FIELDS` の `flushes`、tests/sim_flush_rule.rs（11 件）・tests/sim_flush_samples.rs。実行結果：`cargo test --locked --release` 全件 pass；`--include-ignored --test-threads=1` で sim_flush_rule 11/11・default_config 8/8・sim_keystroke_compat 1/1（M002 fixture とバイト一致）・sim_bunsetsu_compat 1/1（M001 fixture、CLI と設定ファイルの両経路）・sim_cli 1/1・eval_cli 3/3・learn_cli 2/2 pass；sim_flush_samples は上の +∞ margin で fail（learn の即決定語の件数と samples の値はこのテストが通った後に記録する）。check-privacy は未実行。Verify 全体は未通過。
+- Orchestrator answer: (a) — `FlushRecord.margin` は `Option<f64>` のまま、`#[serde(with = …)]` で +∞ を文字列 `"inf"` と書き、読み戻しで +∞ に戻す。`null` は「その文節に判定の値がない」（強制の流しのみ）に限る。非強制の流しの AC3（margin が非 null かつ閾値以上）は +∞ を閾値以上として満たす。— T002 Interface contract（`margin: Option<f64>`、強制の流しで判定がなければ `null`）と AC3 を同時に満たすのは (a) だけ（(b) は値を変え、(c) は `null` に 2 つの意味を持たせて契約と矛盾）。書式の文書化は T004（README の steps.jsonl の説明）に含める。
+- 2026-11-28 — build_T002（ready）：Orchestrator answer (a) を実装。`FlushRecord.margin` は `Option<f64>` のまま `#[serde(with = "margin_json")]`（src/sim/mod.rs）で、有限値は数値、+∞／-∞ は文字列 `"inf"`／`"-inf"`、判定の値なしは `null`。読み戻しも同じ（不正な文字列はエラー）。tests/sim_flush_rule.rs に +∞・null・有限値の往復と、模擬の +∞ margin の流しのテストを追加（12 件）。tests/sim_flush_samples.rs は +∞ の件数も出す。samples（既定 = m003・preedit、打鍵単位）の実測：sim のエンジン文節 564、強制でない流し 86（うち margin +∞ 1）、すべて right_done >= 3・margin >= 3.0。eval 主設定：正解文節 480、早期確定 77、誤確定 1（1.30 %、Wilson 0.23–7.00 %）、早期確定率 16.04 %、強制で流れた割合 83.96 %、平均 preedit 12.14 文字、reeval_p95_ms 26.90、main_elapsed_s 25.97（全体 81.2 秒、負荷なし）。参考の試作値（74・1・49.65・34.56）と並べて記録。hold.csv の detected_in_grace は hold 1・2・3 とも 0。learn（既定）：危険語 17・即決定語 8（0 ではない）、learn_off／learn_on とも早期確定率 15.13 %・誤確定 0/36。Verify（task の Verify コマンドそのまま）：exit 0 — `cargo test --locked --release` 全件 pass；`--include-ignored --test-threads=1` で sim_flush_rule 12/12、sim_flush_samples 1/1、sim_keystroke_compat 1/1、sim_bunsetsu_compat 1/1、sim_cli 1/1、eval_cli 3/3、learn_cli 2/2、default_config 8/8 pass；`CHECK_PRIVACY_SCOPE=generated scripts/check-privacy.sh` すべて ok。
+- 2026-11-28 — orchestrator Verify (sidecar gsd-path-verify/task-t002-verify): pass, exit 0; output tail:
+  ```
+       Running tests/sim_keystroke.rs (target/release/deps/sim_keystroke-9471db18e0e28997)
+       Running tests/sim_keystroke_compat.rs (target/release/deps/sim_keystroke_compat-5b53a7f5800b4727)
+       Running tests/sim_rules.rs (target/release/deps/sim_rules-63f572cad039a699)
+     Doc-tests tacitype
+      Finished `release` profile [optimized] target(s) in 0.03s
+       Running tests/default_config.rs (target/release/deps/default_config-fc5a60394af5ff9e)
+       Running tests/eval_cli.rs (target/release/deps/eval_cli-aabea50a356b647b)
+       Running tests/learn_cli.rs (target/release/deps/learn_cli-de180ea237361a89)
+       Running tests/sim_bunsetsu_compat.rs (target/release/deps/sim_bunsetsu_compat-9b7696e73f92afb8)
+       Running tests/sim_cli.rs (target/release/deps/sim_cli-c056c9ef179861f1)
+       Running tests/sim_flush_rule.rs (target/release/deps/sim_flush_rule-8dd9603818649bcb)
+       Running tests/sim_flush_samples.rs (target/release/deps/sim_flush_samples-01dedf06ae6437b8)
+       Running tests/sim_keystroke_compat.rs (target/release/deps/sim_keystroke_compat-5b53a7f5800b4727)
+  check-privacy: ok git status --untracked-files=all に生成物・資産のパスはない（CHECK_PRIVACY_SCOPE=generated）
+  check-privacy: ok git ls-files に辞書・モデル・派生物・出力のファイルはない
+  check-privacy: ok src/・examples/ に std::net・ソケット・HTTP クライアント・Command::new はない
+  check-privacy: ok src/・examples/ に Session・simeji の参照はない
+  check-privacy: ok 依存の木に reqwest・ureq・hyper・curl・isahc はない
+  check-privacy: ok 依存のソースの外部コマンド・通信・動的ロードの箇所は許可リストと一致（11 件）
+  check-privacy: すべて ok
+  ```
