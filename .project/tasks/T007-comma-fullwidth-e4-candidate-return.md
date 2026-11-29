@@ -3,9 +3,10 @@ id: T007
 title: 読点の「，」を held-out E8 の単体テストに足し、候補表示中から入った編集モードの Esc を候補表示中に戻す（Corrections C4）
 wave: 4
 deps: []
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T007
+base: 36663f7ea215096ad4af51684a876d1931ba4643
+member_base: ca7bfb877d5884b20ecffe97c6e6ea07635feb5f
 worktree: null
 task_branch: null
 repo: sekkai
@@ -65,3 +66,77 @@ Heavy: no
 ## Log
 
 - 2026-11-29 — created by planner (patch mode, PATCH-FINDINGS P001)
+- 2026-11-29 — build_T007: 「，」の経路を確かめた: どの打鍵の経路でも読みに入らない。根拠: `crates/engine/src/romaji.rs` の表は `,` を「、」にするだけで「，」を出す行がない（`grep -rn '，' crates/engine/src` は 0 件）; `keys` は ASCII の印字文字と SPACE だけ（`handle_normal`/`handle_candidate`/`handle_edit` とも `Key::Char(c) if !c.is_ascii_graphic() => false`）; `head` は `drop_reading_prefix` が compose の仮名から作るだけ。よって形 (b) を採った: `crates/input/src/lib.rs` に公開の `pub fn is_period_like(c: char, comma: Comma) -> bool` を足して `period_end` がそれを使う。`crates/input/tests/comma.rs` に `fullwidth_comma_is_period_like_only_with_period`（「、」「，」は Period で真、Attach で偽）と `fullwidth_comma_key_does_not_enter_the_reading`（両方の comma × punct で `Key::Char('，')` が false、preedit・確定文字列・mode を変えない）を足し、注釈に sekkai M006 E8 と理由を書いた。
+- 2026-11-29 — build_T007: E4（C4）: `EditSaved` に `cand: Option<Box<Cand>>` を足し、候補表示中の BackSpace は BackSpace の直前の状態（head・keys・reading・segs・approved・judged・generation）と候補表示中の `Cand`（items・cursor・want・built・Ctrl+J の前の写し）を残す。`restore_edit` はそれを戻し `self.cand` も戻すので Esc は候補表示中に戻り、続く Esc は既存の `restore` で Ctrl+J の前に戻る。判定が BackSpace の直前に最新なら戻った後も最新で、依頼は出ない。普段の入力からの編集モードは `cand: None` で今のまま。使われなくなった `Saved.generation` を消した（新しい警告を出さないため）。`crates/input/tests/escape.rs`: `edit_mode_from_candidate_mode` を消し、`e4_edit_from_candidate_returns_to_candidate`（伸縮なし・あり、2 番目の候補、足し消しと判定の後の Esc で Mode::Candidate・candidates()・preedit() が BackSpace の直前と同じ・確定なし・判定の依頼なし、続く Esc で Ctrl+J の前の preedit と Mode::Normal）と `e4_edit_from_candidate_escape_at_once` を足した。`edit_mode_keeps_held_segments_and_romaji`（候補表示中から入る）は Esc を 2 回（候補表示中を経て Ctrl+J の前）に直した。`edit_mode.rs`・`support/mod.rs` は変更不要（N5・E14 の場面は新しい行の下でもそのまま通る）。src の `unwrap()` の数は 3 のまま（新しく使っていない）。
+- 2026-11-29 — build_T007: Verify（task の Verify そのまま、CARGO_NET_OFFLINE=true nix develop）: pass（exit 0。comma/escape/edit_mode と sekkai-input・sweet-fcitx5 の全テストが ok）。変更: crates/input/src/lib.rs, crates/input/tests/comma.rs, crates/input/tests/escape.rs。
+- 2026-11-29 — orchestrator Verify (isolate gsd-path-task/tacitype-T007): pass, exit 0; output tail:
+  ```
+       Running tests/edit_mode.rs (target/release/deps/edit_mode-cd4ed19e42dfe057)
+       Running tests/escape.rs (target/release/deps/escape-5b0540f21515fe0c)
+       Running tests/flush_rule.rs (target/release/deps/flush_rule-16123f828ea9b5bd)
+       Running tests/forced.rs (target/release/deps/forced-a535688af2c6a56e)
+       Running tests/keys.rs (target/release/deps/keys-0872ab2856d75624)
+       Running tests/pending_romaji.rs (target/release/deps/pending_romaji-2da9f598f5a99e31)
+       Running tests/period.rs (target/release/deps/period-42248d9d9907e83d)
+       Running tests/preedit_limit.rs (target/release/deps/preedit_limit-e064f97c9fb75c58)
+       Running tests/punct.rs (target/release/deps/punct-3c234a592d6a0ce1)
+       Running tests/reload.rs (target/release/deps/reload-2c644f8debb820aa)
+       Running tests/reselected.rs (target/release/deps/reselected-8d824f4c741a1ae4)
+       Running tests/short_sentence.rs (target/release/deps/short_sentence-e262360d5164023d)
+       Running tests/stable_k.rs (target/release/deps/stable_k-d9790d2ff5fca2a7)
+       Running tests/stale.rs (target/release/deps/stale-e3daa8cc011e76a2)
+       Running unittests src/lib.rs (target/release/deps/sweet_fcitx5-22ee83e4d62df899)
+       Running tests/config_txt.rs (target/release/deps/config_txt-9c5acc0a7cf1a09e)
+       Running tests/keysym.rs (target/release/deps/keysym-d65670c2a6c0ff8c)
+       Running tests/worker.rs (target/release/deps/worker-a678c491f564f602)
+     Doc-tests sekkai_input
+     Doc-tests sweet_fcitx5
+  ```
+- 2026-11-29 — orchestrator regression Verify of T003 (isolate gsd-path-task/tacitype-T007): pass, exit 0; output tail:
+  ```
+       Running tests/edit_mode.rs (target/release/deps/edit_mode-cd4ed19e42dfe057)
+       Running tests/escape.rs (target/release/deps/escape-5b0540f21515fe0c)
+       Running tests/flush_rule.rs (target/release/deps/flush_rule-16123f828ea9b5bd)
+       Running tests/forced.rs (target/release/deps/forced-a535688af2c6a56e)
+       Running tests/keys.rs (target/release/deps/keys-0872ab2856d75624)
+       Running tests/pending_romaji.rs (target/release/deps/pending_romaji-2da9f598f5a99e31)
+       Running tests/period.rs (target/release/deps/period-42248d9d9907e83d)
+       Running tests/preedit_limit.rs (target/release/deps/preedit_limit-e064f97c9fb75c58)
+       Running tests/punct.rs (target/release/deps/punct-3c234a592d6a0ce1)
+       Running tests/reload.rs (target/release/deps/reload-2c644f8debb820aa)
+       Running tests/reselected.rs (target/release/deps/reselected-8d824f4c741a1ae4)
+       Running tests/short_sentence.rs (target/release/deps/short_sentence-e262360d5164023d)
+       Running tests/stable_k.rs (target/release/deps/stable_k-d9790d2ff5fca2a7)
+       Running tests/stale.rs (target/release/deps/stale-e3daa8cc011e76a2)
+       Running unittests src/lib.rs (target/release/deps/sweet_fcitx5-22ee83e4d62df899)
+       Running tests/config_txt.rs (target/release/deps/config_txt-9c5acc0a7cf1a09e)
+       Running tests/keysym.rs (target/release/deps/keysym-d65670c2a6c0ff8c)
+       Running tests/worker.rs (target/release/deps/worker-a678c491f564f602)
+     Doc-tests sekkai_input
+     Doc-tests sweet_fcitx5
+  ```
+- 2026-11-29 — orchestrator regression Verify of T004 (supersedes T001) (isolate gsd-path-task/tacitype-T007): pass, exit 0; output tail:
+  ```
+   --> crates/engine/src/special.rs:5:15
+    |
+  5 | pub(crate) fn bracket_candidate(reading: &str) -> Option<&'static str> {
+    |               ^^^^^^^^^^^^^^^^^
+  
+  warning: `sweet-engine` (lib) generated 11 warnings
+      Finished `release` profile [optimized + debuginfo] target(s) in 0.01s
+       Running tests/config_txt.rs (target/release/deps/config_txt-9c5acc0a7cf1a09e)
+  check-privacy: ok tree: git status --untracked-files=all に生成物・辞書・モデルのパスはない（CHECK_PRIVACY_SCOPE=generated）
+  check-privacy: ok index: git ls-files に *.dict *.dic *.safetensors *.swz *.gguf *.jsonl *.log はない
+  check-privacy: ok index: 追跡している *.tsv は名指しした同梱データと許可リストだけ
+  check-privacy: ok index: 範囲外のクレート・android/・macos/・simeji・reports.rs・更新確認・旧 Session のパスに追跡ファイルはない
+  check-privacy: ok code: crates/ のソースに curl・simeji・std::net・ソケット・HTTP クライアント・surrounding text の語はない
+  check-privacy: ok code: crates/ のソースの Command::new は許可（0 件）の外にない
+  check-privacy: ok code: fcitx5 クレート・状態機械・規則のクレートに ZenzReranker・with_reranker・with_history・with_user_dict・correct_with_gain・UndoCommit・ファイルへの書き込みの API の参照はない
+  check-privacy: ok code: crates/ のソースに窓を作る API（GTK・Qt・Wayland の surface・layer shell・xcb・Xlib）はない
+  check-privacy: ok code: crates/fcitx5/cpp の候補は CommonCandidateList だけを通り、ほかの候補の列と fcitx::UserInterface の継承はない
+  check-privacy: ok crates: 依存の木に reqwest・ureq・hyper・curl・isahc・eframe はない
+  check-privacy: ok deps: 依存のソースの外部コマンド・通信・動的ロードの箇所は許可リストと一致（7 件）
+  check-privacy: すべて ok
+  ```
+- 2026-11-29 — orchestrator regression Verify of T001 retired: superseded by T004
+- 2026-11-29 — orchestrator regression Verify of T006 retired: superseded by T004
