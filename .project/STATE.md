@@ -2,7 +2,7 @@
 pipeline: gsd-path/v2
 project: tacitype
 milestone: english-japanese-detection
-phase: build
+phase: ship
                     # inspect only for brownfield; greenfield starts at define
                     # roadmap only in program flow (CHARTER.md exists)
 status: active
@@ -144,3 +144,4 @@ it on completion. If this file and the artifacts disagree, the artifacts win
 - 2026-11-29 — plan — plan approved
 - 2026-11-29 — build — build started
 - 2026-11-29 — build — INTENT Corrections C5 recorded from user ruling in chat (short runs: readable part <=2 kana -> whole run English); T002 contract repaired before re-activation
+- 2026-11-29 — ship — build done; final review pending
