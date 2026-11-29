@@ -1,0 +1,6 @@
+# check-privacy.sh 検査 2 の許可リスト（追跡してよい *.tsv）。
+# UTF-8、タブ区切り。列: path reason。1 行 1 ファイル。ワイルドカード・ディレクトリ単位の行は書かない。reason は空にしない。
+# ここにない *.tsv を追跡すると落ちる。ここにあって追跡されていない行も落ちる。2 つの許可リスト自身は台本が許す。
+# *.log は名指しで許すことはできない（追跡すれば必ず落ちる）。更新は理由を書いたコミットで行う。
+config/romaji.tsv	手書きの同梱データ: 既定のローマ字表（Mozc 互換の 入力・出力 の 2 列）で、prep と sim が読む。行は sweet-engine の組み込み表に全角丸括弧の行を足したもので、公開例文や打った内容の記録ではない
+tests/fixtures/tatoeba-mini.tsv	テストの手書きの fixture: tests/fetch_tatoeba.rs が scripts/fetch-tatoeba.sh に渡す Tatoeba の列の形の自作の例文で、Tatoeba の本文や打った内容の記録ではない

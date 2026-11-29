@@ -4,6 +4,8 @@ use std::path::{Path, PathBuf};
 
 use anyhow::bail;
 
+use crate::engine::{Engine, EngineOptions};
+
 /// zenz v3.1 model size.
 #[derive(
     Clone, Copy, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize, clap::ValueEnum,
@@ -83,5 +85,11 @@ impl Assets {
     /// sudachi.rs analysis dictionary.
     pub fn sudachi_dict(&self) -> PathBuf {
         self.root.join("sudachi").join("system_core.dic")
+    }
+
+    /// Opens the judgment engine (sekkai-rule) on the system dictionary and the zenz
+    /// model `model`. Every tacitype engine load goes through here.
+    pub fn load_engine(&self, model: Model, opts: EngineOptions) -> anyhow::Result<Engine> {
+        Engine::load(&self.system_dict(), &self.zenz_dir(model), opts)
     }
 }

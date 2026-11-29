@@ -25,7 +25,22 @@
 //!   and stops at the first segment that fails, so nothing right of it flushes
 //!   (M003 E3). `decided_step` is the step of that flush.
 //! - Periods, paragraph ends and context breaks force flushes as in M002 (M003 E4);
-//!   nothing else does (no flush for the preedit's length, size or time, M003 N2).
+//!   nothing else does (no flush for the preedit's length, size or time, M003 N2),
+//!   except punctuation with no preceding segment under `punct = "attach"` (below).
+//! - The input segments to the right are counted by `cfg.counting` (sekkai M005 SC2):
+//!   `gold` the complete gold bunsetsu above (the default), `eng` the engine segments
+//!   to the right but the rightmost one (sekkai-rule `right_counts`), `stable:K` those
+//!   of them whose boundaries survived `K - 1` judgments in a row (sekkai-rule
+//!   `stable_counts`). `right_done` in `steps.jsonl` stays the gold count.
+//! - `punct = "attach"` (the default; keystroke driver only, sekkai M005 SC7, E9):
+//!   right after the response is checked, its segments go through sekkai-rule
+//!   `attach_punct`, so 「、。，．？！」 join the preceding segment and never count as a
+//!   segment of their own; everything after (tracks, conditions, counting, flushing,
+//!   records) uses those segments. Punctuation at the head of the preedit (nothing
+//!   before it left to attach to) flushes at once, forced with `force_reason =
+//!   "punct"`. A period's pending flush goes first: at the next keystroke everything
+//!   up to the period flushes, then that keystroke's leading punctuation flushes. The
+//!   reading the judge gets does not change, nor does the output text.
 //! - Each flush is recorded in `steps.jsonl` (`flushes` of the row of its
 //!   `flushed_step`).
 //!
@@ -68,7 +83,11 @@ use crate::align::{self, Span};
 use crate::assets::Assets;
 use crate::bench::CpuInfo;
 use crate::corpus::Sentence;
-use crate::engine::{Engine, FixedSpan, Judge, Request, Response, SpanCandidate};
+use crate::engine::{
+    Bound, Conditions as RuleConditions, Counting as RuleCounting, FixedSpan, HoldReason as RuleHoldReason, Judge,
+    Request, Response, RuleConfig, SpanCandidate, attach_punct, bound, carry_survival, flush_count, hold_reasons,
+    right_counts, stable_counts,
+};
 use crate::output;
 
 /// Period-class characters (E12).
@@ -91,6 +110,9 @@ pub enum ForceReason {
     Comma,
     ParagraphEnd,
     ContextBreak,
+    /// Punctuation with no preceding segment in the preedit, flushed at once under
+    /// `punct = "attach"` (sekkai M005 E9).
+    Punct,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
@@ -101,6 +123,19 @@ pub enum HoldReason {
     Reselected,
     Disagreement,
     UnknownWord,
+}
+
+impl From<RuleHoldReason> for HoldReason {
+    /// Same order as the shared rule core.
+    fn from(r: RuleHoldReason) -> Self {
+        match r {
+            RuleHoldReason::Threshold => HoldReason::Threshold,
+            RuleHoldReason::Homophones => HoldReason::Homophones,
+            RuleHoldReason::Reselected => HoldReason::Reselected,
+            RuleHoldReason::Disagreement => HoldReason::Disagreement,
+            RuleHoldReason::UnknownWord => HoldReason::UnknownWord,
+        }
+    }
 }
 
 impl HoldReason {
@@ -280,6 +315,9 @@ struct Track {
     extended: bool,
     /// Margin of the latest judgment (M003 rule only).
     margin: Option<f64>,
+    /// Judgments in a row its boundaries survived (`stable:K`; sekkai-rule
+    /// `carry_survival`).
+    survival: u32,
 }
 
 impl Track {
@@ -393,6 +431,10 @@ struct Rules<'a> {
     learned: &'a LearnedSets,
     rule: Rule,
     right_reading: RightReading,
+    /// How the M003 rule counts the input segments to the right.
+    counting: Counting,
+    /// `punct = "attach"` on the M003 keystroke path.
+    attach: bool,
 }
 
 /// What one judged step produced.
@@ -476,6 +518,7 @@ fn judge_and_apply<J: Judge>(
                 detected: false,
                 extended: false,
                 margin: None,
+                survival: 0,
             },
         };
         tr.candidates = seg
@@ -593,15 +636,57 @@ fn judge_and_flush<J: Judge>(
         },
     };
     let req = Request { left_context: left, reading: preedit, fixed: &[], right_context, detect: false, cut: Some(cut) };
-    let resp = judge.judge(&req).with_context(|| format!("{}の判定に失敗しました", what()))?;
+    let mut resp = judge.judge(&req).with_context(|| format!("{}の判定に失敗しました", what()))?;
     let rule_t0 = Instant::now();
     check_response(&resp, preedit, &[]).with_context(what)?;
     let preedit_chars = preedit.chars().count();
 
+    // Punctuation attached to the preceding segment (sekkai M005 SC7); from here on the
+    // response's segments are the attached ones. `lead` bytes of punctuation at the head
+    // of the preedit have no segment to join and flush at once (E9).
+    let mut lead = 0;
+    if r.attach {
+        let a = attach_punct(&resp.segments);
+        lead = a.lead;
+        resp.segments = a.segments;
+    }
+
     // Carry tracks over to the new segmentation; every surface follows the response.
     let old = std::mem::take(&mut st.tracks);
+    // Boundaries and survival counts of the previous judgment (`stable:K`), in sentence
+    // positions, which flushing does not move.
+    let prev: Vec<(Bound, u32)> = old.iter().map(|tr| (bound(tr.start, tr.end, &tr.reading), tr.survival)).collect();
     let mut old = old.into_iter().map(Some).collect::<Vec<_>>();
-    let mut views = Vec::with_capacity(resp.segments.len());
+    if lead > 0 {
+        let text = preedit[..lead].to_string();
+        let (start, end) = (off, off + lead);
+        let mut tr = old
+            .iter_mut()
+            .find(|o| o.as_ref().is_some_and(|o| o.start == start && o.end == end))
+            .and_then(Option::take)
+            .unwrap_or_else(|| Track {
+                start,
+                end,
+                reading: text.clone(),
+                surface: text.clone(),
+                history: vec![HistoryEntry { step: t, surface: text.clone(), state: SegState::Pending }],
+                appear: clock,
+                since: clock,
+                decided: None,
+                hold_reasons: Vec::new(),
+                candidates: Vec::new(),
+                detected: false,
+                extended: false,
+                margin: None,
+                survival: 0,
+            });
+        tr.surface = text.clone();
+        tr.margin = None;
+        tr.decided = Some(t);
+        tr.history.push(HistoryEntry { step: t, surface: text, state: SegState::Decided });
+        st.tracks.push(tr);
+        st.flush_first(t, Some(ForceReason::Punct), left);
+    }
     for seg in &resp.segments {
         let (start, end) = (seg.start + off, seg.end + off);
         let found = old
@@ -631,6 +716,7 @@ fn judge_and_flush<J: Judge>(
                 detected: false,
                 extended: false,
                 margin: None,
+                survival: 0,
             },
         };
         tr.candidates = seg
@@ -639,41 +725,34 @@ fn judge_and_flush<J: Judge>(
             .map(|c| SpanCandidate { start: c.start + off, end: c.end + off, surface: c.surface.clone() })
             .collect();
         tr.margin = Some(seg.margin);
-        views.push(View {
-            margin: seg.margin,
-            agree: seg.agree,
-            homophone_gap: seg.homophone_gap,
-            unknown: seg.unknown,
-        });
         st.tracks.push(tr);
     }
+    let now: Vec<Bound> = st.tracks.iter().map(|tr| bound(tr.start, tr.end, &tr.reading)).collect();
+    for (tr, n) in st.tracks.iter_mut().zip(carry_survival(&prev, &now)) {
+        tr.survival = n;
+    }
 
-    // The decision conditions of this judgment (as in M002), per segment.
-    let n = st.tracks.len();
-    let mut ready = Vec::with_capacity(n);
-    for (i, (tr, v)) in st.tracks.iter_mut().zip(&views).enumerate() {
-        let instant = r.learned.instant.contains(&tr.reading);
-        let mut reasons = Vec::new();
-        if !instant && !(v.margin >= d.threshold_nats) {
-            reasons.push(HoldReason::Threshold);
-        }
-        let right_available = right_context.min(n - 1 - i);
-        if c.homophones && !instant && v.homophone_gap <= d.strong_nats && right_available < 1 {
-            reasons.push(HoldReason::Homophones);
-        }
-        if c.reselected && reselected.contains(&tr.reading) {
-            reasons.push(HoldReason::Reselected);
-        }
-        if c.disagreement && !v.agree {
-            reasons.push(HoldReason::Disagreement);
-        }
-        if c.unknown_word && v.unknown {
-            reasons.push(HoldReason::UnknownWord);
-        }
+    // The decision conditions of this judgment (as in M002), per segment: the shared
+    // rule core (sekkai-rule `hold_reasons`).
+    let rule_cfg = RuleConfig {
+        threshold_nats: d.threshold_nats,
+        strong_nats: d.strong_nats,
+        hold: usize::try_from(hold).unwrap_or(usize::MAX),
+        right_context,
+        conditions: RuleConditions {
+            homophones: c.homophones,
+            reselected: c.reselected,
+            disagreement: c.disagreement,
+            unknown_word: c.unknown_word,
+        },
+    };
+    let shared = hold_reasons(&resp, &rule_cfg, reselected, &r.learned.instant);
+    let mut ready = Vec::with_capacity(st.tracks.len());
+    for (tr, reasons) in st.tracks.iter_mut().zip(shared) {
         ready.push(reasons.is_empty());
         if !reasons.is_empty() {
             for r in reasons {
-                tr.add_reason(r);
+                tr.add_reason(HoldReason::from(r));
             }
             if clock - tr.appear >= hold {
                 tr.extended = true;
@@ -700,11 +779,20 @@ fn judge_and_flush<J: Judge>(
             }
         }
     } else {
-        for ok in ready {
-            let Some(tr) = st.tracks.first() else { break };
-            if !ok || (st.right_done(tr.end) as u64) < hold {
-                break;
+        // Input segments to the right, counted by `cfg.counting` (the flush changes
+        // neither `gold_done` nor these counts), then the shared left-to-right flush
+        // (sekkai-rule `flush_count`).
+        let right_done = match r.counting {
+            Counting::Gold => st.tracks.iter().map(|tr| st.right_done(tr.end)).collect::<Vec<_>>(),
+            Counting::Eng => right_counts(st.tracks.len(), RuleCounting::Eng),
+            // An approximation of the IME: a judgment is counted once per keystroke that
+            // extended the reading (the IME counts each reflected judgment), and nothing
+            // is judged again after a flush (SYNTHESIS「区切りの安定 K の仕様」追加 2).
+            Counting::Stable(k) => {
+                stable_counts(&st.tracks.iter().map(|tr| tr.survival).collect::<Vec<_>>(), k)
             }
+        };
+        for _ in 0..flush_count(&ready, &right_done, rule_cfg.hold) {
             let tr = &mut st.tracks[0];
             tr.decided = Some(t);
             tr.history.push(HistoryEntry { step: t, surface: tr.surface.clone(), state: SegState::Decided });
@@ -775,6 +863,8 @@ pub fn run_with_progress<J: Judge>(
         learned,
         rule: cfg.rule,
         right_reading: cfg.right_reading,
+        counting: cfg.counting,
+        attach: cfg.punct == Punct::Attach && cfg.step == Step::Keystroke && cfg.rule == Rule::M003,
     };
 
     let mut log = SimLog { segments: Vec::new(), gold: Vec::new(), steps: Vec::new() };
@@ -1093,26 +1183,67 @@ pub fn write_outputs(
     output::write_atomic(&out.join("run.json"), &serde_json::to_vec_pretty(&run)?)
 }
 
-/// `tacitype sim`.
-pub fn run_cli(args: &crate::cli::SimArgs) -> anyhow::Result<()> {
-    install_romaji(&args.romaji)?;
-    let mut cfg = SimConfig::load(&args.config)?;
-    if let Some(m) = args.model {
+/// The command-line settings of `sim` and `eval` that override the configuration file.
+pub struct Overrides {
+    pub model: Option<crate::assets::Model>,
+    pub step: Option<Step>,
+    pub rule: Option<Rule>,
+    pub right_reading: Option<RightReading>,
+    pub counting: Option<Counting>,
+    pub punct: Option<Punct>,
+}
+
+/// Loads `config` and applies `o`. A counting other than gold with `step = "bunsetsu"`
+/// or `rule = "m002"` is a [`UsageError`] (exit code 2) when the counting, the step or
+/// the rule came from the command line (sekkai M005 E2); the caller checks this before
+/// anything is written.
+pub fn load_with_overrides(config: &Path, o: &Overrides) -> anyhow::Result<SimConfig> {
+    let mut cfg = SimConfig::load(config)?;
+    if let Some(m) = o.model {
         cfg.model = m;
     }
-    if let Some(step) = args.step {
+    if let Some(step) = o.step {
         cfg.step = step;
     }
-    if let Some(rule) = args.rule {
+    if let Some(rule) = o.rule {
         cfg.rule = rule;
     }
-    if let Some(rr) = args.right_reading {
+    if let Some(rr) = o.right_reading {
         cfg.right_reading = rr;
     }
+    if let Some(c) = o.counting {
+        cfg.counting = c;
+    }
+    if let Some(p) = o.punct {
+        cfg.punct = p;
+    }
+    if let Err(e) = cfg.check_counting() {
+        if o.counting.is_some() || o.step.is_some() || o.rule.is_some() {
+            return Err(UsageError(e).into());
+        }
+        bail!("{e}");
+    }
+    Ok(cfg)
+}
+
+/// `tacitype sim`.
+pub fn run_cli(args: &crate::cli::SimArgs) -> anyhow::Result<()> {
+    let cfg = load_with_overrides(
+        &args.config,
+        &Overrides {
+            model: args.model,
+            step: args.step,
+            rule: args.rule,
+            right_reading: args.right_reading,
+            counting: args.counting,
+            punct: args.punct,
+        },
+    )?;
+    install_romaji(&args.romaji)?;
     let sentences = crate::corpus::read_jsonl(&args.corpus)
         .with_context(|| format!("コーパス {} を読めません", args.corpus.display()))?;
     let assets = Assets::locate()?;
-    let mut engine = Engine::load(&assets, cfg.model, cfg.engine_options())?;
+    let mut engine = assets.load_engine(cfg.model, cfg.engine_options())?;
     engine.set_memo(false);
     let log = run(&mut engine, &sentences, &cfg, &LearnedSets::default())?;
     let cpu = CpuInfo::detect();

@@ -1,5 +1,8 @@
-//! Self-test of `scripts/check-privacy.sh` checks 3 and 5 (M002 SC7): a deliberately
-//! added `Session` reference and a broken allowlist must fail; the unchanged tree passes.
+//! Self-test of `scripts/check-privacy.sh` checks 2, 3 and 5 (M002 SC7, sekkai M005
+//! SC6): a deliberately added `Session` reference, a broken allowlist, and a tracked
+//! `*.tsv` not named in `scripts/privacy-tsv-allowlist.tsv` or a tracked `*.log` must
+//! fail; the unchanged tree passes. Check 2 runs on a copied Git tree in a temporary
+//! directory passed through CHECK_PRIVACY_ROOT.
 //! Check 5 reads the dependency sources through `cargo metadata --offline`, so the
 //! dependencies must be fetched; run inside the devShell with
 //! `cargo test --release --test check_privacy -- --include-ignored --test-threads=1`.
@@ -93,23 +96,26 @@ fn commented_session_reference_is_not_counted() {
     assert!(out.status.success(), "a comment line was counted:\n{}", stderr(&out));
 }
 
+/// The allowlist row used by the deps-check self-tests: sudachi's plugin loader.
+const SUDACHI_ROW: &str = "sudachi\t0.7.0\tsrc/plugin/loader.rs\tdlopen\t";
+
 #[test]
 #[ignore = "needs assets"]
-fn allowlist_without_simeji_fails_the_deps_check() {
+fn allowlist_without_sudachi_loader_fails_the_deps_check() {
     let original = allowlist();
-    assert!(original.contains("src/simeji.rs"), "allowlist has no simeji.rs row");
-    let edited: String = original.lines().filter(|l| !l.contains("src/simeji.rs")).map(|l| format!("{l}\n")).collect();
+    assert!(original.contains(SUDACHI_ROW), "allowlist has no sudachi loader row");
+    let edited: String = original.lines().filter(|l| !l.contains(SUDACHI_ROW)).map(|l| format!("{l}\n")).collect();
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("allowlist.tsv");
     std::fs::write(&path, edited).unwrap();
 
     let out = check_privacy(&[("CHECK_PRIVACY_ALLOWLIST", &path)], "deps");
     let err = stderr(&out);
-    assert!(!out.status.success(), "missing simeji.rs row passed:\n{err}");
+    assert!(!out.status.success(), "missing sudachi loader row passed:\n{err}");
     assert!(err.contains("check-privacy: NG 依存のソース"), "{err}");
     assert!(
-        err.lines().any(|l| l.starts_with('+') && l.contains("sweet-engine") && l.contains("src/simeji.rs")),
-        "diff does not show simeji.rs:\n{err}"
+        err.lines().any(|l| l.starts_with('+') && l.contains("sudachi") && l.contains("src/plugin/loader.rs")),
+        "diff does not show sudachi's loader.rs:\n{err}"
     );
 }
 
@@ -120,7 +126,7 @@ fn changed_count_fails_the_deps_check() {
     let edited: String = original
         .lines()
         .map(|l| {
-            if l.contains("src/simeji.rs") {
+            if l.contains(SUDACHI_ROW) {
                 let mut cols: Vec<String> = l.split('\t').map(str::to_owned).collect();
                 let n: u32 = cols[5].parse().unwrap();
                 cols[5] = (n + 1).to_string();
@@ -137,8 +143,8 @@ fn changed_count_fails_the_deps_check() {
     let out = check_privacy(&[("CHECK_PRIVACY_ALLOWLIST", &path)], "deps");
     let err = stderr(&out);
     assert!(!out.status.success(), "a changed count passed:\n{err}");
-    assert!(err.lines().any(|l| l.starts_with('-') && l.contains("src/simeji.rs")), "{err}");
-    assert!(err.lines().any(|l| l.starts_with('+') && l.contains("src/simeji.rs")), "{err}");
+    assert!(err.lines().any(|l| l.starts_with('-') && l.contains("src/plugin/loader.rs")), "{err}");
+    assert!(err.lines().any(|l| l.starts_with('+') && l.contains("src/plugin/loader.rs")), "{err}");
 }
 
 #[test]
@@ -181,4 +187,69 @@ fn malformed_allowlist_rows_fail_with_line_numbers() {
         let at = format!("allowlist.tsv:{}: {message}", first_data + 1);
         assert!(err.contains(&at), "{name}: no `{at}`:\n{err}");
     }
+}
+
+/// Copies the repository's files (tracked or untracked, not ignored, still present) into
+/// a fresh Git work tree with every file added to its index.
+fn copied_git_tree() -> tempfile::TempDir {
+    let out = Command::new("git")
+        .current_dir(manifest())
+        .args(["ls-files", "-z", "--cached", "--others", "--exclude-standard"])
+        .output()
+        .expect("git ls-files");
+    assert!(out.status.success(), "git ls-files failed");
+    let dir = tempfile::tempdir().unwrap();
+    for rel in out.stdout.split(|&b| b == 0).filter(|r| !r.is_empty()) {
+        let rel = std::str::from_utf8(rel).unwrap();
+        let from = manifest().join(rel);
+        if !from.is_file() {
+            continue;
+        }
+        let to = dir.path().join(rel);
+        std::fs::create_dir_all(to.parent().unwrap()).unwrap();
+        std::fs::copy(&from, &to).unwrap();
+    }
+    git(dir.path(), &["init", "-q"]);
+    git(dir.path(), &["add", "-A"]);
+    dir
+}
+
+fn git(dir: &Path, args: &[&str]) {
+    let st = Command::new("git").current_dir(dir).args(args).status().expect("git");
+    assert!(st.success(), "git {args:?} failed");
+}
+
+#[test]
+fn unchanged_copied_tree_passes_the_index_check() {
+    let dir = copied_git_tree();
+    let out = check_privacy(&[("CHECK_PRIVACY_ROOT", dir.path())], "index");
+    let err = stderr(&out);
+    assert!(out.status.success(), "the unchanged copy failed the index check:\n{err}");
+    assert!(err.contains("check-privacy: ok 追跡している *.tsv は名指しした同梱データと許可リストだけ"), "{err}");
+}
+
+#[test]
+fn unnamed_tracked_tsv_fails_the_index_check() {
+    let dir = copied_git_tree();
+    std::fs::write(dir.path().join("notes.tsv"), "a\tb\n").unwrap();
+    git(dir.path(), &["add", "notes.tsv"]);
+    let out = check_privacy(&[("CHECK_PRIVACY_ROOT", dir.path())], "index");
+    let err = stderr(&out);
+    assert!(!out.status.success(), "an unnamed *.tsv passed:\n{err}");
+    assert!(err.contains("check-privacy: NG 追跡している *.tsv"), "{err}");
+    assert!(err.contains("名指しにない: notes.tsv"), "{err}");
+    assert!(err.contains("check-privacy: 失敗"), "{err}");
+}
+
+#[test]
+fn tracked_log_fails_the_index_check() {
+    let dir = copied_git_tree();
+    std::fs::create_dir_all(dir.path().join("logs")).unwrap();
+    std::fs::write(dir.path().join("logs/run.log"), "x\n").unwrap();
+    git(dir.path(), &["add", "logs/run.log"]);
+    let out = check_privacy(&[("CHECK_PRIVACY_ROOT", dir.path())], "index");
+    let err = stderr(&out);
+    assert!(!out.status.success(), "a tracked *.log passed:\n{err}");
+    assert!(err.contains("check-privacy: NG git ls-files に"), "{err}");
+    assert!(err.contains("  logs/run.log"), "{err}");
 }

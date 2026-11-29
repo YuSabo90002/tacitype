@@ -1,0 +1,176 @@
+{
+  "canonical_project_dir": ".project",
+  "command": "verify-landed",
+  "head": "db5f9151840c63ef88e54207a3769367ef2e058d",
+  "project_dir": ".project",
+  "tasks": [
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M005",
+        "candidates": [
+          {
+            "base": "5705fa899d1b3189b98d164c45194a9aa9f2697d",
+            "commit": "86217c06be2ee37a8909f7ad28b94c3f9184eff4",
+            "valid": true
+          }
+        ],
+        "head": "db5f9151840c63ef88e54207a3769367ef2e058d",
+        "subject": "T001: \u5171\u6709\u30af\u30ec\u30fc\u30c8 sekkai-rule \u306b E10 \u306e\u53e5\u8aad\u70b9\u30fb\u53e5\u8aad\u70b9\u3092\u524d\u306e\u6587\u7bc0\u306b\u4ed8\u3051\u308b\u95a2\u6570\u30fb\u533a\u5207\u308a\u306e\u5b89\u5b9a K\u30fb\u5024\u306e\u691c\u67fb\u3092\u8db3\u3059"
+      },
+      "landed_commit": "86217c06be2ee37a8909f7ad28b94c3f9184eff4",
+      "reasons": [],
+      "task": {
+        "base": "5705fa899d1b3189b98d164c45194a9aa9f2697d",
+        "id": "T001",
+        "status": "done",
+        "task_file": ".project/tasks/T001-shared-rule-punct-stable.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M005",
+        "candidates": [
+          {
+            "base": "5705fa899d1b3189b98d164c45194a9aa9f2697d",
+            "commit": "48ce64876cb8e41f0d0dc0b1be64834d7b138f63",
+            "valid": true
+          }
+        ],
+        "head": "db5f9151840c63ef88e54207a3769367ef2e058d",
+        "subject": "T002: \u4e92\u63db\u306e\u67f5 \u2014 \u4f9d\u5b58\u3092 sekkai 6ceb66e \u306b\u5207\u308a\u66ff\u3048\u3001\u898f\u5247\u306e\u4e2d\u5fc3\u3092\u5171\u6709\u30af\u30ec\u30fc\u30c8\u306b\u66ff\u3048\u3066 fixture \u3068 M003 \u306e samples \u306e\u5024\u3092\u56fa\u5b9a\u3057\u3001\u79d8\u533f\u691c\u67fb\u306e\u691c\u67fb 2\u30fb5 \u3092\u76f4\u3059"
+      },
+      "landed_commit": "48ce64876cb8e41f0d0dc0b1be64834d7b138f63",
+      "reasons": [],
+      "task": {
+        "base": "5705fa899d1b3189b98d164c45194a9aa9f2697d",
+        "id": "T002",
+        "status": "done",
+        "task_file": ".project/tasks/T002-compat-fence-6ceb66e.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M005",
+        "candidates": [
+          {
+            "base": "d756b11282c0c63f838b481301947fe080ae519f",
+            "commit": "d4259c34d178fb57be64e50a3f3e5ee94671c762",
+            "valid": true
+          }
+        ],
+        "head": "db5f9151840c63ef88e54207a3769367ef2e058d",
+        "subject": "T003: \u516c\u958b\u3057\u305f sekkai \u306e rev \u306b 3 \u30af\u30ec\u30fc\u30c8\u3092\u56fa\u5b9a\u3057\u3001sim\u30fbeval \u306b\u6570\u3048\u65b9 gold\u30fbeng\u30fbstable:K \u3068\u53e5\u8aad\u70b9\u306e\u6271\u3044 attach\u30fbcount \u3092\u8db3\u3059"
+      },
+      "landed_commit": "d4259c34d178fb57be64e50a3f3e5ee94671c762",
+      "reasons": [],
+      "task": {
+        "base": "d756b11282c0c63f838b481301947fe080ae519f",
+        "id": "T003",
+        "status": "done",
+        "task_file": ".project/tasks/T003-pin-rev-counting-punct.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M005",
+        "candidates": [
+          {
+            "base": "f702c486b5730eb70a0fef77b2c3eafa138d593e",
+            "commit": "39c165acf5d5199ca96d2c963cd9525f5a01b6d3",
+            "valid": true
+          }
+        ],
+        "head": "db5f9151840c63ef88e54207a3769367ef2e058d",
+        "subject": "T004: \u72b6\u614b\u6a5f\u68b0 sekkai-input \u306b\u53e5\u8aad\u70b9\u306e\u4ed8\u3051\u65b9\u30fb\u53cd\u6620\u3055\u308c\u305f\u5224\u5b9a\u3054\u3068\u306b\u6570\u3048\u308b\u533a\u5207\u308a\u306e\u5b89\u5b9a K\u30fb\u8a2d\u5b9a\u306e\u5dee\u3057\u66ff\u3048\u3092\u5165\u308c\u308b"
+      },
+      "landed_commit": "39c165acf5d5199ca96d2c963cd9525f5a01b6d3",
+      "reasons": [],
+      "task": {
+        "base": "f702c486b5730eb70a0fef77b2c3eafa138d593e",
+        "id": "T004",
+        "status": "done",
+        "task_file": ".project/tasks/T004-input-punct-stable-reload.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M005",
+        "candidates": [
+          {
+            "base": "f702c486b5730eb70a0fef77b2c3eafa138d593e",
+            "commit": "b9a8a2bccbb41502614baaeb2ced0eefcb0e2452",
+            "valid": true
+          }
+        ],
+        "head": "db5f9151840c63ef88e54207a3769367ef2e058d",
+        "subject": "T005: zenz \u306e small \u3092 Nix \u3067\u5c0e\u5165\u3057\u3001\u5224\u5b9a\u5668\u306e\u30e2\u30c7\u30eb\u3092\u4e3b\u30eb\u30fc\u30d7\u3092\u6b62\u3081\u305a\u306b\u5dee\u3057\u66ff\u3048\u308b\u53e3\u3092\u4f5c\u308b"
+      },
+      "landed_commit": "b9a8a2bccbb41502614baaeb2ced0eefcb0e2452",
+      "reasons": [],
+      "task": {
+        "base": "f702c486b5730eb70a0fef77b2c3eafa138d593e",
+        "id": "T005",
+        "status": "done",
+        "task_file": ".project/tasks/T005-zenz-small-swappable-worker.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M005",
+        "candidates": [
+          {
+            "base": "155208ef662b2f9b4f299623ceaa8c423c820898",
+            "commit": "520a792e8f385b1b3ae0fcd4b9fe5ff4855dc493",
+            "valid": true
+          }
+        ],
+        "head": "db5f9151840c63ef88e54207a3769367ef2e058d",
+        "subject": "T006: Tatoeba \u5168\u6587\u306e\u4e3b\u8a2d\u5b9a\u3067\u6570\u3048\u65b9\u3092\u6e2c\u3063\u3066 sekkai \u306e\u65e2\u5b9a\u3092 E5 \u306e\u9806\u3067\u6c7a\u3081\u3066\u8a18\u9332\u3057\u3001\u6587\u66f8\u306e\u6ce8\u8a18\u30fb\u30d5\u30a9\u30fc\u30af\u306e\u8a18\u8ff0\u30fbDOCS-AUDIT"
+      },
+      "landed_commit": "520a792e8f385b1b3ae0fcd4b9fe5ff4855dc493",
+      "reasons": [],
+      "task": {
+        "base": "155208ef662b2f9b4f299623ceaa8c423c820898",
+        "id": "T006",
+        "status": "done",
+        "task_file": ".project/tasks/T006-measure-counting-docs.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M005",
+        "candidates": [
+          {
+            "base": "c3c4c02264bcaad87fbfcd120e60a2f0e8f26bf0",
+            "commit": "dd0794652f689463d2c971efd0d1d5dca93b6994",
+            "valid": true
+          }
+        ],
+        "head": "db5f9151840c63ef88e54207a3769367ef2e058d",
+        "subject": "T007: sekkai \u306e config.txt \u3092\u8aad\u307f\u3001\u6253\u9375\u306e\u5165\u53e3\u306e mtime \u306e\u6bd4\u8f03\u3067\u518d\u8aad\u8fbc\u3057\u3066\u898f\u5247\u3068 zenz \u306e\u30e2\u30c7\u30eb\u3092\u5207\u308a\u66ff\u3048\u3001\u65e2\u5b9a\u5024\u3092\u6e2c\u5b9a\u306e\u7d50\u679c\u306b\u3059\u308b"
+      },
+      "landed_commit": "dd0794652f689463d2c971efd0d1d5dca93b6994",
+      "reasons": [],
+      "task": {
+        "base": "c3c4c02264bcaad87fbfcd120e60a2f0e8f26bf0",
+        "id": "T007",
+        "status": "done",
+        "task_file": ".project/tasks/T007-config-txt-reload-defaults.md"
+      }
+    }
+  ]
+}

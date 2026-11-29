@@ -88,7 +88,7 @@ Depends on: [M003]
 Surfaces: fcitx5 の sekkai 入力メソッド（Hyprland の text-input-v3 アプリ）, fcitx5 の sekkai 入力メソッド（X11 アプリ）, sekkai の Nix flake（nix build と導入）
 Status: shipped
 Archive: .project/archive/004-sekkai-implicit-commit-skeleton
-Integrated: null
+Integrated: d27ddb12adbcc0a6e47ba74565eef814041ebbf3
 
 Scope: in
 - リポジトリの立ち上げ: ユーザーの承認を得てから `gh repo create YuSabo90002/sekkai --public`（README なし）で空のリポジトリを作り、`aff073b` の tree を履歴なしで書き出したものを `main` の単独の最初のコミットにして push する。本文に取り込み元の URL・完全な commit SHA・版（v0.8.6）を記録する。`members.py add`（`--create` は使わない）で既存リポジトリとして登録し、Default branch `main`・Integration `direct` を記録する（SYNTHESIS「sekkai リポジトリの立ち上げとメンバー登録」）
@@ -136,8 +136,8 @@ Open questions
 Goal: tacitype が sekkai の共有クレートを rev 固定で使うように切り替えて M001〜M003 の互換を保ったまま、正解境界なしの数え方（`eng`・`stable:K`）を tacitype の Tatoeba 全文で測り、その結果で sekkai の既定の数え方と設定ファイルの規則の項目を決める。
 Depends on: [M004]
 Surfaces: tacitype の sim・eval コマンド, sekkai の設定ファイル config.txt
-Status: pending
-Archive: null
+Status: shipped
+Archive: .project/archive/005-shared-rule-core-counting
 Integrated: null
 
 Scope: in
@@ -145,7 +145,8 @@ Scope: in
 - 互換の確認: `--rule m002` の fixture のバイト一致と、M003 の samples の値の一致を保つ
 - 数え方の選択: tacitype の `sim`・`eval` に数え方の選択（既定は互換のため正解境界の `gold`、ほかに `eng` と `stable:K`）を足し、区切りの安定 K（同じ区切りで K 回以上の判定を生き延びた文節だけを数える）を共有クレートに入れる
 - 数え方の測定と既定の決定: Tatoeba 全文の主設定で `eng` と `stable:3` を 1 本ずつ使い捨ての作業ツリーで走らせ、`gold` の 5.57 % と誤確定率の Wilson 95 % 区間で比べる。`eng` が重なれば `eng`、`eng` が明らかに悪く `stable:3` が重なれば K=3 を既定にし、どちらも悪ければ hold 4 の `eng` を 1 本足し、それでも外れれば NEEDS-USER にする。本文は引用しない
-- sekkai の設定ファイル: `$XDG_CONFIG_HOME/sekkai/config.txt`（`key = value`、`settings_stamp` による再読込）に、閾値・hold・保留条件・読点の扱い・区切りの安定 K・zenz のモデル（既定 xsmall、small を選べる）を足し、既定値を測定の結果に合わせる。K は主ループに反映された判定の回数で数える
+- sekkai の設定ファイル: `$XDG_CONFIG_HOME/sekkai/config.txt`（`key = value`。読み込みと再読込の仕組みは M004 で `settings_stamp`・`Options::parse` が消えたので、上流 e9c02ca からの手での取り込みか書き起こしかを research と decide で決める）に、閾値・hold・保留条件・読点の扱い・区切りの安定 K・zenz のモデル（既定 xsmall、small を選べる）を足し、既定値を測定の結果に合わせる。K は主ループに反映された判定の回数で数える
+- 句読点の数え方: 文節を流すとき、読点「、」と句点は前の文節に付けて一緒に流し、単独の文節として右の入力済み文節の数に入れない。`gold`・`eng`・`stable:K` のどの数え方でも同じに扱い、同じ Tatoeba の測定の中でこの扱いで数える
 - 文書の注記: 正解境界の数え方が隠す楽観分を 7.3 % ではなく、入力中を除いた定義で右の文節不足 74.4 %・位置ずれ 20.9 %（samples）と直し、数字が正解の文節境界で数える近似であることの明記を保つ。tacitype DOCS-AUDIT #10 fix-doc（README の文節単位の samples の eval 所要時間を実測に合わせる、planned: no）を取り込む
 - tacitype の秘匿検査の更新: 検査 2 に `*.log` と `*.tsv`（`scripts/privacy-allowlist.tsv` などの名指しの許可を除く）を足し、依存の出どころが sekkai に移ったことに合わせて検査 5 の許可リストを更新する
 
@@ -162,6 +163,7 @@ Success criteria
 4. sekkai の設定ファイル config.txt に閾値・hold・保留条件・読点の扱い・区切りの安定 K・zenz のモデルを書くと、手順を書いた確認で、導入済みの sekkai が再読込してその値で流れ方が変わる。書かないときは測定で決めた既定値で動く。K が主ループに反映された判定の回数で数えられることを単体テストが固定する。
 5. tacitype の文書が楽観分を 74.4 %・位置ずれ 20.9 % と書き、近似であることを明記し、README の文節単位の samples の eval 所要時間が実測に合っている。DOCS-AUDIT #10 の行に取り込んだ task の id が入っている。
 6. tacitype の秘匿検査（`*.log`・`*.tsv` を足した検査 2 と更新した検査 5）と sekkai の秘匿検査が両方通る。
+7. sekkai と tacitype の単体テストが、「、」だけの文節が右の入力済み文節の数に入らないことと、前の文節が流れたときに「、」が一緒に流れて preedit に単独で残らないことを、`gold`・`eng`・`stable:K` のそれぞれで固定して通り、成功基準 3 の測定の記録がこの扱いで数えたことを示す。
 
 Risks
 - `eng` も `stable:3` も hold 4 の `eng` も `gold` と区間が重ならなければ、既定の数え方が NEEDS-USER になり、M006 以降の流れ方が決まらない
@@ -170,7 +172,14 @@ Risks
 - sekkai と tacitype の両方を触るので、どちらかの秘匿検査が落ちると出荷できない
 
 Open questions
-- None
+- [RESEARCH] `stable:K` の正確な定義（M004 の捨てコードの定義をそのまま仕様にするか）と、IME の「主ループに反映された判定の回数」を tacitype の「読みが伸びた打鍵ごとの判定の回数」と同じものとして扱ってよいか
+- [RESEARCH] 出力にどの数え方で数えたかを出す場所と形（run.json の欄か、metrics.csv の列か）を、M001・M002 の fixture のバイト一致を崩さずにどう決めるか
+- [RESEARCH] hold 4 の予備の測定に備えて `decision.hold` の範囲の検査（1..=3）を広げることを、この milestone の範囲に入れるか
+- [RESEARCH] config.txt の読み込みと再読込の仕組み（M004 で消えた `settings_stamp`・`Options::parse` を上流 e9c02ca から手で取り込むか、新しく書き起こすか）
+- [RESEARCH] config.txt で zenz の small を選べるようにする方法（Nix で small も導入するか、利用者が置いたモデルを探すか）
+- [RESEARCH] `tacitype::engine` を sekkai の共有クレートの再公開として残すか、参照を共有クレートに書き換えるか
+- [RESEARCH] 出どころを sekkai に移す範囲（Cargo.toml の 2 クレートだけか、`fetch-assets.sh` の sweet-dictc と、文書・check-docs が名指しする sweet-ime の commit も移すか）
+- [RESEARCH] sekkai の変更の push を tacitype の rev 固定より前に置く順序と、オフラインの task Verify の前に sekkai の rev をネットワークで 1 回だけ取得する段階
 
 ### M006 — operation-and-display
 

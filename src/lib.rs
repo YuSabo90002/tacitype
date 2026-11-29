@@ -4,7 +4,7 @@ pub mod assets;
 pub mod bench;
 pub mod cli;
 pub mod corpus;
-pub mod engine;
+pub use sekkai_rule as engine;
 pub mod align;
 pub mod sim;
 pub mod eval;

@@ -1,13 +1,18 @@
 # sweet-ime のクレートで足りなかった機能と、手を入れた箇所
 
 対象は sweet-ime commit `aff073b69154d25b11965e54181141508e1abb9c`（v0.8.6）の
-`sweet-engine`・`sweet-zenz`（Git 依存）と `sweet-dictc`（取得手順で `cargo install`）。
+`sweet-engine`・`sweet-zenz` と `sweet-dictc`（取得手順で `cargo install`）。
 行番号はこの commit のもの。
 
 ## 手を入れた箇所
 
-**なし。sweet-ime はフォークしていない。** 依存は上の commit のまま変更せずに使い、
-足りない部分はすべて tacitype 側で補った（候補を tacitype 側で絞った、など）。
+**sweet-engine・sweet-zenz は sekkai から来る（sekkai M005）。** sekkai（https://github.com/YuSabo90002/sekkai）は
+sweet-ime `aff073b` を取り込んだフォークで、tacitype は `Cargo.toml` で sekkai の固定した rev
+（`dfb66bd871aa767620ce422e3573b4bc5e11c463`）の `sweet-engine`・`sweet-zenz` と、判定層と規則の中心を持つ共有クレート
+`sekkai-rule` を、同じ git URL と同じ rev で使う（`tacitype::engine` は `sekkai-rule` の再公開）。
+`sweet-dictc` だけは今までどおり sweet-ime `aff073b` から作る（`scripts/fetch-assets.sh`）。
+下の「足りなかった機能」は取り込み元の sweet-ime `aff073b` の API について書いたもので、
+足りない部分は sweet-engine・sweet-zenz の外（`sekkai-rule` と tacitype）で補っている（候補を規則の側で絞った、など）。
 補い方は下の各項目に書く。
 
 ## 足りなかった機能
@@ -21,7 +26,7 @@
 - **tacitype での補い方**: 決定済み文節の終わりまでの区切りを `boundaries` で固定し、
   `convert` の n-best（既定 10）から、決定済みの区間の表記が一致する候補だけを残す。
   一つも残らなければ、第一候補の決定済み区間を決定済みの表記で置き換えた候補を作る
-  （`src/engine/logic.rs` の `constrain`・`replace_decided`）。
+  （sekkai の共有クレート `sekkai-rule` の `logic::constrain`・`logic::replace_decided`）。
 - **頻度**: [docs/calibration.md](calibration.md)「表記の絞り込みと置き換え」の測定
   （サンプル、xsmall、r=3）では、決定済みの区間がある判定 135 件で置き換えの経路は
   0 / 135 = 0、絞り込み後に残った候補は最少 3・中央値 8、決定済み表記が保たれなかった
@@ -51,7 +56,7 @@
   数・挨拶・口語などの残りの組み込み補助候補は、実行時にも切る口がない。
 - **tacitype での補い方**: 初期化で `configure(false, false)`（rerank と学習を切る）と
   `set_english_words(false, false)`（英語とカタカナの補助候補を切る）を呼ぶ
-  （`src/engine/mod.rs`、`src/bench.rs`）。切れない補助候補は下書き（`convert` の結果）の
+  （sekkai の共有クレート `sekkai-rule` の `Engine::load`、tacitype の `src/bench.rs`）。切れない補助候補は下書き（`convert` の結果）の
   一部として扱い、そのまま評価に含めている。
 
 ## その他の観察（機能の不足ではないが、使い方を制約したもの）
@@ -62,7 +67,7 @@
 - **左文脈は直近 40 文字に切り詰められる**: `Zenz::prompt` は左文脈を正規化したあと、その直近
   `MAX_CONTEXT_CHARS = 40` 文字だけをプロンプトに入れる（定義は crates/zenz/src/lib.rs:25、
   使用は同じファイルの `prompt` の L82–96）。tacitype は流し済みの文字列を文頭から（段落の切れ目まで）
-  左文脈として渡しているが、sweet-ime を変えない制約（フォークしない）のためこの制限は外しておらず、
+  左文脈として渡しているが、sekkai の sweet-zenz でもこの制限は外しておらず（変えるのは ROADMAP M009 で効果が示されたときだけ）、
   zenz に届くのは直近 40 文字までである。そのため、流し済みの文字列が 40 文字を超える長い文では、
   設計の「左は文頭から推論に使う」とは一致しない（使われるのは直近 40 文字の左文脈）。
 - `sweet-engine` の `simeji.rs` は外部の `curl` コマンドで Simeji のクラウドに問い合わせる。

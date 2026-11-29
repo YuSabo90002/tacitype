@@ -60,7 +60,7 @@ fn main() -> anyhow::Result<()> {
     eprintln!("calibrate: {} sentences, {} gold bunsetsu", sentences.len(), n_bunsetsu);
 
     let lefts = paragraph_left_contexts(&sentences);
-    let mut xs = Engine::load(&assets, Model::Xsmall, EngineOptions::default())?;
+    let mut xs = assets.load_engine(Model::Xsmall, EngineOptions::default())?;
     xs.set_memo(false);
 
     eprintln!("calibrate: margins (xsmall, r = 0..=3, no fixed spans)");
@@ -600,7 +600,7 @@ fn run_timing(assets: &Assets, sentences: &[Sentence], out: &std::path::Path) ->
     writeln!(w, "model,sentence,step,preedit_segments,left_chars,elapsed_ms")?;
     let mut res = serde_json::Map::new();
     for model in [Model::Xsmall, Model::Small] {
-        let mut e = Engine::load(assets, model, EngineOptions::default())?;
+        let mut e = assets.load_engine(model, EngineOptions::default())?;
         e.set_memo(false);
         let mut ms: Vec<f64> = Vec::new();
         let mut prior = String::new();

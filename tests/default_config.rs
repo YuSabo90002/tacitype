@@ -105,7 +105,8 @@ fn decision_values_are_in_range() {
     let s = float(d, "strong_nats");
     assert!(on_grid(s, 0.5, 3.0, 0.25) || s == 1.39, "strong_nats {s} is not on the 0.5..=3.0 / 0.25 grid nor 1.39");
     let hold = int(d, "hold");
-    assert!((1..=3).contains(&hold), "hold {hold}");
+    assert!((1..=4).contains(&hold), "hold {hold} (sekkai-rule check_hold: 1..=4)");
+    assert_eq!(hold, 3, "the default hold stays 3 (sekkai M005 constraints)");
     let r = int(d, "right_context");
     assert!((0..=3).contains(&r), "right_context {r}");
     let comma = d.get("comma").and_then(Value::as_str).expect("comma string");
@@ -140,4 +141,32 @@ fn provenance_points_to_the_calibration_record() {
     }
     let doc = concat!(env!("CARGO_MANIFEST_DIR"), "/docs/calibration.md");
     assert!(std::path::Path::new(doc).is_file(), "docs/calibration.md is missing");
+}
+
+/// sekkai M005 SC2, E1, E3: the default file writes `counting = "gold"` and
+/// `punct = "attach"`; both keys may be omitted with the same defaults; the hold note
+/// says 1..=4.
+#[test]
+fn counting_and_punct_are_written_and_default() {
+    let c = config();
+    assert_eq!(c.get("counting").and_then(Value::as_str), Some("gold"));
+    assert_eq!(c.get("punct").and_then(Value::as_str), Some("attach"));
+    let text = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/config/default.toml")).unwrap();
+    let hold_line = text.lines().find(|l| l.starts_with("hold ")).expect("hold line");
+    assert!(hold_line.contains("1..=4"), "{hold_line}");
+    let parsed = tacitype::sim::SimConfig::load(std::path::Path::new(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/config/default.toml"
+    )))
+    .expect("load config/default.toml");
+    assert_eq!(parsed.counting, tacitype::sim::Counting::Gold);
+    assert_eq!(parsed.punct, tacitype::sim::Punct::Attach);
+    let without: String = text
+        .lines()
+        .filter(|l| !l.starts_with("counting ") && !l.starts_with("punct "))
+        .map(|l| format!("{l}\n"))
+        .collect();
+    let cfg: tacitype::sim::SimConfig = toml::from_str(&without).expect("config without counting and punct");
+    assert_eq!(cfg.counting, tacitype::sim::Counting::Gold);
+    assert_eq!(cfg.punct, tacitype::sim::Punct::Attach);
 }

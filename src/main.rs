@@ -14,6 +14,8 @@ fn main() {
         eprintln!("エラー: {err:#}");
         let code = if err.downcast_ref::<tacitype::bench::TooSlow>().is_some() {
             tacitype::bench::EXIT_SLOW
+        } else if err.downcast_ref::<tacitype::sim::UsageError>().is_some() {
+            tacitype::sim::EXIT_USAGE
         } else {
             1
         };
