@@ -3,9 +3,10 @@ id: T002
 title: sekkai の状態機械に語の分類を入れ、英単語＋Space で左の保留を決定して英単語と半角の空白を打鍵のとおりの大文字小文字で流す
 wave: 1
 deps: []
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T002
+base: 15ce98435bca80e3df42ae87ee7a241671bc4846
+member_base: c716afc7fe4a165908de7bfa6c1ab94cf8810f42
 worktree: null
 task_branch: null
 repo: sekkai
@@ -76,3 +77,28 @@ Heavy: no
 - 2026-11-29 — build_T002 (redispatch): preflight ok; no product path changed. Blocked on a consequence of reading B that conflicts with INTENT E1 (C1 "英語として流す" for the・is・of).
 - NEEDS-ORCHESTRATOR: Under reading B, short unlisted English words whose first letter reads as a vowel mora have a clean cut before their leftover letter (`is` reads いs, `of` reads おf, like `kak` reads かk), so `english_word("is")` = `Some((1, English))` and `is`+Space at the preedit start flushes `い` then `s ` (not `is `); is that the intended Space result for `is`/`of` (and AC2 tests must avoid such words), or must they flush whole? — readings: (B) keep B literally: `is`+Space → `い` + `s `, `of`+Space → `お` + `f `, `the`/`test`/`desk` flush whole, `kak` Enter → `かk`; (B') B for `english_word`, but when the tail found by B starts right after a single-vowel mora at the run start (`i|s`, `o|f`) the segment is the whole run — this also changes `ak`/`ik` (no existing test fixes those) but keeps `kak`→`かk`; (A'') B for Enter/commit (M004 E8 unchanged), whole-run fallback only for Space/period — contradicts the earlier C4 reasoning for `kyouhaxyz`.
 - 2026-11-29 — Orchestrator answer (second question): user ruling C5 「読める部分が 2 仮名以下なら全体を英語 (recommended)」 — in a letter run with leftover letters, when the romaji-readable part before the first leftover letter is at most 2 kana, the whole run is the English segment (`is`, `of`, `it`, `and`, `kak`, `kaky` → English as typed); otherwise the English segment is the trailing word per split_words, falling back to the smallest tail containing the first leftover letter (`kyouhatest` → きょうは + `test`, `kyouhaxyz` → きょうは + `xyz`). Supersedes the first answer for short runs; AC7 and the existing-test note now require rewriting the `kak`/`kaky` Enter expectations in pending_romaji.rs. INTENT E1/E2 and Corrections C5.
+- 2026-11-29 — build_T002 (redispatch 2): implemented per C5. New `crates/input/src/english.rs` (`WordClass`, `classify`, `english_word`: whole run when ≤2 kana before the first leftover letter; else trailing listed word / `split_words` word at a letter-free clean cut; else smallest such tail; `Both` only for a letter-free run). `lib.rs`: `english_tail` (run from start / non-alnum key / end of a judgment-decided segment), Space → `english_space` (left as `prefix_text`, then keys as typed + U+0020, preedit cleared, eaten), period flush (`flush_period`) and Enter (`flush_all(true)`, also candidate mode) flush the English word as typed without a space; `commit_all` uses `flush_all(false)` (M001 E8 unchanged); candidate-mode Space flushes the selection then acts as normal Space. Tests: english_classify.rs, english_space.rs, `type_joined` helper in support/mod.rs, pending_romaji.rs Enter expectations `kak`/`kaky` (commit_all unchanged). No new `.unwrap()` in crates/input/src.
+- 2026-11-29 — build_T002 Verify: pass (exit 0; sekkai-input incl. english_classify 4/4, english_space 10/10, and sweet-fcitx5 all ok; crates/rule, engine, zenz untouched). check-privacy.sh: all checks ok except the expected dirty-tree check before commit.
+- 2026-11-29 — orchestrator Verify (isolate gsd-path-task/tacitype-T002): pass, exit 0; output tail:
+  ```
+       Running tests/english_space.rs (target/release/deps/english_space-b37bdecb08bb3ad8)
+       Running tests/escape.rs (target/release/deps/escape-5b0540f21515fe0c)
+       Running tests/flush_rule.rs (target/release/deps/flush_rule-16123f828ea9b5bd)
+       Running tests/forced.rs (target/release/deps/forced-a535688af2c6a56e)
+       Running tests/keys.rs (target/release/deps/keys-0872ab2856d75624)
+       Running tests/pending_romaji.rs (target/release/deps/pending_romaji-2da9f598f5a99e31)
+       Running tests/period.rs (target/release/deps/period-42248d9d9907e83d)
+       Running tests/preedit_limit.rs (target/release/deps/preedit_limit-e064f97c9fb75c58)
+       Running tests/punct.rs (target/release/deps/punct-3c234a592d6a0ce1)
+       Running tests/reload.rs (target/release/deps/reload-2c644f8debb820aa)
+       Running tests/reselected.rs (target/release/deps/reselected-8d824f4c741a1ae4)
+       Running tests/short_sentence.rs (target/release/deps/short_sentence-e262360d5164023d)
+       Running tests/stable_k.rs (target/release/deps/stable_k-d9790d2ff5fca2a7)
+       Running tests/stale.rs (target/release/deps/stale-e3daa8cc011e76a2)
+       Running unittests src/lib.rs (target/release/deps/sweet_fcitx5-22ee83e4d62df899)
+       Running tests/config_txt.rs (target/release/deps/config_txt-9c5acc0a7cf1a09e)
+       Running tests/keysym.rs (target/release/deps/keysym-d65670c2a6c0ff8c)
+       Running tests/worker.rs (target/release/deps/worker-a678c491f564f602)
+     Doc-tests sekkai_input
+     Doc-tests sweet_fcitx5
+  ```
