@@ -280,6 +280,8 @@ target/release/tacitype eval --corpus "$D/prep/head500.jsonl" --right-reading co
   （停止の基準の 2 倍に届かない）。
 
 samples（同梱の 90 文、正解文節 480）で両案の `eval` を走らせた値と、試作（案 A、evidence-pitfalls.md）の値の並び。
+測った条件は句読点の扱い `count`（M003 の値。既定の `attach` では early_flushed / early_wrong が `preedit` 90 / 2・
+`completed` 84 / 2）で、表の値は `--punct count` で再現する。
 試作の欄は記録のある項目だけで、`-` は記録がない項目。
 
 | key | preedit | completed | 試作（案 A） |

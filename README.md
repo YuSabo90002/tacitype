@@ -355,12 +355,12 @@ target/release/tacitype eval --corpus "$DIR/prep/corpus.jsonl" --step bunsetsu -
 
 通信するのは `scripts/fetch-assets.sh`・`scripts/fetch-tatoeba.sh`（と cargo による依存の取得）だけで、
 `prep`・`sim`・`eval`・`learn`・`bench` の実行コードは HTTP クライアント、ソケット、外部コマンドの呼び出しを使わない。
-依存の sweet-engine には `simeji.rs`（外部の curl コマンドで Simeji のクラウドに問い合わせる）があるが、
-呼び出し元は `Session` だけで、tacitype は `Session` を使わない（`Converter`・`Dictionary`・`Zenz` を直接呼ぶ）。
+依存の sweet-engine（sekkai `dfb66bd`）には `simeji.rs`（外部の curl コマンドで Simeji のクラウドに問い合わせる経路）も
+`Session` もない（取り込み元の sweet-ime `aff073b` にはあった）。tacitype は `Converter`・`Dictionary`・`Zenz` を直接呼ぶ。
 
 `scripts/check-privacy.sh` が確かめるのは、上の「実コーパスで動かす」の検査 1〜5 の範囲に限る。検査 3 が `src/`・`examples/` に
 ネットワークの手段と `Session`・`simeji` の参照がないことを、検査 4 が依存の木にネットワーク系のクレートがないことを、
-検査 5 が依存のソースの外部コマンド起動・ソケット通信・動的ロードの箇所（`simeji.rs` の `Command::new` 3 箇所を含む）が
+検査 5 が依存のソースの外部コマンド起動・ソケット通信・動的ロードの箇所が
 `scripts/privacy-allowlist.tsv` の箇所数と一致することを確かめる。どれも静的な照合で、マクロ展開や別名の取り込みのような
 経路は拾えない。
 

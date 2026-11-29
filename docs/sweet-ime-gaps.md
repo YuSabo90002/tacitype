@@ -70,16 +70,16 @@ sweet-ime `aff073b` を取り込んだフォークで、tacitype は `Cargo.toml
   左文脈として渡しているが、sekkai の sweet-zenz でもこの制限は外しておらず（変えるのは ROADMAP M009 で効果が示されたときだけ）、
   zenz に届くのは直近 40 文字までである。そのため、流し済みの文字列が 40 文字を超える長い文では、
   設計の「左は文頭から推論に使う」とは一致しない（使われるのは直近 40 文字の左文脈）。
-- `sweet-engine` の `simeji.rs` は外部の `curl` コマンドで Simeji のクラウドに問い合わせる。
-  呼び出し元は `Session`（`session/conversion.rs` L48–63）だけで、tacitype は `Session` を
-  使わないので、この経路には届かない。`scripts/check-privacy.sh` が確かめるのは次の範囲に限る:
+- 取り込み元の sweet-ime `aff073b` の観察: その `sweet-engine` の `simeji.rs` は外部の `curl` コマンドで
+  Simeji のクラウドに問い合わせる。呼び出し元は `Session`（`session/conversion.rs` L48–63）だけだった。
+  tacitype が使う sekkai（rev `dfb66bd`）の `sweet-engine` には `simeji.rs` も `Session` もなく、この経路自体がない。`scripts/check-privacy.sh` が確かめるのは次の範囲に限る:
   tacitype の実行コード（`src/`・`examples/`）に `std::net`・ソケット・HTTP クライアント・`Command::new` と
   `Session`・`simeji` の参照がないこと（検査 3、コメント行は除く）、`cargo tree --locked -e normal` に
   ネットワーク系のクレートがないこと（検査 4）、そして `Cargo.lock` のクレートのうち tacitype から通常の依存で
   たどれるもの（実行時に入るライブラリと proc-macro、およびその build スクリプト）のソースにある外部コマンド起動・
   ソケット通信・動的ロードの箇所が、許可リスト `scripts/privacy-allowlist.tsv`（クレート・版・ファイル・パターン・
-  箇所数と、tacitype から届かない理由）と完全一致すること（検査 5。この `simeji.rs` の `Command::new` 3 箇所も
-  許可リストの 1 行）。箇所が増えても減っても落ち、許可リストの更新は理由を書いたコミットで行う。
+  箇所数と、tacitype から届かない理由）と完全一致すること（検査 5）。
+  箇所が増えても減っても落ち、許可リストの更新は理由を書いたコミットで行う。
   検査 5 はソースの文字列を数える静的な照合なので、マクロ展開・別名の取り込み・build スクリプトが生成するコードを
   経由する呼び出しは拾えず、呼び出しの解析で到達しないことを証明するものでもない。
 - `ZenzReranker`・`convert_best`・`with_reranker`・`Session`・`learn`・`with_history` は

@@ -3,9 +3,9 @@ id: T005
 title: tacitype の文書の古い記述 DOCS-AUDIT #25〜#29 を推奨どおりに直す
 wave: 2
 deps: []
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T005
+base: 696ba7781fbe5558f4ee2e1712c0a4bdf10eb3b2
 worktree: null
 task_branch: null
 files:
@@ -58,3 +58,27 @@ Heavy: no
 ## Log
 
 - 2026-11-29 — created by planner
+- 2026-11-29 — build_T005: README.md「通信について」を sekkai `dfb66bd` の sweet-engine に simeji.rs も Session もない（取り込み元 sweet-ime `aff073b` にはあった）と書き直し、検査 5 の simeji 括弧書きを削除（#25・#26）。docs/sweet-ime-gaps.md の simeji 段落を sweet-ime `aff073b` の観察と明記し sekkai の sweet-engine にはこの経路がないと追記、検査 5 の括弧書きを削除（#27・#28）。docs/public-corpus.md の samples 表の前に測定条件 `count`（M003）と既定 `attach` の preedit 90 / 2・completed 84 / 2 を追記、表の値は不変（#29）。Verify: exit 0（doc テスト 3 本 ok、check-docs: ok、check-privacy: すべて ok）。
+- 2026-11-29 — orchestrator Verify (sidecar gsd-path-verify/task-t005-verify): pass, exit 0; output tail:
+  ```
+     Compiling serde_spanned v0.6.9
+     Compiling toml_datetime v0.6.11
+     Compiling sekkai-rule v0.8.6 (https://github.com/YuSabo90002/sekkai?rev=dfb66bd871aa767620ce422e3573b4bc5e11c463#dfb66bd8)
+     Compiling sudachi v0.7.0 (https://github.com/WorksApplications/sudachi.rs?rev=5de0410b6edfd428fc510cc9763440772e9619d5#5de0410b)
+     Compiling toml_edit v0.22.27
+     Compiling toml v0.8.23
+     Compiling tacitype v0.1.0 (/home/yuta/.gsd-path/projects/1719c2968710601b9e013834aaf2216c0c27abe9393f5301beb646442c9b76fc/ae10e25e4ed41fe127c530146e132205b9203af343b38938fa42c431407ac861/verify/task-t005-verify)
+      Finished `release` profile [optimized] target(s) in 12.85s
+       Running tests/counting_doc.rs (target/release/deps/counting_doc-5ba529e76ef929d0)
+       Running tests/public_corpus_doc.rs (target/release/deps/public_corpus_doc-121f7740d0cad696)
+       Running tests/right_reading_doc.rs (target/release/deps/right_reading_doc-a3b084b7daf21f52)
+  check-docs: ok
+  check-privacy: ok git status --untracked-files=all に生成物・資産のパスはない（CHECK_PRIVACY_SCOPE=generated）
+  check-privacy: ok git ls-files に辞書・モデル・派生物・出力・ログのファイルはない
+  check-privacy: ok 追跡している *.tsv は名指しした同梱データと許可リストだけ
+  check-privacy: ok src/・examples/ に std::net・ソケット・HTTP クライアント・Command::new はない
+  check-privacy: ok src/・examples/ に Session・simeji の参照はない
+  check-privacy: ok 依存の木に reqwest・ureq・hyper・curl・isahc はない
+  check-privacy: ok 依存のソースの外部コマンド・通信・動的ロードの箇所は許可リストと一致（10 件）
+  check-privacy: すべて ok
+  ```
