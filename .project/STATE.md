@@ -143,3 +143,4 @@ it on completion. If this file and the artifacts disagree, the artifacts win
 - 2026-11-29 — plan — INTENT Corrections C4 recorded at plan approval (E2: English word is one segment, only the trailing English word becomes English; both-readable Space full-width then half-width if English); plan revision before approval
 - 2026-11-29 — plan — plan approved
 - 2026-11-29 — build — build started
+- 2026-11-29 — build — INTENT Corrections C5 recorded from user ruling in chat (short runs: readable part <=2 kana -> whole run English); T002 contract repaired before re-activation
