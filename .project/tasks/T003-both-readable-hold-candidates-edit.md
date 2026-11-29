@@ -3,9 +3,10 @@ id: T003
 title: 両方に読める語に英語の綴りを判定の候補として渡して保留し、英語の文節の候補窓に綴りと仮名を並べ、編集モードの後に分類を当て直す
 wave: 2
 deps: [T001, T002]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T003
+base: 2739683ee923f8183f1a9bea6b3454d76a7b7255
+member_base: c53528459411cebf02423bdaa348f6972427d25d
 worktree: null
 task_branch: null
 repo: sekkai
@@ -74,3 +75,51 @@ Heavy: no
 ## Log
 
 - 2026-11-29 — created by planner
+- 2026-11-29 — build_T003: `JudgeTicket.spellings: Vec<SpanCandidate>` を足した（`request()` は不変）。状態機械は `spellings`（範囲・打鍵のとおりの綴り・分類）を打鍵と決定済みの文節から作り直し（`compute_spellings`／`respell`: 各英字の並びの終わりで `english_tail`＝`english_word` と決定済みの区切り）、読みが同じでも綴りが変われば generation を進める（大文字小文字だけの編集など）。末尾の未解決のローマ字は M001 E6（`pending_romaji.rs` が固定: 打ちかけでは generation を進めない）に合わせて綴りに含めない（並びは未解決のローマ字の手前まで）。保留中の文節がちょうど `Both` の語の範囲なら判定の 1 番目の表記で出す（ほかの保留はひらがな、語より広い文節もひらがな）。綴りの表記で流れる文節（判定・Ctrl+K・英単語＋Space の強制・句点・Enter・候補の承認）は直後の U+3000 を U+0020 にして一緒に流し、仮名なら全角のまま（`text_of`・`flush_prefix`・`flush_selected`・`flush_all`）。候補窓は先頭から始まる英語の文節の綴りを M006 の並びに足す（同じ範囲なら同じ範囲の候補の後、別の範囲なら別の終わりの候補の後に綴りとその範囲のひらがな。判定に綴りがなくても入る）。打ちかけの英単語（`Test` の末尾 `t` が未解決）の綴りは未解決のローマ字ごとの候補（`Item.rest`）で、承認するとそのローマ字ごと流れる。編集の終わり（`end_edit`）で分類を当て直す（流さない）。support の `Mock` は `judge_spelled` を上書きし `spelled` に記録、綴りを重なる文節の候補に入れ、`spell_first`・`spell_margin` で綴りを 1 番目・範囲の文節の margin を指定できる（綴りのない依頼は今までと同じ応答）。`judge_once`・`settle` は `judge_spelled(&t.request(), &t.spellings)`。新しいテスト: `english_hold.rs`（6 件、wave-1 所見の語より広い文節を含む）・`english_candidates.rs`（3 件）・`english_edit.rs`（3 件）。既存のテストは support のほかは変えていない。`crates/input/src` に新しい `.unwrap()` はない。
+- 2026-11-29 — build_T003 Verify: pass（exit 0。`cargo test --locked --release -p sekkai-input -p sweet-fcitx5` すべて ok、crates/rule・engine・zenz の差分なし）。所見: `preedit_limit.rs` は 2.25s → 3.22s（打鍵ごとの綴りの作り直しの分。速度は所見）。`scripts/check-privacy.sh` は code・crates・deps の検査が ok で、tree の検査だけ未コミットの差分で NG（コミット前のため）。
+- 2026-11-29 — orchestrator Verify (isolate gsd-path-task/tacitype-T003): pass, exit 0; output tail:
+  ```
+       Running tests/english_space.rs (target/release/deps/english_space-b37bdecb08bb3ad8)
+       Running tests/escape.rs (target/release/deps/escape-5b0540f21515fe0c)
+       Running tests/flush_rule.rs (target/release/deps/flush_rule-16123f828ea9b5bd)
+       Running tests/forced.rs (target/release/deps/forced-a535688af2c6a56e)
+       Running tests/keys.rs (target/release/deps/keys-0872ab2856d75624)
+       Running tests/pending_romaji.rs (target/release/deps/pending_romaji-2da9f598f5a99e31)
+       Running tests/period.rs (target/release/deps/period-42248d9d9907e83d)
+       Running tests/preedit_limit.rs (target/release/deps/preedit_limit-e064f97c9fb75c58)
+       Running tests/punct.rs (target/release/deps/punct-3c234a592d6a0ce1)
+       Running tests/reload.rs (target/release/deps/reload-2c644f8debb820aa)
+       Running tests/reselected.rs (target/release/deps/reselected-8d824f4c741a1ae4)
+       Running tests/short_sentence.rs (target/release/deps/short_sentence-e262360d5164023d)
+       Running tests/stable_k.rs (target/release/deps/stable_k-d9790d2ff5fca2a7)
+       Running tests/stale.rs (target/release/deps/stale-e3daa8cc011e76a2)
+       Running unittests src/lib.rs (target/release/deps/sweet_fcitx5-22ee83e4d62df899)
+       Running tests/config_txt.rs (target/release/deps/config_txt-9c5acc0a7cf1a09e)
+       Running tests/keysym.rs (target/release/deps/keysym-d65670c2a6c0ff8c)
+       Running tests/worker.rs (target/release/deps/worker-a678c491f564f602)
+     Doc-tests sekkai_input
+     Doc-tests sweet_fcitx5
+  ```
+- 2026-11-29 — orchestrator regression Verify of T002 (isolate gsd-path-task/tacitype-T003): pass, exit 0; output tail:
+  ```
+       Running tests/english_space.rs (target/release/deps/english_space-b37bdecb08bb3ad8)
+       Running tests/escape.rs (target/release/deps/escape-5b0540f21515fe0c)
+       Running tests/flush_rule.rs (target/release/deps/flush_rule-16123f828ea9b5bd)
+       Running tests/forced.rs (target/release/deps/forced-a535688af2c6a56e)
+       Running tests/keys.rs (target/release/deps/keys-0872ab2856d75624)
+       Running tests/pending_romaji.rs (target/release/deps/pending_romaji-2da9f598f5a99e31)
+       Running tests/period.rs (target/release/deps/period-42248d9d9907e83d)
+       Running tests/preedit_limit.rs (target/release/deps/preedit_limit-e064f97c9fb75c58)
+       Running tests/punct.rs (target/release/deps/punct-3c234a592d6a0ce1)
+       Running tests/reload.rs (target/release/deps/reload-2c644f8debb820aa)
+       Running tests/reselected.rs (target/release/deps/reselected-8d824f4c741a1ae4)
+       Running tests/short_sentence.rs (target/release/deps/short_sentence-e262360d5164023d)
+       Running tests/stable_k.rs (target/release/deps/stable_k-d9790d2ff5fca2a7)
+       Running tests/stale.rs (target/release/deps/stale-e3daa8cc011e76a2)
+       Running unittests src/lib.rs (target/release/deps/sweet_fcitx5-22ee83e4d62df899)
+       Running tests/config_txt.rs (target/release/deps/config_txt-9c5acc0a7cf1a09e)
+       Running tests/keysym.rs (target/release/deps/keysym-d65670c2a6c0ff8c)
+       Running tests/worker.rs (target/release/deps/worker-a678c491f564f602)
+     Doc-tests sekkai_input
+     Doc-tests sweet_fcitx5
+  ```
