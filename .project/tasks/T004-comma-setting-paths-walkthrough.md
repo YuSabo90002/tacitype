@@ -80,3 +80,30 @@ Heavy: yes
 ## Log
 
 - 2026-11-29 — created by planner
+- 2026-11-29 — build_T004: implemented. sekkai_input: `Comma {Attach (default), Period}`, `parse_comma`, `InputConfig.comma`; `period_end` treats 「、」「，」 as period-class when `Comma::Period` (wins over `punct = count`; crates/rule untouched). config.rs: key `comma` after `punct` in KEYS/summary/set/reset, `Settings::default` and tests/support `config` write `comma: Comma::Attach`. Tests: crates/input/tests/comma.rs (6), config_txt.rs (+3 comma tests, ALL_SET gains `comma = period`, line refs 11→12). dbus_harness.py: DEFAULT_LINE with `comma = attach`; scenes (19)–(24) edit mode / forced commit, (25) comma period/attach/invalid, (26) long sentence with `stable_k = 50`; format check covers them. Note: fcitx5's D-Bus frontend merges adjacent same-format spans, so the edit-mode romaji is checked as the ASCII run at the end of the preedit text, not as its own span. docs/walkthrough.md: old 「## Hyprland（text-input-v3）」「## X11」 replaced by 「経路ごとの確認の決まり」 + common steps 1–8 and four path sections (launch lines, tiproto WAYLAND_DEBUG protocol-name check, chrome://version, xim.conf/UseOnTheSpot, E16/E20 NEEDS-USER handling), per-path record format, comma in config.txt section, new D-Bus scenes and N6 statement in 「機械で確かめる部分」; 「## 候補窓」 kept. README 「現在の状態」 rewritten (M006 operations, candidate window, comma; unfinished items as 「後のマイルストーン」), comma in settings. Left context (E12) is not observable by hand (not shown on screen or in logs); the walkthrough says so and points to the unit tests — reviewer may want to judge this.
+- 2026-11-29 — build_T004: Verify (task command, offline) exit 0: workspace tests ok (44 result lines ok), comma ok, config_txt ok, D-Bus harness ALL PASSED, check-privacy すべて ok; `git reset -q` run.
+- 2026-11-29 — orchestrator Verify (isolate gsd-path-task/tacitype-T004): pass, exit 0; output tail:
+  ```
+   --> crates/engine/src/special.rs:5:15
+    |
+  5 | pub(crate) fn bracket_candidate(reading: &str) -> Option<&'static str> {
+    |               ^^^^^^^^^^^^^^^^^
+  
+  warning: `sweet-engine` (lib) generated 11 warnings
+      Finished `release` profile [optimized + debuginfo] target(s) in 0.01s
+       Running tests/config_txt.rs (target/release/deps/config_txt-9c5acc0a7cf1a09e)
+  check-privacy: ok tree: git status --untracked-files=all に生成物・辞書・モデルのパスはない（CHECK_PRIVACY_SCOPE=generated）
+  check-privacy: ok index: git ls-files に *.dict *.dic *.safetensors *.swz *.gguf *.jsonl *.log はない
+  check-privacy: ok index: 追跡している *.tsv は名指しした同梱データと許可リストだけ
+  check-privacy: ok index: 範囲外のクレート・android/・macos/・simeji・reports.rs・更新確認・旧 Session のパスに追跡ファイルはない
+  check-privacy: ok code: crates/ のソースに curl・simeji・std::net・ソケット・HTTP クライアント・surrounding text の語はない
+  check-privacy: ok code: crates/ のソースの Command::new は許可（0 件）の外にない
+  check-privacy: ok code: fcitx5 クレート・状態機械・規則のクレートに ZenzReranker・with_reranker・with_history・with_user_dict・correct_with_gain・UndoCommit・ファイルへの書き込みの API の参照はない
+  check-privacy: ok code: crates/ のソースに窓を作る API（GTK・Qt・Wayland の surface・layer shell・xcb・Xlib）はない
+  check-privacy: ok code: crates/fcitx5/cpp の候補は CommonCandidateList だけを通り、ほかの候補の列と fcitx::UserInterface の継承はない
+  check-privacy: ok crates: 依存の木に reqwest・ureq・hyper・curl・isahc・eframe はない
+  check-privacy: ok deps: 依存のソースの外部コマンド・通信・動的ロードの箇所は許可リストと一致（7 件）
+  check-privacy: すべて ok
+  ```
+- 2026-11-29 — orchestrator regression Verify of T001 (isolate gsd-path-task/tacitype-T004): fail, exit 1
+- 2026-11-29 — orchestrator regression Verify of T002 (isolate gsd-path-task/tacitype-T004): fail, exit 1
