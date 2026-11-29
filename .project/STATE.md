@@ -1,15 +1,15 @@
 ---
 pipeline: gsd-path/v2
 project: tacitype
-milestone: shared-rule-core-counting
-phase: shipped
+milestone: operation-and-display
+phase: plan
                     # inspect only for brownfield; greenfield starts at define
                     # roadmap only in program flow (CHARTER.md exists)
 status: done
-branch: gsd-path/M005
+branch: gsd-path/M006
                     # the router rebinds before any next-milestone file change
                     # the bound branch is never main; ship integrates it there
-archive: .project/archive/005-shared-rule-core-counting
+archive: null
 integration_default: direct
 integration: direct
 integration_source: default
@@ -117,3 +117,9 @@ it on completion. If this file and the artifacts disagree, the artifacts win
 - 2026-11-29 — ship — member bound ref fast-forwarded on origin dfb66bd -> 20d3ebe9e2ca68329cc054fd3a597df0ad2d4e9a (lease dfb66bd) by user ruling ("GitHub のブランチを 20d3ebe まで進める") so close-members accepts the published bound branch
 - 2026-11-29 — ship — final gate passed; shipping approval pending
 - 2026-11-29 — shipped — archive preflight passed; shipment recorded
+- 2026-11-29 — inspect — next milestone M006 operation-and-display bound at base b1530a0afee683b7fdb50ab35c8cab45698081f0; previous M005 ship ff8e60b07e839d91f097f224915bdeaf957c290b integrated b1530a0afee683b7fdb50ab35c8cab45698081f0 archive .project/archive/005-shared-rule-core-counting branch gsd-path/M005
+- 2026-11-29 — inspect — inspection artifacts passed
+- 2026-11-29 — define — define started (milestone + brownfield)
+- 2026-11-29 — define — milestone intent approved
+- 2026-11-29 — plan — planning started
+- 2026-11-29 — plan — plan approved

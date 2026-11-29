@@ -138,7 +138,7 @@ Depends on: [M004]
 Surfaces: tacitype の sim・eval コマンド, sekkai の設定ファイル config.txt
 Status: shipped
 Archive: .project/archive/005-shared-rule-core-counting
-Integrated: null
+Integrated: b1530a0afee683b7fdb50ab35c8cab45698081f0
 
 Scope: in
 - tacitype の依存の切り替え: tacitype が sekkai の共有クレートを git の rev 固定で依存し、`sweet-engine`・`sweet-zenz` の出どころを sweet-ime から sekkai の同じ rev に移す。正解境界での数え方（`SentenceState`・`gold_done`・`KeyFeed`・`Track`）は tacitype の `src/sim` に残して共有クレートに渡す
@@ -186,7 +186,7 @@ Open questions
 Goal: 設計メモ「操作体系」の表の全部（普段の入力・候補表示中・編集モード・強制確定の場面）と「表示」の節（決定済みと保留中の区別・候補窓・編集モードのローマ字表示）を sekkai の状態機械に載せ、Wayland・IM モジュール・XIM の各経路で表どおりに動き、表どおりに見えるようにする。
 Depends on: [M005]
 Surfaces: fcitx5 の sekkai 入力メソッド（text-input-v3 アプリ）, fcitx5 の sekkai 入力メソッド（text-input-v1 アプリ）, fcitx5 の sekkai 入力メソッド（IM モジュールのアプリ）, fcitx5 の sekkai 入力メソッド（XIM のアプリ）, fcitx5 の候補窓
-Status: pending
+Status: active
 Archive: null
 Integrated: null
 
