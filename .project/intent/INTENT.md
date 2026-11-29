@@ -41,13 +41,13 @@ M004・M005 で sekkai は暗黙確定で動き、config.txt で規則を変え�
 | E1 | SC1 | empty | criterion SC1 | preedit が空のとき、Ctrl+J・変換・Ctrl+K・Esc・矢印・Home・End・Tab・BackSpace・Enter はすべてアプリにそのまま渡し、sekkai は何もしない。 |
 | E2 | SC1 | boundary | held-out | 候補の巡回は両端で折り返す。最後の候補で Ctrl+J（変換）を押すと最初の候補に、最初の候補で上矢印を押すと最後の候補に戻る。候補が 1 つだけのときは、どちらも変わらない。 |
 | E3 | SC1 | boundary | held-out | 左右の伸縮の端。先頭の文節が読み 1 文字のときの左（縮める）と、先頭の文節が preedit の残り全部のときの右（伸ばす）は、何も変えず候補窓もそのまま。伸縮したら、新しい範囲で候補を作り直し、選択は最初の候補に戻す。 |
-| E4 | SC1 | idempotency | held-out | Esc はユーザーの裁定「入る前の状態にそのまま戻す」のとおり。候補表示中は Ctrl+J（変換）を押す直前の preedit・区切り・カーソルに、編集モード中は BackSpace で入る直前の preedit に戻し、普段の入力に戻る。普段の入力中で preedit があるときの Esc は、移動キーと同じに扱う（全部流してからアプリに渡す）。 |
+| E4 | SC1 | idempotency | held-out | Esc はユーザーの裁定「入る前の状態にそのまま戻す」のとおり。候補表示中は Ctrl+J（変換）を押す直前の preedit・区切り・カーソルに、編集モード中は BackSpace で入る直前の状態に戻す。候補表示中から BackSpace で入った編集モードの Esc は、候補表示中（BackSpace の直前に選んでいた候補のまま）に戻す（Corrections C4「候補表示中に戻す」）。普段の入力中で preedit があるときの Esc は、移動キーと同じに扱う（全部流してからアプリに渡す）。 |
 | E5 | SC1 | adjacency | criterion SC1 | 編集モードのカーソルの移動（ROADMAP M006 の表のとおり）。文節の端を越えると隣の文節へ移り、抜けた文節を変換し直す。先頭を左に越えたら全部流して左矢印をアプリに渡し、末尾を右に越えたら普段の入力に戻る。 |
-| E6 | SC1 | encoding | held-out | 候補表示中の数字キーは、文字として扱う（候補の番号選びには使わない）。表の「文字と Space で選んだ候補を承認して末尾に入る」のとおり、選んだ候補を承認して、その数字を末尾に入れる。 |
+| E6 | SC1 | encoding | held-out | 候補表示中の数字キーは、文字として扱う（候補の番号選びには使わない）。候補表示中の文字と Space は、選んでいる候補（先頭の文節）を承認してその場で本文に流し、打った文字（Space は全角の空白）を preedit の末尾に入れる（Corrections C4「その候補まで流す」。Ctrl+K と同じく選んだら流れる）。 |
 | E7 | SC1 | ordering | held-out | 選び直しは、ユーザーの裁定「その入力中だけ使う」のとおり。候補表示中に別の候補を選んで承認した文節は、`reselected` の保留理由として今の preedit の中でだけ使う。流した時点で忘れ、ファイルにもログにも残さない。`reselected = false` のときは使わない。 |
 | E8 | SC1 | encoding | held-out | 読点の設定は、ユーザーの裁定「comma = attach\|period、既定 attach」のとおり。`comma = period` のとき「、」「，」は句点と同じに、そこまでを強制的に決定して流す。`attach` は M005 の扱い（前の文節に付けて数えない）。値が不正なら既定に戻し、fcitx5 のログに 1 行出す（M005 E6 と同じ）。`punct = count` との組み合わせでは、`comma = period` が優先する。 |
 | E9 | SC1 | ordering | criterion SC1 | Ctrl+K は普段の入力中でも、先頭の文節を承認してその場で流す（設計メモ「強制的に決定・切り離す場面」の表）。候補表示中の Ctrl+K と下矢印は、承認して流し、次の文節の候補を出す。 |
-| E10 | SC1 | boundary | criterion SC1 | 変換キーは Ctrl+J と同じ役（候補を出す・次の候補・編集を終えて候補を出す）。半角/全角は IME のオン/オフの切り替えのまま、無変換は IME オフのまま（ユーザーの裁定）。候補表示中の上矢印は前の候補（ユーザーの裁定）。 |
+| E10 | SC1 | boundary | criterion SC1 | 変換キーは Ctrl+J と同じ役（候補を出す・次の候補・編集を終えて候補を出す）。半角/全角は IME のオン/オフの切り替えのまま、無変換は IME オフのまま（ユーザーの裁定）。候補表示中の上矢印は前の候補（ユーザーの裁定）。変換キーは、作者の機に日本語キーボードがないため、手で見る確認の代わりに単体テスト（`crates/fcitx5/tests/keysym.rs`）と私的な D-Bus の自動確認（keysym 0xFF23）を証拠として認める（Corrections C4「機械の確認で認める」）。 |
 | E11 | SC7 | boundary | held-out | preedit の上限 4000 バイト。preedit が上限を超えそうなときは、左の文節から決定して流し、上限の中に収める。打鍵は失わない。保留が句点まで延びる長い文（上限の手前まで）は、そのまま全部表示される。 |
 | E12 | SC8 | concurrency | criterion SC8 | 確定ログ（左の文脈）を無効にするのは、移動キー・フォーカス移動・クリック（fcitx5 の reset）・IME のオフ。Enter による改行と句点・Ctrl+K による流しでは無効にしない。 |
 | E13 | SC6 | empty | criterion SC6 | 独自の候補窓がないことの調べる範囲は、sekkai の追跡されているファイルのうち `crates/` の下。調べ方は、sekkai の秘匿検査か単体テストに足す検査で、窓を作る API（GTK・Qt・Wayland の surface・xcb の窓の作成）を呼ぶ箇所がないことと、候補が `CommonCandidateList` だけを通ることを確かめる。合格は、その検査が ok で、該当が 0 件のとき。 |
@@ -57,7 +57,7 @@ M004・M005 で sekkai は暗黙確定で動き、config.txt で規則を変え�
 | E17 | SC9 | none | dismissed | 文書の記述の置き換えで、データの形を持たない。正しさは check-docs と監査の推奨との突き合わせで見る。 |
 | E18 | SC3 | empty | criterion SC3 | text-input-v1 の確認は、SC2 と同じ手順を Chromium（`--enable-wayland-ime --wayland-text-input-version=1` 相当の起動）で行う。アプリが text-input-v1 で繋がっていることを、確認の記録に書く。 |
 | E19 | SC4 | encoding | criterion SC4 | IM モジュールの経路では、決定済みと保留中の区別は表記（漢字かな交じりとひらがな）と区間ごとの下線で見る。色では区別しない（N4）。候補表示中の強調は、先頭の文節の区間だけに出る。 |
-| E20 | SC5 | boundary | criterion SC5 | XIM の経路は fcitx5 の既定の preedit の方式（on-the-spot）で確かめる。アプリが別の方式で繋がり区間の書式が描かれないときは、その旨と観察を確認の記録に書き、最終レビューで NEEDS-USER として裁定する。 |
+| E20 | SC5 | boundary | criterion SC5 | XIM の経路は fcitx5 の既定の preedit の方式（over-the-spot。xim.conf の `UseOnTheSpot` の既定はオフ）で確かめる（Corrections C4「over-the-spot を証拠に認める」。当初の「既定は on-the-spot」は誤りだった）。区間の書式が描かれないときは、その旨と観察を確認の記録に書き、最終レビューで NEEDS-USER として裁定する。 |
 
 ## Prohibitions
 
@@ -147,3 +147,5 @@ ROADMAP M006 の Risks のとおり。加えて次の 2 つ。
 - C1 2026-11-29: "変換=Ctrl+J、半角/全角は切替のまま (recommended)"；"上矢印で前の候補 (recommended)"；"どちらも入れない (recommended)"；"推奨どおり：5 件とも fix-doc (recommended)"
 - C2 2026-11-29: "今のまま（全角の空白を preedit に） (recommended)"；"入る前の状態にそのまま戻す (recommended)"；"その入力中だけ使う (recommended)"；"comma = attach|period、既定 attach (recommended)"
 - C3 2026-11-29: "承認 / 端と禁止は推奨どおり"
+- C4 2026-11-29: （出荷の確認と最終レビューを受けて）候補表示中の Space・文字の承認 — "その候補まで流す"（あわせて "その候補を承認されるを流した場合まる2の不具合は無くなる"）；候補表示中から入った編集モードの Esc — "候補表示中に戻す (recommended)"；変換キー — "機械の確認で認める (recommended)"；Chromium の text-input-v1 の確かめ — "後で確かめて記録する (recommended)"；XIM — "over-the-spot を証拠に認める (recommended)"
+- C5 2026-11-29: E7（E6 の訂正の後の reselected）— "承認して build 開始 / reselected は推奨どおり"（E7 はそのまま。候補表示中の承認でその文節はすぐ流れるので、reselected の保留理由は実際には効かなくなることを受け入れる）

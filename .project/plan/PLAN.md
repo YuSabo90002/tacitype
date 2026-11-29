@@ -116,6 +116,19 @@ Review depth: full
 |------|-------|------|-------|
 | T006 | Fix wave 1 cycle 1 review findings in T001 | T001 | crates/input/src/lib.rs, crates/input/tests/candidate.rs, crates/input/tests/forced.rs, crates/input/tests/reselected.rs, crates/input/tests/support/mod.rs |
 
+## Wave 4 — 最終レビューの patch（PATCH-FINDINGS P001〜P004）
+
+Goal: 最終レビュー（`.project/review/FINAL.md`、Reviewed HEAD 46adb0c）の指摘 P001〜P004（`.project/review/PATCH-FINDINGS.md` の順）を、INTENT Corrections C4（E4・E6・E10・E20 と Chromium の記録）のとおりに直す。すべて sekkai（`repo: sekkai`）のタスク。対応: P001 → T007（`crates/input`: 「，」の held-out E8 と C4 の E4）。P002 → T008（`crates/input`: C4 の E6 と、その帰結の E7）と T009（`crates/fcitx5`: 最初の Ctrl+J の候補窓の位置）。P003・P004 → T010（`docs/walkthrough.md` と README）。P002 を 2 つに分けた理由: T003・T006 の Verify は `crates/fcitx5` に差分がないことを確かめるので、`crates/input` と `crates/fcitx5` を同じタスクで変えると、`crates/input/src/lib.rs` を共有する T003・T006 の Verify が着地で必ず落ちる（LESSONS 005 の「途中の状態を固定した Verify」）。分ければ supersedes なしで両方の Verify が通る。P003 と P004 をまとめた理由: どちらも直す先が `docs/walkthrough.md` の 1 つだけで、分けると同じファイルを直す小さなタスク 2 つを直列にすることになる。層: T007・T009・T010 は files が重ならないので最初の層で並べて走り、T008 は `crates/input/src/lib.rs`・`crates/input/tests/support/mod.rs` を T007 と共有するので次の層。
+Review depth: full
+
+### Wave 4 の作者の再確認（Surface の証拠）
+
+Surface contract の 5 つの区画（T004・T002）はそのまま使う（基準は区画ごとに 1 つ）。この wave の後の最終レビューは、変わった項目について作者が作者の機で見た記録を SC2・SC3・SC5 の証拠として求める（N6。ship で作者に依頼する）:
+1. text-input-v3（SC2）: GNOME Text Editor・KWrite・Firefox で、手順書の「共通の手順」の候補表示中の手順（Surface contract の text-input-v3 の Walkthrough 3・4）をやり直す。最初の Ctrl+J で候補窓が先頭の文節（強調の区間）の下に出ること（T009）、文字・数字・Space で選んだ候補が本文に流れ打った文字が preedit の末尾に入ること（T008、C4 の E6）、候補表示中から BackSpace で入った編集モードの Esc で候補表示中（選んでいた候補のまま）に戻ること（T007、C4 の E4）を見て、記録欄に残す。起動は T010 で直した行を使う。
+2. text-input-v1（SC3）: Chromium で、記録欄の `text-input-v1 の繋がりの証拠`（`chrome://version` の「コマンドライン」の行と `zwp_text_input_manager_v1` の出力）を埋め、共通の手順をやり直す（E18、C4「後で確かめて記録する」）。
+3. XIM（SC5）: 既定の over-the-spot で既に ok の記録がある（C4「over-the-spot を証拠に認める」）。手順書の直し（T010）だけなので、作者の再確認は候補表示中の手順の変わった行（上の 1 の E6・E4）に限る。
+4. 変換キー（E10）は C4「機械の確認で認める」のとおり、`crates/fcitx5/tests/keysym.rs` と D-Bus の確認の Henkan（0xFF23）を証拠にし、手で見る記録は求めない。
+
 ## Intent coverage
 
 | Criterion | Task | Acceptance |
@@ -149,6 +162,17 @@ Review depth: full
 | SC9 | T005 | AC2 |
 | SC9 | T005 | AC3 |
 | SC9 | T005 | AC4 |
+| SC1 | T007 | AC1 |
+| SC1 | T007 | AC2 |
+| SC1 | T007 | AC3 |
+| SC1 | T008 | AC1 |
+| SC1 | T008 | AC2 |
+| SC1 | T008 | AC3 |
+| SC2 | T009 | AC1 |
+| SC2 | T009 | AC2 |
+| SC2 | T010 | AC1 |
+| SC3 | T010 | AC2 |
+| SC5 | T010 | AC3 |
 
 ## Held-out checks
 
@@ -168,6 +192,8 @@ Review depth: full
 - T003 → T001: ファイルの重なり（`crates/input/src/lib.rs`・`crates/input/tests/support/mod.rs`）と同じ Interface contract（`Mode::Edit` に入るのは T003 だけ）。T003 は T001 の Verify も通して着地する。
 - T004 → T003: ファイルの重なり（`crates/input/src/lib.rs`・`crates/input/tests/support/mod.rs`）。T004 → T002: ファイルの重なり（`crates/fcitx5/tests/dbus_harness.py`・`crates/fcitx5/tests/run-dbus-harness.sh`・`docs/walkthrough.md`）と Interface contract「D-Bus の確認の観測の口」。あわせて前提の効果: T004 の D-Bus の編集モードの場面と手順書の編集モードの手順は、T003 の編集モードが着地した addon でしか通らない（レビューで見える証拠: T003 の着地の commit が T004 の層の base の祖先にある）。T004 は T001・T002・T003 の Verify も通して着地する。
 - T005 は何も受け取らず、何も渡さない（coordinator の文書だけ）。sekkai のタスクとリポジトリが違うので、wave 2 の最初の層で T003 と並べて走る。
+- Wave 4: T008 → T007: ファイルの重なり（`crates/input/src/lib.rs`・`crates/input/tests/support/mod.rs`）。T008 は T007 の着地の後の層で走り、T007 の Verify も通して着地する。T007・T009・T010 は互いに files が重ならず、何も受け渡さない（Interface contract はどれも None）ので最初の層で並べて走る。T009 は T008 の E6 の変更に依らない（D-Bus の確認の既存の場面は候補表示中に文字を打たない。新しい `first Ctrl+J:` の場面も文字を打たない形にする）。T010 の手順書の E6・E4 の記述は T007・T008 の振る舞いを書くが、受け取るのは INTENT C4 の文言だけでデータの受け渡しはない（レビューは手順書と INTENT E4・E6 の突き合わせで見る）。
+- Wave 4 の着地で通す前のタスクの Verify: T007・T008 は `crates/input/src/lib.rs` などを共有する T003・T004・T006 の Verify（T001 の Verify は T004 の supersedes で退いており、T004 の Verify がその代わりに走る）を通す。T003・T006 の Verify の「`crates/fcitx5` に差分がない」は、`crates/fcitx5` を変えない T007・T008 では通る。T009 は T002 のファイル（engine.cpp ほか）と T004 の D-Bus の確認のファイルを共有するので T004 の Verify を通す。T010 は `docs/walkthrough.md`・`README.md` を共有するので T004 の Verify（節の見出し 5 つと古い見出しがないこと、README の `comma`）を通す。新しいタスクの Verify は、後の patch のタスクが変えうる `crates/input`・`crates/fcitx5` の差分のなさを固定しない（LESSONS 005）。どれも前のタスクの Verify が通らなくなる変更ではないので supersedes は置かない（E4・E6 の古い固定のテストは、そのテストのファイルを files に持つ T007・T008 が書き直す）。
 - T001 と T002 の Verify が単体テスト・D-Bus の確認で固定するのは、後のタスクが変えない行だけにする（LESSONS 005）。普段の入力中の「末尾が変換結果のときの BackSpace」と候補表示中の BackSpace は T003 の行なので、T001 は固定しない。config.txt の既定値の 1 行（`comma` が入る）は T004 が D-Bus の確認の期待値と一緒に変える。そのため supersedes は置かない。
 
 ## 計画上の解釈とリスク（レビュー向け）
@@ -181,3 +207,11 @@ Review depth: full
 - `dbus_harness.py` の新しい場面は、実物のモデルの出力に依らない形（食べたか・確定文字列の有無・preedit が前と同じか・書式・カーソルの位置・候補の数が 1 以上か）を合否にし、モデルに依るもの（流れた回数・候補の中身）は `finding:` に出す。例外は wave 1 の危険の確かめで、候補を巡回して範囲が 2 通り以上になる文（T002 が決める）を合否にし、どの文でも出なければ NEEDS-ORCHESTRATOR で止まる。
 - SC2〜SC6 の手で見る確認は作者の機で人が見る項目で、エージェントの Verify では見えない。Verify が確かめるのは、手順書の節と記録欄の書式があること、状態機械の単体テスト、私的な fcitx5 の D-Bus の確認まで。最終レビューでは、作者が `docs/walkthrough.md` の記録欄に残した経路ごとの結果を Surface の証拠として求める（ship で作者に依頼する。N6）。
 - Alignment queue（DOCS-AUDIT.md User rulings）: #25〜#29（fix-doc、planned: no）は T005 が取り込む（INTENT SC9、Current state「Doc-vs-code rulings」）。DOCS-AUDIT.md の #25〜#29 の行の Planned 列に `T005` を入れるのは計画の承認の段階（plan の phase owner）で、どのタスクも DOCS-AUDIT.md を編集しない。T005 の Verify はその 5 行に `T005` があることも確かめる。#1・#2・#6・#13〜#24 は accept-drift のまま。
+
+## Wave 4 の計画上の解釈とリスク（レビュー向け）
+
+- NEEDS-USER（計画の承認で確かめる）: C4 の E6「その候補まで流す」の後は、候補表示中のどの承認（文字・Space・Ctrl+K・下矢印・Enter）もその場で流すので、E7 の「選び直した文節は今の preedit の中でだけ `reselected` に使う。流した時点で忘れる」は、承認の時点で忘れることになり、`reselected` の保留が働く場面がなくなる。T008 は INTENT E7 の文言どおり（流した時点で忘れる）に計画した（推奨: E7 と C4 の文言にそのまま従う。INTENT を変えずに済む）。別の読み（選び直しの読みを、流した後も今の preedit が空になるまで `reselected` に使い続ける）を選ぶなら、E7 の Corrections が要り、T008 の AC2 が変わる。
+- 「，」（E8）: ローマ字の表は `,` を「、」にするだけで、`handle` は ASCII でない文字を受け取らないので、今の打鍵の経路では「，」が読みに入らない見込み（コードの読み）。ローマ字の表を変えるのは `crates/engine` の変更で Scope: out なので、T007 は経路がないことを単体テストで固定し、`period_end` の判定を公開の関数で「，」まで固定する形を許した。経路が見つかれば、その経路の打鍵で固定する。
+- E4（C4）: 候補表示中から入った編集モードの Esc で戻った候補表示中の Esc は、E4 の候補表示中の行のとおり Ctrl+J の直前に戻る、と読んだ（2 段の Esc で入る前の状態に順に戻る）。
+- P002 の候補窓の位置は原因が sekkai の外（fcitx5・GTK4・Hyprland）にある見込みがある。T009 は原因を確かめてから sekkai の側で直し、sekkai の側から直せないと分かれば NEEDS-ORCHESTRATOR で止まる（そのときは作者への NEEDS-USER になる）。D-Bus の確認はアプリの候補窓の位置を見られないので、SC2 の根拠は作者の再確認（「Wave 4 の作者の再確認」）で、`first Ctrl+J:` の場面は補助の証拠。
+- 作者の記録の c-3（文字で承認した文節への Ctrl+J で候補が少ない）は、C4 の E6 で承認した文節が流れるので起きなくなる（作者の言葉「その候補を承認されるを流した場合まる2の不具合は無くなる」）。T008 の AC3 がそれを固定する。

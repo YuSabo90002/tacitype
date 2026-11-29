@@ -2,7 +2,7 @@
 pipeline: gsd-path/v2
 project: tacitype
 milestone: operation-and-display
-phase: ship
+phase: build
                     # inspect only for brownfield; greenfield starts at define
                     # roadmap only in program flow (CHARTER.md exists)
 status: active
@@ -126,3 +126,8 @@ it on completion. If this file and the artifacts disagree, the artifacts win
 - 2026-11-29 — build — build started
 - 2026-11-29 — build — T004 contract repaired by user ruling ("T004 が T001・T002 を引き継ぐ (recommended)"): supersedes [T001, T002], Verify adds check-privacy self-test
 - 2026-11-29 — ship — build done; final review pending
+- 2026-11-29 — ship — final review blocked: SC2 not-met (first Ctrl+J candidate window not under the leading segment on text-input-v3), SC1/SC3/SC5 unverifiable (E8 comma, E4 reading, E18, E20); PATCH-FINDINGS P001-P004
+- 2026-11-29 — ship — INTENT Corrections C4 recorded from user rulings in chat (E4 candidate-to-edit Esc returns to candidate mode, E6 approval flushes, E10 machine evidence accepted, E18 re-check later, E20 over-the-spot default)
+- 2026-11-29 — plan — patch plan reopened
+- 2026-11-29 — plan — patch plan approved
+- 2026-11-29 — build — build started
