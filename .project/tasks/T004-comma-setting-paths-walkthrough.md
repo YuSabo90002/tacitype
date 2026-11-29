@@ -3,6 +3,7 @@ id: T004
 title: 読点の設定 comma = attach|period を状態機械と config.txt に通し、D-Bus の確認に編集モード・強制確定・読点・長い文の場面を足し、手順書を 4 つの経路に分けて書き直す
 wave: 2
 deps: [T002, T003]
+supersedes: [T001, T002]
 status: pending
 agent: null
 base: null
@@ -72,7 +73,7 @@ INTENT SC2〜SC5: text-input-v3・text-input-v1・IM モジュール・XIM の�
 ## Verify
 
 ```bash
-git add -A && test -z "$(git status --porcelain -- crates/rule crates/engine crates/zenz)" && test -s crates/input/tests/comma.rs && test -s crates/fcitx5/tests/config_txt.rs && ( for h in '## text-input-v3（GTK4・Qt 6・Firefox）' '## text-input-v1（Chromium）' '## IM モジュール' '## XIM' '## 候補窓'; do grep -qxF "$h" docs/walkthrough.md || exit 1; done ) && ! grep -qE '^## (Hyprland（text-input-v3）|X11)$' docs/walkthrough.md && grep -q 'comma' README.md && out="$(nix build --no-link --print-out-paths .#default)" && bash scripts/check-nix-output.sh "$out" && CARGO_NET_OFFLINE=true nix develop -c bash -euo pipefail -c "cargo test --workspace --locked --release && cargo test --locked --release -p sekkai-input --test comma && cargo test --locked --release -p sweet-fcitx5 --test config_txt && sh crates/fcitx5/tests/run-dbus-harness.sh '$out' && CHECK_PRIVACY_SCOPE=generated bash scripts/check-privacy.sh"; s=$?; git reset -q; test "$s" -eq 0
+git add -A && test -z "$(git status --porcelain -- crates/rule crates/engine crates/zenz)" && test -s crates/input/tests/comma.rs && test -s crates/fcitx5/tests/config_txt.rs && ( for h in '## text-input-v3（GTK4・Qt 6・Firefox）' '## text-input-v1（Chromium）' '## IM モジュール' '## XIM' '## 候補窓'; do grep -qxF "$h" docs/walkthrough.md || exit 1; done ) && ! grep -qE '^## (Hyprland（text-input-v3）|X11)$' docs/walkthrough.md && grep -q 'comma' README.md && out="$(nix build --no-link --print-out-paths .#default)" && bash scripts/check-nix-output.sh "$out" && CARGO_NET_OFFLINE=true nix develop -c bash -euo pipefail -c "cargo test --workspace --locked --release && cargo test --locked --release -p sekkai-input --test comma && cargo test --locked --release -p sweet-fcitx5 --test config_txt && sh crates/fcitx5/tests/run-dbus-harness.sh '$out' && CHECK_PRIVACY_SCOPE=generated bash scripts/check-privacy.sh && bash scripts/tests/check-privacy-test.sh"; s=$?; git reset -q; test "$s" -eq 0
 ```
 
 Heavy: yes
@@ -107,3 +108,4 @@ Heavy: yes
   ```
 - 2026-11-29 — orchestrator regression Verify of T001 (isolate gsd-path-task/tacitype-T004): fail, exit 1
 - 2026-11-29 — orchestrator regression Verify of T002 (isolate gsd-path-task/tacitype-T004): fail, exit 1
+- 2026-11-29 — orchestrator repair (user ruling "T004 が T001・T002 を引き継ぐ (recommended)"): attempt 1 own Verify passed but the regression Verifies of T001 (pins crates/fcitx5 unchanged) and T002 (pins crates/input unchanged) cannot pass by design; added `supersedes: [T001, T002]` and appended `bash scripts/tests/check-privacy-test.sh` (the only check T002 ran that T004 did not) to Verify. The attempt-1 patch is reapplied unchanged.

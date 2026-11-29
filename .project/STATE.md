@@ -124,3 +124,4 @@ it on completion. If this file and the artifacts disagree, the artifacts win
 - 2026-11-29 — plan — planning started
 - 2026-11-29 — plan — plan approved
 - 2026-11-29 — build — build started
+- 2026-11-29 — build — T004 contract repaired by user ruling ("T004 が T001・T002 を引き継ぐ (recommended)"): supersedes [T001, T002], Verify adds check-privacy self-test
