@@ -3,9 +3,10 @@ id: T010
 title: 手順書に Chromium の text-input-v1 の繋がりの記録欄を足し、XIM の節を fcitx5 の既定 over-the-spot に直し、起動の行と候補窓・変換キー・C4 の記述を直す
 wave: 4
 deps: []
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T010
+base: 5ab8c312b74edf7c6b403db8fa2d12b441797e94
+member_base: 04861e079a839bae2c81d399df0767644b497a3f
 worktree: null
 task_branch: null
 repo: sekkai
@@ -72,3 +73,30 @@ Heavy: no
 ## Log
 
 - 2026-11-29 — created by planner (patch mode, PATCH-FINDINGS P003 and P004, merged: both change only docs/walkthrough.md)
+- 2026-11-29 — build_T010: docs/walkthrough.md — all launch lines now `setsid -f env … [nix shell nixpkgs#<pkg> -c] <cmd>` (KWrite via kdePackages.kate, Firefox line added, Chromium/mousepad/xterm converted, `&` and `nix run` removed, reason stated); fcitx5 -rd with FCITX_ADDON_DIRS for nix profile (`Could not locate library sekkai.so`); text-input-v1: required record row `text-input-v1 の繋がりの証拠` (chrome://version command line + protocol-name output), Chromium result without it is not v1 evidence, `nix shell … -c sh -c 'WAYLAND_DEBUG=1 … | grep -oE … > "$1"'` names-only launch form; XIM: fcitx5 default over-the-spot (UseOnTheSpot off) as SC5 evidence (C4), main line without preeditType, optional on-the-spot steps (UseOnTheSpot=True, restart, preeditType OnTheSpot), OnTheSpot-only under defaults gives no IM; 候補窓: 「印」 = classicui highlight on 選んでいる候補の行 (setGlobalCursorIndex); E10 Henkan 機械の確認で認める (keysym.rs + D-Bus 0xFF23) only on that row; E6/E4 per C4 in 共通の手順 and record form; first Ctrl+J popup under head (T009) with ~100 ms empty+re-send note and Firefox watch items; よくある失敗 rows added. README.md candidate-mode and edit-mode lines updated to C4 E6/E4.
+- 2026-11-29 — build_T010: Verify (task command, offline) exit 0. `git status --porcelain` shows only README.md and docs/walkthrough.md. Side check `bash scripts/check-privacy.sh` outside devShell: window/candidate rows ok; cargo tree/metadata rows NG only because not run in devShell (environmental, not part of Verify).
+- 2026-11-29 — orchestrator Verify (isolate gsd-path-task/tacitype-T010): pass, exit 0
+- 2026-11-29 — orchestrator regression Verify of T004 (supersedes T002) (isolate gsd-path-task/tacitype-T010): pass, exit 0; output tail:
+  ```
+   --> crates/engine/src/special.rs:5:15
+    |
+  5 | pub(crate) fn bracket_candidate(reading: &str) -> Option<&'static str> {
+    |               ^^^^^^^^^^^^^^^^^
+  
+  warning: `sweet-engine` (lib) generated 11 warnings
+      Finished `release` profile [optimized + debuginfo] target(s) in 0.01s
+       Running tests/config_txt.rs (target/release/deps/config_txt-9c5acc0a7cf1a09e)
+  check-privacy: ok tree: git status --untracked-files=all に生成物・辞書・モデルのパスはない（CHECK_PRIVACY_SCOPE=generated）
+  check-privacy: ok index: git ls-files に *.dict *.dic *.safetensors *.swz *.gguf *.jsonl *.log はない
+  check-privacy: ok index: 追跡している *.tsv は名指しした同梱データと許可リストだけ
+  check-privacy: ok index: 範囲外のクレート・android/・macos/・simeji・reports.rs・更新確認・旧 Session のパスに追跡ファイルはない
+  check-privacy: ok code: crates/ のソースに curl・simeji・std::net・ソケット・HTTP クライアント・surrounding text の語はない
+  check-privacy: ok code: crates/ のソースの Command::new は許可（0 件）の外にない
+  check-privacy: ok code: fcitx5 クレート・状態機械・規則のクレートに ZenzReranker・with_reranker・with_history・with_user_dict・correct_with_gain・UndoCommit・ファイルへの書き込みの API の参照はない
+  check-privacy: ok code: crates/ のソースに窓を作る API（GTK・Qt・Wayland の surface・layer shell・xcb・Xlib）はない
+  check-privacy: ok code: crates/fcitx5/cpp の候補は CommonCandidateList だけを通り、ほかの候補の列と fcitx::UserInterface の継承はない
+  check-privacy: ok crates: 依存の木に reqwest・ureq・hyper・curl・isahc・eframe はない
+  check-privacy: ok deps: 依存のソースの外部コマンド・通信・動的ロードの箇所は許可リストと一致（7 件）
+  check-privacy: すべて ok
+  ```
+- 2026-11-29 — orchestrator regression Verify of T002 retired: superseded by T004
