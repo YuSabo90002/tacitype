@@ -3,9 +3,10 @@ id: T006
 title: Fix wave 1 cycle 1 review findings in T001
 wave: 3
 deps: [T001]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T006
+base: cac710e236b9999fdc9cad449e8d46f78f8c7258
+member_base: f5b1d211b2aa59ffba8f287609cd832d366e3758
 worktree: null
 task_branch: null
 repo: sekkai
@@ -63,3 +64,28 @@ Criterion: SC1（候補表示中、BackSpace を除く）: `crates/input/tests/c
 ## Log
 
 - 2026-11-29 — created by dispatch_driver.py fix-tasks from wave 1 cycle 1
+- 2026-11-29 — build_T006: t001_ac7 fixed in test only. `crates/input/tests/candidate.rs` `n5_nothing_is_lost`: candidate-mode `Key::Backspace` (line 395) replaced by `Key::Escape` (fixed SC1 row: restore preedit, `Mode::Normal`); expected output `牡蠣を食べたか{SPACE}` unchanged since the replaced step followed Convert and Escape yields the same state the interim BackSpace did. No candidate-mode BackSpace asserted in T001 test files (remaining `Key::Backspace` uses in forced.rs are empty-preedit/normal-mode rows). No product code changed.
+- 2026-11-29 — build_T006: Verify ran (`CARGO_NET_OFFLINE=true nix develop -c cargo test --locked --release -p sekkai-input -p sweet-fcitx5`): exit 0, all test results ok, 0 failed.
+- 2026-11-29 — orchestrator Verify (isolate gsd-path-task/tacitype-T006): pass, exit 0; output tail:
+  ```
+       Running unittests src/lib.rs (target/release/deps/sekkai_input-33d4454034e6cd45)
+       Running tests/candidate.rs (target/release/deps/candidate-20c4a581ca2c64e3)
+       Running tests/counting.rs (target/release/deps/counting-532ded6740c6501c)
+       Running tests/flush_rule.rs (target/release/deps/flush_rule-16123f828ea9b5bd)
+       Running tests/forced.rs (target/release/deps/forced-a535688af2c6a56e)
+       Running tests/keys.rs (target/release/deps/keys-0872ab2856d75624)
+       Running tests/pending_romaji.rs (target/release/deps/pending_romaji-2da9f598f5a99e31)
+       Running tests/period.rs (target/release/deps/period-42248d9d9907e83d)
+       Running tests/punct.rs (target/release/deps/punct-3c234a592d6a0ce1)
+       Running tests/reload.rs (target/release/deps/reload-2c644f8debb820aa)
+       Running tests/reselected.rs (target/release/deps/reselected-8d824f4c741a1ae4)
+       Running tests/short_sentence.rs (target/release/deps/short_sentence-e262360d5164023d)
+       Running tests/stable_k.rs (target/release/deps/stable_k-d9790d2ff5fca2a7)
+       Running tests/stale.rs (target/release/deps/stale-e3daa8cc011e76a2)
+       Running unittests src/lib.rs (target/release/deps/sweet_fcitx5-22ee83e4d62df899)
+       Running tests/config_txt.rs (target/release/deps/config_txt-9c5acc0a7cf1a09e)
+       Running tests/keysym.rs (target/release/deps/keysym-d65670c2a6c0ff8c)
+       Running tests/worker.rs (target/release/deps/worker-a678c491f564f602)
+     Doc-tests sekkai_input
+     Doc-tests sweet_fcitx5
+  ```
