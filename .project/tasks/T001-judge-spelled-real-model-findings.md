@@ -3,9 +3,10 @@ id: T001
 title: sekkai-rule の Judge に既定を変えない judge_spelled を足し、実物のモデルで両方に読める語の判定を所見として記録する
 wave: 1
 deps: []
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T001
+base: 076c36ce6194234914a1dd94694bfe91573f7df8
+member_base: 765494c9120beef9adaf630b7934effac2430854
 worktree: null
 task_branch: null
 repo: sekkai
@@ -63,3 +64,28 @@ Heavy: yes
 ## Log
 
 - 2026-11-29 — created by planner
+- 2026-11-29 — build_T001: `Judge::judge_spelled` を契約どおりの既定の実装（`let _ = spellings; self.judge(req)`）で足した。`Engine` は `judge` を `judge_with(req, &[])` に移し（振る舞い不変、`set_english_words(false, false)` もそのまま）、`judge_spelled` は `logic::check_spellings`（範囲が空・読みの外・文字の境界でない・昇順でない・重なる・表記が空 → Err）の後、固定の範囲に重なる綴り・固定の境界をまたぐ綴りを除き（`usable_spellings`）、`decide` の最初の score の前に綴りの候補を足す（その範囲をちょうど 1 文節に持つ候補の置き換え `logic::spelled`、どれも持たなければ範囲の両端を境界にした convert から `splice_spelling`。rank は nbest + 元の rank）。切った読みの判定は `truncate_spellings`（end <= cut）だけを使う。純粋な部分は logic.rs。学習・補正・再順位付けの参照とファイルへの書き込みはない。
+- 2026-11-29 — build_T001 Verify: pass（exit 0。cargo test --workspace ok、english_model 4 件 --include-ignored ok、check-privacy すべて ok、crates/engine・crates/zenz の差分なし）。所見（xsmall、36 場面 = 3 語 × 右 {ja,en} × 左 {なし,ja,en} × {full,cut}）: 綴りは全場面で候補に入った。英語が 1 番目は 1/36（`finding: made/enright/enleft/full: top=made spelled_in_candidates=true margin=0.175`）。ほかは仮名・漢字が 1 番目（例 `finding: made/enright/noleft/full: top=まで spelled_in_candidates=true margin=4.703`、`finding: hello/enright/enleft/full: top=へっぉ spelled_in_candidates=true margin=2.257`、`finding: kite/enright/jaleft/full: top=キテ　flying spelled_in_candidates=true margin=0.957` — kite は右の英字ごと 1 文節になる場面がある）。予定の後退として記録、止めない。
+- 2026-11-29 — orchestrator Verify (isolate gsd-path-task/tacitype-T001): pass, exit 0; output tail:
+  ```
+   --> crates/engine/src/special.rs:5:15
+    |
+  5 | pub(crate) fn bracket_candidate(reading: &str) -> Option<&'static str> {
+    |               ^^^^^^^^^^^^^^^^^
+  
+  warning: `sweet-engine` (lib) generated 11 warnings
+      Finished `release` profile [optimized + debuginfo] target(s) in 0.01s
+       Running tests/english_model.rs (target/release/deps/english_model-589440b4e1669664)
+  check-privacy: ok tree: git status --untracked-files=all に生成物・辞書・モデルのパスはない（CHECK_PRIVACY_SCOPE=generated）
+  check-privacy: ok index: git ls-files に *.dict *.dic *.safetensors *.swz *.gguf *.jsonl *.log はない
+  check-privacy: ok index: 追跡している *.tsv は名指しした同梱データと許可リストだけ
+  check-privacy: ok index: 範囲外のクレート・android/・macos/・simeji・reports.rs・更新確認・旧 Session のパスに追跡ファイルはない
+  check-privacy: ok code: crates/ のソースに curl・simeji・std::net・ソケット・HTTP クライアント・surrounding text の語はない
+  check-privacy: ok code: crates/ のソースの Command::new は許可（0 件）の外にない
+  check-privacy: ok code: fcitx5 クレート・状態機械・規則のクレートに ZenzReranker・with_reranker・with_history・with_user_dict・correct_with_gain・UndoCommit・ファイルへの書き込みの API の参照はない
+  check-privacy: ok code: crates/ のソースに窓を作る API（GTK・Qt・Wayland の surface・layer shell・xcb・Xlib）はない
+  check-privacy: ok code: crates/fcitx5/cpp の候補は CommonCandidateList だけを通り、ほかの候補の列と fcitx::UserInterface の継承はない
+  check-privacy: ok crates: 依存の木に reqwest・ureq・hyper・curl・isahc・eframe はない
+  check-privacy: ok deps: 依存のソースの外部コマンド・通信・動的ロードの箇所は許可リストと一致（7 件）
+  check-privacy: すべて ok
+  ```
