@@ -34,7 +34,7 @@ INTENT SC1: 単体テストが、ローマ字として成り立たない英単�
 - 句点・Enter の直前の英単語（E2）: 句点（`is_period_like`）を打った時点で、その直前の語が `English` なら、その語は句点の経路で流れるときに打鍵のとおりの大文字小文字で、空白を付けずに流れる。Enter で全部を流すとき、末尾の語が `English` なら打鍵のとおりの大文字小文字で流れて改行はアプリに渡る。`commit_all`・`reset`・移動キーの全部の流しは M001 E8 のまま（PLAN「計画上の解釈」）。候補表示中の Space は、選んだ候補を承認して流した後に普段の入力の Space として扱う。編集モードの Space は M006 のまま。
 - 左の文脈（E9）: 英語として流した文字列（半角の空白を含む）は `emit` を通して確定ログに入り、次の `judge_ticket().left_context` に出る。
 - N4（judgment）— Must not: 英語・日本語の判別のまま、打った文字や英字を黙って失う。Detail: 英単語＋Space・句点・Enter・強制確定のどれでも、打鍵の英字がすべて英字か仮名のどちらかで本文か preedit に残るかを見る。英語の流しの前後で、流した文字列と残った preedit を合わせると打った読み（英語の語は打鍵の綴り）になることをテストで確かめる。
-- 既存のテスト: `crates/input/tests/pending_romaji.rs` の `unfinished_romaji_is_flushed_not_lost` の Enter の期待値のうち、英字が残る語（`kak`・`kaky`）は E2 で英語として流れる（`kak`・`kaky`）ので書き直す。`commit_all` の期待値と、ほかの既存のテストの意味は変えずに通す（M004〜M006 の Must not break）。`crates/input/tests/support/mod.rs` は helper を足すだけで既存の helper の意味を変えない。
+- 既存のテスト: `crates/input/tests/pending_romaji.rs` の期待値は変えずに通す（`kak`・`kaky` は英語の最小の末尾の規則で `かk`・`かky` のまま。M004 E8 の Must not break）。`commit_all` の期待値と、ほかの既存のテストの意味も変えずに通す（M004〜M006 の Must not break）。`crates/input/tests/support/mod.rs` は helper を足すだけで既存の helper の意味を変えない。
 - 既存の `Key`・`Mode`・`SpanKind`・`Preedit`・`Candidates`・`JudgeTicket`・`InputConfig`・`InputMachine` の公開のシグネチャは変えない。
 - 両方に読める語の判定への綴りの受け渡し・表示・候補窓・編集モードの分類は T003 の行。このタスクのテストは `Both` の語について「Space で流れない、Space は全角の空白を preedit に入れる」だけを固定し、表示や流れ方は固定しない。
 
@@ -57,7 +57,7 @@ INTENT SC1: 単体テストが、ローマ字として成り立たない英単�
 4. SC1・E4（criterion SC1）: 英語と判別した英単語＋Space で、その左の保留中の文節（判定で保留の文節と、判定のない読み）がすべて決定して英単語より先に流れ、続けて英単語と半角の空白が流れ、英単語の右に何も残らないことを `crates/input/tests/english_space.rs` が固定する。判定が戻る前でも、左の読みはひらがなで流れて打鍵を失わない（N4）。
 5. SC1・E3（criterion SC1）: 日本語の後の Space は全角の空白を preedit に入れて何も流さず、preedit が空の Space はアプリに渡り（false）、両方に読める語（`made`）＋Space は流れずに全角の空白が preedit に入ることを `crates/input/tests/english_space.rs` が固定する。既存の `crates/input/tests/keys.rs` の Space の行もそのまま通る。
 6. SC1・E9（criterion SC1）: 英語として流した `<語> ` が確定ログに入り、次の `judge_ticket().left_context` の末尾に出ることを `crates/input/tests/english_space.rs` が固定する。
-7. SC1・E12（criterion SC1）: `Key` に値が増えておらず、`crates/fcitx5` の keysym のテスト（半角/全角・無変換が IME の切り替え、変換が候補）が変えずに通る。既存の `crates/input/tests/*.rs` は、`pending_romaji.rs` の Enter の期待値（`kak`・`kaky` が英語として流れる）のほかは変えずに通る。差分は `crates/input` の中だけ。
+7. SC1・E12（criterion SC1）: `Key` に値が増えておらず、`crates/fcitx5` の keysym のテスト（半角/全角・無変換が IME の切り替え、変換が候補）が変えずに通る。既存の `crates/input/tests/*.rs`（`pending_romaji.rs` を含む）は変えずに通る。差分は `crates/input` の中だけ。
 
 ## Verify
 
@@ -70,3 +70,6 @@ Heavy: no
 ## Log
 
 - 2026-11-29 — created by planner
+- 2026-11-29 — build_T002: preflight ok (paths, SC1, T003 Interface contract text, Verify paths). Blocked before product code on one contract conflict.
+- NEEDS-ORCHESTRATOR: For a letter run with no known-word tail (`kak`, `kaky`), which English segment does `english_word` return? Approach E2 fallback says "英字の残る最初の位置を含む最小の末尾" — for `kak` (reading かk, clean cut after `ka`) that is `k` → Enter flushes `かk` (unchanged from today), but Approach「既存のテスト」and AC7 say `pending_romaji.rs` Enter must change to `kak`/`kaky` as English. — readings: (A) fallback = whole run from its start (`kak`→`Some((0,English))`, `kaky`→0; then e.g. `kyouhaxyz`+Space would flush `kyouhaxyz ` whole); (B) fallback = smallest clean tail with the first leftover letter (`kak`→`Some((2,English))`, Enter keeps `かk`/`かky`, pending_romaji.rs unchanged, AC7's rewrite note is void); (C) smallest tail that starts at a clean cut whose prefix has no leftover letters AND whose tail starts a romaji syllable that itself leaves letters — needs a rule the plan does not define.
+- 2026-11-29 — Orchestrator answer: reading B — when no known word can be cut from the end of a letter run, the English segment is the smallest tail containing the first leftover letter, so Enter keeps  /  and pending_romaji.rs is unchanged — INTENT E2 (C4: the romaji-readable part before the English word stays Japanese) and INTENT Current state "Must not break" (M004 E8 trailing letters flushed as typed); reading A would flush  whole as English, contradicting C4. Contract repaired before re-activation: the Approach existing-test note and AC7 no longer require rewriting pending_romaji.rs.
