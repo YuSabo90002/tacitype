@@ -3,12 +3,12 @@ id: T007
 title: sekkai の config.txt を読み、打鍵の入口の mtime の比較で再読込して規則と zenz のモデルを切り替え、既定値を測定の結果にする
 wave: 3
 deps: [T004, T005, T006]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T007
+base: c3c4c02264bcaad87fbfcd120e60a2f0e8f26bf0
+member_base: a8c6b2e95dd483508c17d499f3c8aabb1c0a5d7e
 worktree: null
 task_branch: null
-member_base: null
 repo: sekkai
 reads:
   - coordinator: docs/public-corpus.md
@@ -107,3 +107,51 @@ Heavy: yes
 ## Log
 
 - 2026-11-29 — created by planner
+- 2026-11-29 — build_T007: defaults read from coordinator docs/public-corpus.md line `- sekkai の既定: `stable_k = 1`・`hold = 3`（E5 の (1)）`. Added crates/fcitx5/src/config.rs (`Settings`, `parse_config(&str) -> (Settings, Vec<String>)`, pure; E6 warnings `config.txt:<n>: …` naming line and key). lib.rs: `SweetContext::reload_config` at the entry of `process_key` compares `paths::modified(paths::config_file())` with the last read (first key reads too), calls `InputMachine::set_config` (E8) and `select_model` when zenz_model changes, logs `sekkai: config: <key = value, …>` and each warning as `sekkai: …`; `InputMachine::new(RuleConfig::default())` replaced by `with_config(Settings::default().input)`. tests/config_txt.rs (11 tests, E6 held-out, E7). D-Bus harness scenes (1b, 7–10): default line, hold = 1 first flush at key 17 vs default 37, hold = 1 + stable_k = 50 no flush before Enter, foo/hold = 9 one line each, E8 preedit kept (`わたしは` → `わたしはk`, no commit), small loaded from $out/share/sekkai/zenz-v3.1-small with no lost keys; mtime advanced explicitly with os.utime. check-privacy.sh: the ref_re rule of check 3 now also rejects fs::write/File::create/OpenOptions/fs::create_dir(_all)/fs::rename/fs::remove_file/fs::copy/fs::hard_link/fs::set_permissions/fopen/ofstream over crates/fcitx5/src, crates/fcitx5/cpp, crates/input/src, crates/rule/src (no allow rows, no existing hits); 5 checks unchanged; check-privacy-test.sh +4 NG cases. walkthrough.md 「config.txt」 section + record format; README 「設定（config.txt）」.
+- 2026-11-29 — build_T007: Verify (task command verbatim) exit 0: nix build ok, check-nix-output ok, cargo test --workspace ok, --test config_txt 11 passed, run-dbus-harness ALL PASSED, CHECK_PRIVACY_SCOPE=generated check-privacy 5 checks ok, check-privacy-test 17/17; index reset clean. Finding: small load finished after the 9 quick keys.
+- 2026-11-29 — orchestrator Verify (isolate gsd-path-task/tacitype-T007): pass, exit 0; output tail:
+  ```
+  
+  warning: function `bracket_candidate` is never used
+   --> crates/engine/src/special.rs:5:15
+    |
+  5 | pub(crate) fn bracket_candidate(reading: &str) -> Option<&'static str> {
+    |               ^^^^^^^^^^^^^^^^^
+  
+  warning: `sweet-engine` (lib) generated 11 warnings
+      Finished `release` profile [optimized + debuginfo] target(s) in 0.01s
+       Running tests/config_txt.rs (target/release/deps/config_txt-9c5acc0a7cf1a09e)
+  check-privacy: ok tree: git status --untracked-files=all に生成物・辞書・モデルのパスはない（CHECK_PRIVACY_SCOPE=generated）
+  check-privacy: ok index: git ls-files に *.dict *.dic *.safetensors *.swz *.gguf *.jsonl *.log はない
+  check-privacy: ok index: 追跡している *.tsv は名指しした同梱データと許可リストだけ
+  check-privacy: ok index: 範囲外のクレート・android/・macos/・simeji・reports.rs・更新確認・旧 Session のパスに追跡ファイルはない
+  check-privacy: ok code: crates/ のソースに curl・simeji・std::net・ソケット・HTTP クライアント・surrounding text の語はない
+  check-privacy: ok code: crates/ のソースの Command::new は許可（0 件）の外にない
+  check-privacy: ok code: fcitx5 クレート・状態機械・規則のクレートに ZenzReranker・with_reranker・with_history・with_user_dict・correct_with_gain・UndoCommit・ファイルへの書き込みの API の参照はない
+  check-privacy: ok crates: 依存の木に reqwest・ureq・hyper・curl・isahc・eframe はない
+  check-privacy: ok deps: 依存のソースの外部コマンド・通信・動的ロードの箇所は許可リストと一致（7 件）
+  check-privacy: すべて ok
+  ```
+- 2026-11-29 — orchestrator regression Verify of T005 (isolate gsd-path-task/tacitype-T007): pass, exit 0; output tail:
+  ```
+      |               ^^^^^^^^^^^^^^^^
+  
+  warning: function `display_romaji` is never used
+     --> crates/engine/src/romaji.rs:382:15
+      |
+  382 | pub(crate) fn display_romaji(reading: &str) -> String {
+      |               ^^^^^^^^^^^^^^
+  
+  warning: function `bracket_candidate` is never used
+   --> crates/engine/src/special.rs:5:15
+    |
+  5 | pub(crate) fn bracket_candidate(reading: &str) -> Option<&'static str> {
+    |               ^^^^^^^^^^^^^^^^^
+  
+  warning: `sweet-engine` (lib) generated 11 warnings
+      Finished `release` profile [optimized + debuginfo] target(s) in 0.01s
+       Running unittests src/lib.rs (target/release/deps/sweet_fcitx5-22ee83e4d62df899)
+       Running tests/config_txt.rs (target/release/deps/config_txt-9c5acc0a7cf1a09e)
+       Running tests/worker.rs (target/release/deps/worker-a678c491f564f602)
+     Doc-tests sweet_fcitx5
+  ```
