@@ -208,7 +208,7 @@ Surface contract の 5 つの区画（T004・T002）はそのまま使う（基�
 - SC2〜SC6 の手で見る確認は作者の機で人が見る項目で、エージェントの Verify では見えない。Verify が確かめるのは、手順書の節と記録欄の書式があること、状態機械の単体テスト、私的な fcitx5 の D-Bus の確認まで。最終レビューでは、作者が `docs/walkthrough.md` の記録欄に残した経路ごとの結果を Surface の証拠として求める（ship で作者に依頼する。N6）。
 - Alignment queue（DOCS-AUDIT.md User rulings）: #25〜#29（fix-doc、planned: no）は T005 が取り込む（INTENT SC9、Current state「Doc-vs-code rulings」）。DOCS-AUDIT.md の #25〜#29 の行の Planned 列に `T005` を入れるのは計画の承認の段階（plan の phase owner）で、どのタスクも DOCS-AUDIT.md を編集しない。T005 の Verify はその 5 行に `T005` があることも確かめる。#1・#2・#6・#13〜#24 は accept-drift のまま。
 
-## Wave 4 の計画上の解釈とリスク（レビュー向け）
+## 計画上の解釈とリスク — wave 4（レビュー向け）
 
 - NEEDS-USER（計画の承認で確かめる）: C4 の E6「その候補まで流す」の後は、候補表示中のどの承認（文字・Space・Ctrl+K・下矢印・Enter）もその場で流すので、E7 の「選び直した文節は今の preedit の中でだけ `reselected` に使う。流した時点で忘れる」は、承認の時点で忘れることになり、`reselected` の保留が働く場面がなくなる。T008 は INTENT E7 の文言どおり（流した時点で忘れる）に計画した（推奨: E7 と C4 の文言にそのまま従う。INTENT を変えずに済む）。別の読み（選び直しの読みを、流した後も今の preedit が空になるまで `reselected` に使い続ける）を選ぶなら、E7 の Corrections が要り、T008 の AC2 が変わる。
 - 「，」（E8）: ローマ字の表は `,` を「、」にするだけで、`handle` は ASCII でない文字を受け取らないので、今の打鍵の経路では「，」が読みに入らない見込み（コードの読み）。ローマ字の表を変えるのは `crates/engine` の変更で Scope: out なので、T007 は経路がないことを単体テストで固定し、`period_end` の判定を公開の関数で「，」まで固定する形を許した。経路が見つかれば、その経路の打鍵で固定する。

@@ -131,3 +131,4 @@ it on completion. If this file and the artifacts disagree, the artifacts win
 - 2026-11-29 — plan — patch plan reopened
 - 2026-11-29 — plan — patch plan approved
 - 2026-11-29 — build — build started
+- 2026-11-29 — build — plan defect repaired: PLAN.md heading 'Wave 4 の計画上の解釈とリスク' parsed as a duplicate wave; renamed to '計画上の解釈とリスク — wave 4'
