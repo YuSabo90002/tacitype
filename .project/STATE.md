@@ -2,7 +2,7 @@
 pipeline: gsd-path/v2
 project: tacitype
 milestone: operation-and-display
-phase: build
+phase: ship
                     # inspect only for brownfield; greenfield starts at define
                     # roadmap only in program flow (CHARTER.md exists)
 status: active
@@ -132,3 +132,4 @@ it on completion. If this file and the artifacts disagree, the artifacts win
 - 2026-11-29 — plan — patch plan approved
 - 2026-11-29 — build — build started
 - 2026-11-29 — build — plan defect repaired: PLAN.md heading 'Wave 4 の計画上の解釈とリスク' parsed as a duplicate wave; renamed to '計画上の解釈とリスク — wave 4'
+- 2026-11-29 — ship — build done; final review pending
