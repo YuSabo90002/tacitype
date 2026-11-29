@@ -4,9 +4,10 @@ title: 読点の設定 comma = attach|period を状態機械と config.txt に�
 wave: 2
 deps: [T002, T003]
 supersedes: [T001, T002]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T004
+base: 1584597bf1f3186cea0265c0e7adc6d46787d936
+member_base: 59307d200bddea03f975d36c4eee851eeee44414
 worktree: null
 task_branch: null
 repo: sekkai
@@ -109,3 +110,29 @@ Heavy: yes
 - 2026-11-29 — orchestrator regression Verify of T001 (isolate gsd-path-task/tacitype-T004): fail, exit 1
 - 2026-11-29 — orchestrator regression Verify of T002 (isolate gsd-path-task/tacitype-T004): fail, exit 1
 - 2026-11-29 — orchestrator repair (user ruling "T004 が T001・T002 を引き継ぐ (recommended)"): attempt 1 own Verify passed but the regression Verifies of T001 (pins crates/fcitx5 unchanged) and T002 (pins crates/input unchanged) cannot pass by design; added `supersedes: [T001, T002]` and appended `bash scripts/tests/check-privacy-test.sh` (the only check T002 ran that T004 did not) to Verify. The attempt-1 patch is reapplied unchanged.
+- 2026-11-29 — orchestrator: attempt-1 patch reapplied unchanged after the supersedes repair (sha256 a387663458449d15).
+- 2026-11-29 — orchestrator Verify (isolate gsd-path-task/tacitype-T004): pass, exit 0; output tail:
+  ```
+   --> crates/engine/src/special.rs:5:15
+    |
+  5 | pub(crate) fn bracket_candidate(reading: &str) -> Option<&'static str> {
+    |               ^^^^^^^^^^^^^^^^^
+  
+  warning: `sweet-engine` (lib) generated 11 warnings
+      Finished `release` profile [optimized + debuginfo] target(s) in 0.01s
+       Running tests/config_txt.rs (target/release/deps/config_txt-9c5acc0a7cf1a09e)
+  check-privacy: ok tree: git status --untracked-files=all に生成物・辞書・モデルのパスはない（CHECK_PRIVACY_SCOPE=generated）
+  check-privacy: ok index: git ls-files に *.dict *.dic *.safetensors *.swz *.gguf *.jsonl *.log はない
+  check-privacy: ok index: 追跡している *.tsv は名指しした同梱データと許可リストだけ
+  check-privacy: ok index: 範囲外のクレート・android/・macos/・simeji・reports.rs・更新確認・旧 Session のパスに追跡ファイルはない
+  check-privacy: ok code: crates/ のソースに curl・simeji・std::net・ソケット・HTTP クライアント・surrounding text の語はない
+  check-privacy: ok code: crates/ のソースの Command::new は許可（0 件）の外にない
+  check-privacy: ok code: fcitx5 クレート・状態機械・規則のクレートに ZenzReranker・with_reranker・with_history・with_user_dict・correct_with_gain・UndoCommit・ファイルへの書き込みの API の参照はない
+  check-privacy: ok code: crates/ のソースに窓を作る API（GTK・Qt・Wayland の surface・layer shell・xcb・Xlib）はない
+  check-privacy: ok code: crates/fcitx5/cpp の候補は CommonCandidateList だけを通り、ほかの候補の列と fcitx::UserInterface の継承はない
+  check-privacy: ok crates: 依存の木に reqwest・ureq・hyper・curl・isahc・eframe はない
+  check-privacy: ok deps: 依存のソースの外部コマンド・通信・動的ロードの箇所は許可リストと一致（7 件）
+  check-privacy: すべて ok
+  ```
+- 2026-11-29 — orchestrator regression Verify of T001 retired: superseded by T004
+- 2026-11-29 — orchestrator regression Verify of T002 retired: superseded by T004
