@@ -3,9 +3,10 @@ id: T001
 title: sekkai の状態機械に候補表示中を足し、Ctrl+J・Ctrl+K・移動キー・Esc と強制確定の場面、確定ログの無効化、選び直しを表どおりに固定する
 wave: 1
 deps: []
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T001
+base: ea593d14c7e1c9c4a8b590a558a50dc28d8e64c6
+member_base: 5abb6b6583708e200ab174809c82f4cdd9839094
 worktree: null
 task_branch: null
 repo: sekkai
@@ -79,3 +80,28 @@ Heavy: no
 ## Log
 
 - 2026-11-29 — created by planner
+- 2026-11-29 — build_T001 (coder): implemented in crates/input/src/lib.rs — Key gains Convert/Approve/Left/Right/Up/Down/Escape/Move; Mode {Normal, Candidate, Edit} + mode(); SpanKind::Selected; Candidates + candidates()/select_candidate(); JudgeTicket.fixed (approved chain as FixedSpan{end, Some(surface)}, after a resize FixedSpan{new_end, None} first). Candidate mode: list built from the first segment's SegmentView.candidates with start == 0 (judged, same range, other ends, hiragana; deduped by range+surface); Convert/Up cycle with wrap; Approve/Down flush selection and open the next segment; Left/Right resize by one char, no-op at the E3 ends, rebuild from the fixed-end judgment with exact-range candidates; Char/Space approve in place (fixed, shown Decided) then type; Enter flushes all with the selection; Escape restores segs/approved/judged saved at Convert (after Approve/Down, saved at the post-flush state); judgments in candidate mode flush nothing and do not update survival counts. Normal: Approve flushes the first judged segment (nothing if none); moving keys and Escape call commit_all (flush + log clear, also on empty preedit) and return false. E7: readings of segments approved with cursor != 0 go to hold_reasons' reselected set while still in the preedit; approved segments themselves count as met. Interim (T003 owns it): Backspace in candidate mode behaves like Escape (restores, deletes nothing); Move in candidate mode = commit_all + false; Convert with only romaji (empty reading) is eaten and does nothing; Convert before any judgment opens a provisional hiragana target over the unjudged reading, rebuilt from the next reflected judgment. support/mod.rs: Mock honours req.fixed (records it in Mock.fixed), with_alts() adds SegmentView.candidates (top first, then alts by position, exact-range only for fixed segments); assert_well_formed checks the Selected/caret rule. Existing tests unchanged.
+- 2026-11-29 — build_T001 Verify: pass (exit 0) — sekkai-input all test files ok (candidate 14, forced 6, reselected 5, M004/M005 files unchanged and passing), sweet-fcitx5 lib 1 + config_txt 11 + worker 9 ok; git status clean for crates/rule, crates/engine, crates/zenz, crates/fcitx5.
+- 2026-11-29 — orchestrator Verify (isolate gsd-path-task/tacitype-T001): pass, exit 0; output tail:
+  ```
+      Finished `release` profile [optimized + debuginfo] target(s) in 0.01s
+       Running unittests src/lib.rs (target/release/deps/sekkai_input-33d4454034e6cd45)
+       Running tests/candidate.rs (target/release/deps/candidate-20c4a581ca2c64e3)
+       Running tests/counting.rs (target/release/deps/counting-532ded6740c6501c)
+       Running tests/flush_rule.rs (target/release/deps/flush_rule-16123f828ea9b5bd)
+       Running tests/forced.rs (target/release/deps/forced-a535688af2c6a56e)
+       Running tests/keys.rs (target/release/deps/keys-0872ab2856d75624)
+       Running tests/pending_romaji.rs (target/release/deps/pending_romaji-2da9f598f5a99e31)
+       Running tests/period.rs (target/release/deps/period-42248d9d9907e83d)
+       Running tests/punct.rs (target/release/deps/punct-3c234a592d6a0ce1)
+       Running tests/reload.rs (target/release/deps/reload-2c644f8debb820aa)
+       Running tests/reselected.rs (target/release/deps/reselected-8d824f4c741a1ae4)
+       Running tests/short_sentence.rs (target/release/deps/short_sentence-e262360d5164023d)
+       Running tests/stable_k.rs (target/release/deps/stable_k-d9790d2ff5fca2a7)
+       Running tests/stale.rs (target/release/deps/stale-e3daa8cc011e76a2)
+       Running unittests src/lib.rs (target/release/deps/sweet_fcitx5-22ee83e4d62df899)
+       Running tests/config_txt.rs (target/release/deps/config_txt-9c5acc0a7cf1a09e)
+       Running tests/worker.rs (target/release/deps/worker-a678c491f564f602)
+     Doc-tests sekkai_input
+     Doc-tests sweet_fcitx5
+  ```
