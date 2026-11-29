@@ -1,16 +1,16 @@
 # Gap Review — 1: project Verify
 
-Reviewed HEAD: 46adb0c287b762e9f252110cc13392cff0963b72
-Member reviewed HEAD: sekkai ca7bfb877d5884b20ecffe97c6e6ea07635feb5f
+Reviewed HEAD: a1b8fe96434634f4700879c4cd366d28812738dc
+Member reviewed HEAD: sekkai 512a2dcc02d398b5532ac60180664083cf42a2cb
 Gap verdict: pass
 Risk: project Verify
-Waves checked: 1, 2, 3
+Waves checked: 1, 2, 3, 4
 
 ## Checked evidence
 
 - **Check**: `CARGO_NET_OFFLINE=true nix develop -c bash -euo pipefail -c 'scripts/fetch-assets.sh && cargo build --locked --release && cargo test --locked --release -- --include-ignored --test-threads=1 && scripts/sample-run.sh && scripts/check-docs.sh && scripts/check-privacy.sh' && cd ../sekkai && out="$(nix build --no-link --print-out-paths .#default)" && bash scripts/check-nix-output.sh "$out" && bash scripts/check-provenance.sh && CARGO_NET_OFFLINE=true nix develop -c bash -euo pipefail -c "cargo test --workspace --locked --release && sh crates/fcitx5/tests/run-dbus-harness.sh '$out' && bash scripts/check-privacy.sh && bash scripts/tests/check-privacy-test.sh"`
 - **Observed**: Exit 0; exact stdout and stderr are in the Output section; member heads are not in the ledger key.
-- **Reference**: project Verify at 46adb0c287b762e9f252110cc13392cff0963b72 with members sekkai ca7bfb877d5884b20ecffe97c6e6ea07635feb5f
+- **Reference**: project Verify at a1b8fe96434634f4700879c4cd366d28812738dc with members sekkai 512a2dcc02d398b5532ac60180664083cf42a2cb
 
 ## Finding
 
@@ -68,7 +68,7 @@ test unchanged_copied_tree_passes_the_index_check ... ok
 test unchanged_tree_passes_code_and_deps ... ok
 test unnamed_tracked_tsv_fails_the_index_check ... ok
 
-test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.12s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.15s
 
 
 running 5 tests
@@ -130,7 +130,7 @@ test punctuation_and_long_vowels_are_covered ... ok
 test same_sequence_same_responses ... ok
 test truncated_span_frequency ... ok
 
-test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.26s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.98s
 
 
 running 4 tests
@@ -147,7 +147,7 @@ test eval_writes_the_core_outputs_in_input_order_and_repeats_identically ... ok
 test sweep_limit_cuts_the_comparisons_to_the_first_sentences ... ok
 test sweep_limit_zero_is_refused ... ok
 
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 194.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 149.20s
 
 
 running 8 tests
@@ -184,7 +184,7 @@ test draft_boundaries_count_gold_bunsetsu_whose_both_ends_are_draft_boundaries .
 test eval_writes_every_comparison_csv_and_graph ... ok
 test points_vary_one_knob_in_a_fixed_order_and_dedupe_identical_runs ... ok
 
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 163.48s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 124.42s
 
 
 running 8 tests
@@ -204,7 +204,7 @@ running 2 tests
 test learn_on_the_sample_compares_the_second_half ... ok
 test time_order_decides_the_split_and_only_the_second_half_is_measured ... ok
 
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 40.75s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 30.09s
 
 
 running 6 tests
@@ -223,7 +223,7 @@ test bunsetsu_main_row_is_the_same_with_punct_attach ... ok
 test bunsetsu_main_row_keeps_the_m003_values ... ok
 test keystroke_main_row_keeps_the_m003_values ... ok
 
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 133.98s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 100.52s
 
 
 running 10 tests
@@ -238,7 +238,7 @@ test taberu_te_iru_is_one_bunsetsu ... ok
 test tonde_itta_is_one_bunsetsu ... ok
 test two_runs_are_byte_identical ... ok
 
-test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
 
 
 running 4 tests
@@ -285,13 +285,13 @@ test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 running 1 test
 test bunsetsu_eval_matches_m001_except_the_time_column ... ok
 
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 73.77s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 54.23s
 
 
 running 1 test
 test prep_then_sim_writes_the_four_outputs_with_stable_decided_surfaces ... ok
 
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 27.40s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 20.17s
 
 
 running 7 tests
@@ -303,7 +303,7 @@ test e3_eval_shows_the_counting_keeps_the_metrics_columns_and_runs_hold_4 ... ok
 test e3_sim_shows_the_counting_and_stable_1_equals_eng ... ok
 test help_lists_the_values ... ok
 
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 276.67s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 214.17s
 
 
 running 12 tests
@@ -326,7 +326,7 @@ test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fin
 running 1 test
 test default_sim_on_the_samples_flushes_only_by_the_m003_rule_or_by_force ... ok
 
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 63.92s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 49.77s
 
 
 running 8 tests
@@ -345,7 +345,7 @@ test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 running 1 test
 test keystroke_eval_matches_m002_except_the_time_column ... ok
 
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 157.56s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 114.39s
 
 
 running 7 tests
@@ -413,7 +413,7 @@ eval: model xsmall / 閾値 3 nats / 保留数 3 / 右の文脈 3 / 文 90 → o
   rule-of-three の上限（3 / 早期確定数）: 3.33%
   文末の正解率: 93.96% （451 / 480）
   平均 preedit 長（文字）: 12.10
-  再評価時間 p95: 27.86 ms
+  再評価時間 p95: 20.30 ms
   除外した文: 5
   確定遅れ打鍵数 平均: 16.70
   確定遅れ打鍵数 中央値: 18
@@ -429,7 +429,7 @@ eval: model xsmall / 閾値 3 nats / 保留数 3 / 右の文脈 3 / 文 90 → o
     surface_mismatch: 0
     unmapped_kana: 0
     合計: 5
-  所要時間: 全体 83.1 秒 / 主設定 27.4 秒
+  所要時間: 全体 62.2 秒 / 主設定 20.3 秒
 掃引: 先頭 90 文（上限 500）
   hold.csv・comma.csv・right-context.csv・tradeoff.csv（とグラフ）と boundary.csv の draft 行はこの 90 文で数えた値で、主設定の指標とは別です
 learn: model xsmall / 文 90 → out/learn
@@ -440,7 +440,7 @@ learn: model xsmall / 文 90 → out/learn
   learn_off: 早期確定率 18.91% / 誤確定率 2.22% （1/45） / 最終正解率 94.54%
   learn_on: 早期確定率 18.91% / 誤確定率 2.22% （1/45） / 最終正解率 94.54%
   除外した文: 5
-check-nix-output: ok (/nix/store/z7r8i4g2560cnrr68plc3r296wxyl4yp-sekkai-0.1.0)
+check-nix-output: ok (/nix/store/1qfpi0m487i654b5wsmc8wkhqg8a5b33-sekkai-0.1.0)
 check-provenance: ok
 
 running 0 tests
@@ -448,34 +448,37 @@ running 0 tests
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
 
-running 14 tests
+running 15 tests
 test e3_resize_ends_change_nothing ... ok
+test convert_selects_the_first_segment ... ok
+test approve_and_down_flush_and_go_on ... ok
+test candidate_list_order ... ok
 test e2_cycling_wraps_at_both_ends ... ok
 test judgment_in_candidate_mode_flushes_nothing ... ok
-test candidate_list_order ... ok
-test convert_selects_the_first_segment ... ok
 test e3_resize_rebuilds_the_list ... ok
-test select_candidate_needs_candidate_mode ... ok
-test other_boundary_moves_the_range ... ok
-test approve_and_down_flush_and_go_on ... ok
 test escape_restores_the_preedit ... ok
-test enter_flushes_everything_with_the_selection ... ok
+test select_candidate_needs_candidate_mode ... ok
 test approve_other_boundary ... ok
+test enter_flushes_everything_with_the_selection ... ok
+test other_boundary_moves_the_range ... ok
+test e6_convert_after_the_flush_targets_the_rest ... ok
 test n5_nothing_is_lost ... ok
-test e6_digit_approves_and_goes_to_the_end ... ok
+test e6_character_flushes_the_selected_candidate ... ok
 
-test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
 
-running 6 tests
+running 8 tests
 test default_is_attach_and_parse_takes_only_the_two_values ... ok
+test fullwidth_comma_is_period_like_only_with_period ... ok
 test period_space_after_the_comma_flushes ... ok
-test set_config_switches_the_comma_handling ... ok
 test count_with_attach_does_not_force_the_comma ... ok
+test set_config_switches_the_comma_handling ... ok
+test fullwidth_comma_key_does_not_enter_the_reading ... ok
 test attach_keeps_the_m005_handling ... ok
 test period_decides_up_to_the_comma_and_the_next_key_flushes ... ok
 
-test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
 
 running 2 tests
@@ -488,15 +491,15 @@ test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 running 14 tests
 test a_row_across_the_boundary_keeps_every_keystroke ... ok
 test backspace_on_a_decided_end_opens_edit_mode ... ok
-test convert_ends_the_edit_with_candidates ... ok
 test enter_returns_to_normal_input ... ok
+test convert_ends_the_edit_with_candidates ... ok
 test judgment_in_edit_mode_flushes_nothing ... ok
-test left_past_the_start_flushes_everything ... ok
 test backspace_on_a_reading_or_romaji_removes_a_keystroke ... ok
-test backspace_in_candidate_mode_edits_the_range ... ok
-test keys_go_in_at_the_caret ... ok
-test moving_across_segments ... ok
+test left_past_the_start_flushes_everything ... ok
 test backspace_at_the_segment_start ... ok
+test backspace_in_candidate_mode_edits_the_range ... ok
+test moving_across_segments ... ok
+test keys_go_in_at_the_caret ... ok
 test other_keys_end_the_edit ... ok
 test e14_every_scene_is_well_formed ... ok
 test n5_no_transition_loses_the_reading ... ok
@@ -504,14 +507,15 @@ test n5_no_transition_loses_the_reading ... ok
 test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
 
-running 5 tests
+running 6 tests
 test edit_mode_keeps_held_segments_and_romaji ... ok
 test normal_input_escape_flushes_everything ... ok
 test candidate_mode_after_cycling_and_resizing ... ok
-test edit_mode_from_candidate_mode ... ok
+test e4_edit_from_candidate_escape_at_once ... ok
 test edit_mode_after_adding_and_removing_keystrokes ... ok
+test e4_edit_from_candidate_returns_to_candidate ... ok
 
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
 
 running 3 tests
@@ -522,23 +526,24 @@ test a_held_leading_segment_blocks_everything ... ok
 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
 
-running 6 tests
+running 7 tests
 test e1_empty_preedit_passes_every_key ... ok
 test convert_and_existing_keys ... ok
 test e9_approve_flushes_the_first_segment ... ok
+test e12_character_and_space_flush_in_candidate_mode_keep_the_log ... ok
 test e12_enter_period_approve_and_judgment_keep_the_log ... ok
 test e12_moving_keys_focus_and_reset_clear_the_log ... ok
 test moving_keys_flush_everything ... ok
 
-test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
 
 running 6 tests
 test empty_preedit_passes_keys_through ... ok
 test char_goes_to_the_end ... ok
 test backspace_removes_the_last_keystroke ... ok
-test commit_all_flushes_and_clears_the_log ... ok
 test space_adds_one_space ... ok
+test commit_all_flushes_and_clears_the_log ... ok
 test enter_flushes_everything ... ok
 
 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
@@ -568,7 +573,7 @@ test a_long_sentence_up_to_the_period_is_shown_whole ... ok
 test edit_mode_and_the_limit ... ok
 test long_input_judged_stays_under_the_limit_and_loses_nothing ... ok
 
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.28s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.26s
 
 
 running 5 tests
@@ -589,19 +594,17 @@ test new_values_apply_from_the_next_judgment ... ok
 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
 
-running 5 tests
-test e7_reselected_off_does_not_hold ... ok
+running 3 tests
 test e7_judged_candidate_is_not_a_reselection ... ok
-test e7_reselected_reading_holds_while_the_segment_is_in_the_preedit ... ok
-test e7_forgotten_once_flushed ... ok
+test e7_reselected_segment_flushes_at_the_approval_and_holds_nothing ... ok
 test e7_forgotten_after_commit_all ... ok
 
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
 
 running 3 tests
-test nothing_flushes_by_itself ... ok
 test enter_flushes ... ok
+test nothing_flushes_by_itself ... ok
 test period_then_next_keystroke_flushes ... ok
 
 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
@@ -636,13 +639,13 @@ test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; fini
 
 
 running 14 tests
-test cuts_follow_right_context_and_group ... ok
 test decided_mask_and_agree ... ok
+test cuts_follow_right_context_and_group ... ok
 test filtering_keeps_only_candidates_with_decided_surface ... ok
 test fixed_cut_is_checked ... ok
 test fixed_cut_splits_segments_at_c ... ok
-test fixed_layout_and_validation ... ok
 test homophone_gap_definition ... ok
+test fixed_layout_and_validation ... ok
 test insertion_ranks_tie_within_list_position ... ok
 test margin_counts_boundary_differences_and_takes_best_rival ... ok
 test margin_is_infinite_without_rival ... ok
@@ -657,8 +660,8 @@ test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fin
 running 11 tests
 test comma_at_head_moves_to_previous ... ok
 test comma_between_segments_merges ... ok
-test comma_segment_is_not_counted_to_the_right ... ok
 test comma_only_segment_merges_into_previous ... ok
+test comma_segment_is_not_counted_to_the_right ... ok
 test consecutive_punctuation_all_attaches ... ok
 test leading_punctuation_becomes_lead ... ok
 test other_symbols_stay_segments ... ok
@@ -671,12 +674,12 @@ test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fin
 
 
 running 9 tests
-test conditions_turned_off_give_no_reason ... ok
 test clean_response_has_no_reasons ... ok
+test conditions_turned_off_give_no_reason ... ok
 test defaults_match_tacitype ... ok
 test each_reason_alone ... ok
-test engine_is_send ... ok
 test eng_leaves_out_the_rightmost_segment ... ok
+test engine_is_send ... ok
 test instant_skips_threshold_and_homophones_only ... ok
 test period_class ... ok
 test right_done_comes_from_the_caller ... ok
@@ -717,27 +720,27 @@ test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 running 32 tests
 test converter::rerank::tests::cached_generate_memoizes_some_and_none_and_invalidates_on_cost_change ... ok
+test english::tests::spellings_accept_optional_separators_and_normalize_width ... ok
 test learning::tests::forget_recent_keeps_older_entries ... ok
 test number::tests::formats_numbers ... ok
-test english::tests::spellings_accept_optional_separators_and_normalize_width ... ok
 test number::tests::parses_kana_numbers ... ok
 test romaji::tests::basic ... ok
 test romaji::tests::display_romaji_handles_combined_kana_and_preserves_literal_input ... ok
 test romaji::tests::incremental ... ok
 test romaji::tests::qu_composes_small_u_incrementally ... ok
 test romaji::tests::katakana ... ok
-test romaji::tests::custom_rules_compose_with_next_input ... ok
-test romaji::tests::default_rules_keep_the_builtin_behavior ... ok
 test romaji::tests::rows_that_push_back_their_own_input_do_not_hang ... ok
+test romaji::tests::custom_rules_compose_with_next_input ... ok
 test romaji::tests::separators_between_digits ... ok
+test romaji::tests::default_rules_keep_the_builtin_behavior ... ok
+test learning::tests::learn_persist_reload ... ok
 test special::tests::calculator_reads_kana_operators ... ok
 test special::tests::dates_relative_to_today ... ok
 test special::tests::emoji_by_reading ... ok
 test text_file::tests::decodes_utf8_and_utf16_with_a_bom ... ok
-test learning::tests::learn_persist_reload ... ok
 test text_file::tests::rejects_text_that_cannot_be_told_apart_without_a_bom ... ok
-test romaji::tests::rules_round_trip_through_tsv ... ok
 test special::tests::ephemeral_candidates_are_detected ... ok
+test romaji::tests::rules_round_trip_through_tsv ... ok
 test user_dict::tests::pos_labels_map_to_features ... ok
 test user_dict::tests::preserves_comment_markers_at_the_start_of_readings ... ok
 test user_dict::tests::refuses_to_overwrite_an_unreadable_dictionary ... ok
@@ -773,18 +776,18 @@ test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 
 running 14 tests
-test e6_invalid_value_resets_only_that_key_with_one_warning ... ok
 test e6_line_without_equals_is_skipped_with_one_warning ... ok
 test e6_several_problems_give_one_warning_each ... ok
-test e6_unknown_key_is_ignored_with_one_warning ... ok
+test e6_invalid_value_resets_only_that_key_with_one_warning ... ok
 test e7_empty_and_comment_only_text_gives_the_defaults ... ok
 test e8_comma_reads_period_and_attach ... ok
+test e6_unknown_key_is_ignored_with_one_warning ... ok
 test e7_defaults_are_the_measured_values ... ok
 test e8_default_summary_has_comma_right_after_punct ... ok
 test e8_invalid_comma_falls_back_to_attach_with_one_warning ... ok
 test every_key_sets_its_value ... ok
-test summary_names_every_key_and_value ... ok
 test the_later_line_wins ... ok
+test summary_names_every_key_and_value ... ok
 test whitespace_comments_and_crlf_are_handled ... ok
 test e6_any_bytes_never_panic ... ok
 
@@ -794,20 +797,20 @@ test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fin
 running 9 tests
 test ctrl_j_and_ctrl_k ... ok
 test ctrl_j_k_with_other_modifiers_pass ... ok
-test keys_outside_the_table_are_swallowed_only_with_a_preedit ... ok
 test escape_arrows_and_keypad_arrows ... ok
 test henkan_converts_and_no_longer_switches_on ... ok
+test keys_outside_the_table_are_swallowed_only_with_a_preedit ... ok
 test moving_keys ... ok
+test other_ctrl_and_alt_keys_pass ... ok
 test space_return_backspace_and_printable_unchanged ... ok
 test switching_keys_unchanged ... ok
-test other_ctrl_and_alt_keys_pass ... ok
 
 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
 
 running 9 tests
-test zenz_model_names ... ok
 test small_model_loads_from_the_package_when_given ... ok
+test zenz_model_names ... ok
 test a_result_for_an_older_reading_is_dropped ... ok
 test a_failed_or_panicking_load_keeps_the_old_judge_and_the_worker_running ... ok
 test judgment_from_the_worker_updates_the_preedit_and_flushes_by_the_rule ... ok
@@ -820,17 +823,17 @@ test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 
 running 13 tests
+test kernels::tests::matmul_matches_naive ... ok
 test model::gguf::tests::loads_minimal_gpt2_gguf_and_packs_to_swz ... ok
 test model::gguf::tests::rejects_invalid_head_count_and_misshaped_tensor ... ok
-test kernels::tests::matmul_matches_naive ... ok
-test model::gguf::tests::rejects_output_bias_and_excessive_block_count ... ok
 test model::gguf::tests::rejects_oversized_counts_and_deep_nesting ... ok
-test model::gguf::tests::uses_untied_output_weight_for_lm_head ... ok
-test model::tests::sigmoid_gelu_matches_tanh_form ... ok
 test model::gguf::tests::reports_big_endian_files ... ok
+test model::tests::sigmoid_gelu_matches_tanh_form ... ok
+test model::gguf::tests::rejects_output_bias_and_excessive_block_count ... ok
 test model::weights::tests::decodes_f16_subnormal_and_minimum_normal ... ok
-test tests::prefix_kv_cache_matches_uncached_scores ... ok
+test model::gguf::tests::uses_untied_output_weight_for_lm_head ... ok
 test tests::relative_scores_drop_only_the_shared_prefix_probability ... ok
+test tests::prefix_kv_cache_matches_uncached_scores ... ok
 test tests::reranks_different_homophones_and_keeps_intentional_repetition ... ok
 test tokenizer::tests::pretokenize ... ok
 
@@ -843,8 +846,8 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 
 running 2 tests
-test trie_scoring_matches_independent ... ok
 test matches_reference ... ok
+test trie_scoring_matches_independent ... ok
 
 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
@@ -875,7 +878,7 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 ok   current input method: 'sekkai'
 ok   model loaded from the addon output: True
-     log: sekkai: zenz model loaded from /nix/store/z7r8i4g2560cnrr68plc3r296wxyl4yp-sekkai-0.1.0/share/sekkai/zenz-v3.1-xsmall (system.dict: /nix/store/z7r8i4g2560cnrr68plc3r296wxyl4yp-sekkai-0.1.0/share/sekkai/system.dict)
+     log: sekkai: zenz model loaded from /nix/store/1qfpi0m487i654b5wsmc8wkhqg8a5b33-sekkai-0.1.0/share/sekkai/zenz-v3.1-xsmall (system.dict: /nix/store/1qfpi0m487i654b5wsmc8wkhqg8a5b33-sekkai-0.1.0/share/sekkai/system.dict)
      log: sekkai: config: threshold_nats = 3.0, strong_nats = 1.39, hold = 3, homophones = true, reselected = true, disagreement = true, unknown_word = true, punct = attach, comma = attach, stable_k = 1, zenz_model = xsmall
 ok   no config.txt: one line of the defaults: ['sekkai: config: threshold_nats = 3.0, strong_nats = 1.39, hold = 3, homophones = true, reselected = true, disagreement = true, unknown_word = true, punct = attach, comma = attach, stable_k = 1, zenz_model = xsmall']
 ok   empty preedit: space not eaten: False
@@ -974,8 +977,20 @@ ok   Tab with a preedit: not eaten: False
 ok   Tab with a preedit: everything committed: True
 ok   Escape with a preedit: not eaten: False
 ok   Escape with a preedit: everything committed: True
-     finding: defaults: first flush at key 49, committed '私は明日の朝は6時に起きて駅まで歩いて授業に間に合うものだろうかと思います'
-     finding: hold = 1: first flush at key 27, committed '私は明日の朝は6時に起きて駅まで歩いて授業に間に合うものだろうかと思います'
+ok   first Ctrl+J: normal input: eaten and candidates shown: True
+ok   first Ctrl+J: normal input: shown again after an empty update, caret 0, head highlighted: True
+ok   first Ctrl+J: normal input: the preedit kept: True
+ok   first Ctrl+J: the next candidate is not repeated: []
+ok   first Ctrl+J: Henkan: eaten and candidates shown: True
+ok   first Ctrl+J: Henkan: shown again after an empty update, caret 0, head highlighted: True
+ok   first Ctrl+J: Henkan: the preedit kept: True
+ok   first Ctrl+J: from edit mode: eaten and candidates shown: True
+ok   first Ctrl+J: from edit mode: shown again after an empty update, caret 0, head highlighted: True
+ok   first Ctrl+J: from edit mode: the preedit kept: True
+ok   first Ctrl+J: Ctrl+K to the next segment: shown again after an empty update: True
+ok   first Ctrl+J: Down to the next segment: shown again after an empty update: True
+     finding: defaults: first flush at key 42, committed '私は明日の朝は6時に起きて駅まで歩いて授業に間に合うものだろうかと思います'
+     finding: hold = 1: first flush at key 17, committed '私は明日の朝は6時に起きて駅まで歩いて授業に間に合うものだろうかと思います'
 ok   hold = 1: read again on the next key: [True]
 ok   hold = 1: flushes earlier than the defaults: True
 ok   hold = 1: every key eaten, text committed: True
@@ -1017,13 +1032,13 @@ ok   long sentence: the preedit ends with 。 and has no letters: True
 ok   long sentence: Return commits the whole preedit shown: True
      finding: long sentence: 38 character(s), 112 byte(s) held up to the period
      log: sekkai: config: threshold_nats = 3.0, strong_nats = 1.39, hold = 3, homophones = true, reselected = true, disagreement = true, unknown_word = true, punct = attach, comma = attach, stable_k = 1, zenz_model = small
-     log: sekkai: zenz model small loaded from /nix/store/z7r8i4g2560cnrr68plc3r296wxyl4yp-sekkai-0.1.0/share/sekkai/zenz-v3.1-small
+     log: sekkai: zenz model small loaded from /nix/store/1qfpi0m487i654b5wsmc8wkhqg8a5b33-sekkai-0.1.0/share/sekkai/zenz-v3.1-small
 ok   small: loaded from the addon output: True
 ok   small: the settings line names small: [True]
 ok   small: every key eaten while loading and after: True
 ok   small: everything typed is committed, no romaji left: True
      finding: small loaded after the 9 quick keys; committed '今日は雨です'
-     finding: keystroke -> last preedit update over 805 keys: median 0 ms, p95 28 ms (includes D-Bus)
+     finding: keystroke -> last preedit update over 893 keys: median 0 ms, p95 28 ms (includes D-Bus)
 ok   every preedit update: only underline and the leading highlight, no marks: []
 ALL PASSED
 check-privacy-test: ok   手を加えない写し（exit 0）
@@ -1086,88 +1101,88 @@ fetch-assets: assets ready in /home/yuta/.gsd-path/projects/1719c2968710601b9e01
    Compiling unicode-ident v1.0.27
    Compiling serde_core v1.0.229
    Compiling memchr v2.8.3
-   Compiling crossbeam-utils v0.8.23
    Compiling serde v1.0.229
+   Compiling crossbeam-utils v0.8.23
    Compiling zmij v1.0.23
    Compiling libc v0.2.191
    Compiling crossbeam-epoch v0.9.21
    Compiling itoa v1.0.19
    Compiling serde_json v1.0.154
    Compiling crossbeam-deque v0.8.8
-   Compiling rayon-core v1.13.0
-   Compiling either v1.19.0
    Compiling fst v0.4.7
+   Compiling either v1.19.0
+   Compiling rayon-core v1.13.0
+   Compiling regex-syntax v0.8.12
    Compiling hashbrown v0.17.2
    Compiling autocfg v1.5.1
    Compiling sweet-engine v0.8.6 (https://github.com/YuSabo90002/sekkai?rev=dfb66bd871aa767620ce422e3573b4bc5e11c463#dfb66bd8)
-   Compiling equivalent v1.0.3
    Compiling utf8parse v0.2.2
-   Compiling regex-syntax v0.8.12
-   Compiling anstyle v1.0.14
+   Compiling equivalent v1.0.3
    Compiling bit-vec v0.6.3
+   Compiling anstyle-query v1.1.5
    Compiling thiserror v1.0.69
    Compiling anyhow v1.0.105
    Compiling anstyle-parse v1.0.0
+   Compiling anstyle v1.0.14
    Compiling is_terminal_polyfill v1.70.2
    Compiling colorchoice v1.0.5
-   Compiling anstyle-query v1.1.5
-   Compiling bit-set v0.5.3
    Compiling anstream v1.0.0
-   Compiling toml_write v0.1.2
-   Compiling minimal-lexical v0.2.1
+   Compiling bit-set v0.5.3
+   Compiling ryu v1.0.23
+   Compiling winnow v0.7.15
+   Compiling clap_lex v1.1.2
    Compiling aho-corasick v1.1.5
    Compiling num-traits v0.2.19
    Compiling csv-core v0.1.13
-   Compiling clap_lex v1.1.2
-   Compiling indexmap v2.14.2
-   Compiling plotters-backend v0.3.7
-   Compiling tinyvec v1.13.3
-   Compiling cfg-if v1.0.5
-   Compiling ryu v1.0.23
+   Compiling strsim v0.11.1
    Compiling heck v0.5.0
    Compiling syn v3.0.10
    Compiling syn v2.0.119
-   Compiling strsim v0.11.1
-   Compiling winnow v0.7.15
-   Compiling plotters-svg v0.3.7
+   Compiling indexmap v2.14.2
+   Compiling cfg-if v1.0.5
+   Compiling minimal-lexical v0.2.1
+   Compiling tinyvec v1.13.3
+   Compiling toml_write v0.1.2
+   Compiling plotters-backend v0.3.7
+   Compiling nom v7.1.3
    Compiling libloading v0.8.9
+   Compiling memmap2 v0.9.12
    Compiling clap_builder v4.6.10
    Compiling unicode-normalization v0.1.26
-   Compiling nom v7.1.3
-   Compiling memmap2 v0.9.12
-   Compiling itertools v0.13.0
+   Compiling plotters-svg v0.3.7
    Compiling rayon v1.12.0
+   Compiling itertools v0.13.0
    Compiling bitflags v2.13.2
    Compiling lazy_static v1.5.1
    Compiling yada v0.5.1
-   Compiling plotters v0.3.7
    Compiling regex-automata v0.4.19
+   Compiling plotters v0.3.7
    Compiling csv v1.4.0
    Compiling thiserror-impl v1.0.69
    Compiling serde_derive v1.0.229
    Compiling clap_derive v4.6.9
    Compiling sweet-zenz v0.8.6 (https://github.com/YuSabo90002/sekkai?rev=dfb66bd871aa767620ce422e3573b4bc5e11c463#dfb66bd8)
-   Compiling regex v1.13.2
    Compiling fancy-regex v0.13.0
+   Compiling regex v1.13.2
    Compiling clap v4.6.10
    Compiling serde_spanned v0.6.9
    Compiling toml_datetime v0.6.11
+   Compiling sekkai-rule v0.8.6 (https://github.com/YuSabo90002/sekkai?rev=dfb66bd871aa767620ce422e3573b4bc5e11c463#dfb66bd8)
    Compiling sudachi v0.7.0 (https://github.com/WorksApplications/sudachi.rs?rev=5de0410b6edfd428fc510cc9763440772e9619d5#5de0410b)
    Compiling toml_edit v0.22.27
-   Compiling sekkai-rule v0.8.6 (https://github.com/YuSabo90002/sekkai?rev=dfb66bd871aa767620ce422e3573b4bc5e11c463#dfb66bd8)
    Compiling toml v0.8.23
    Compiling tacitype v0.1.0 (/home/yuta/.gsd-path/projects/1719c2968710601b9e013834aaf2216c0c27abe9393f5301beb646442c9b76fc/ae10e25e4ed41fe127c530146e132205b9203af343b38938fa42c431407ac861/verify/project-verify)
-    Finished `release` profile [optimized] target(s) in 11.97s
+    Finished `release` profile [optimized] target(s) in 11.90s
    Compiling bitflags v2.13.2
    Compiling getrandom v0.4.3
    Compiling rustix v1.1.6
    Compiling linux-raw-sys v0.12.1
-   Compiling fastrand v2.5.0
    Compiling once_cell v1.21.4
+   Compiling fastrand v2.5.0
    Compiling sudachi v0.7.0 (https://github.com/WorksApplications/sudachi.rs?rev=5de0410b6edfd428fc510cc9763440772e9619d5#5de0410b)
    Compiling tempfile v3.27.0
    Compiling tacitype v0.1.0 (/home/yuta/.gsd-path/projects/1719c2968710601b9e013834aaf2216c0c27abe9393f5301beb646442c9b76fc/ae10e25e4ed41fe127c530146e132205b9203af343b38938fa42c431407ac861/verify/project-verify)
-    Finished `release` profile [optimized] target(s) in 10.48s
+    Finished `release` profile [optimized] target(s) in 9.90s
      Running unittests src/lib.rs (target/release/deps/tacitype-be1f00894bb44d3a)
      Running unittests src/main.rs (target/release/deps/tacitype-d0373990f988a6ac)
      Running tests/align.rs (target/release/deps/align-62e9734bab3c2fb9)
@@ -1220,7 +1235,7 @@ fetch-assets: ok (cached) zenz-v3.1-small-344612e331bf3ba752a9bfef6633c93c6b933e
 fetch-assets: ok (cached) zenz-v3.1-small-344612e331bf3ba752a9bfef6633c93c6b933ebb/merges.txt
 fetch-assets: ok (cached) zenz-v3.1-small-344612e331bf3ba752a9bfef6633c93c6b933ebb/model.safetensors
 fetch-assets: assets ready in /home/yuta/.gsd-path/projects/1719c2968710601b9e013834aaf2216c0c27abe9393f5301beb646442c9b76fc/ae10e25e4ed41fe127c530146e132205b9203af343b38938fa42c431407ac861/verify/project-verify/assets (cache: /home/yuta/.cache/tacitype)
-    Finished `release` profile [optimized] target(s) in 0.06s
+    Finished `release` profile [optimized] target(s) in 0.03s
 eval: main 90/90 文
 eval: 下書きのみの区切り
 eval: hold 1/3
@@ -1261,8 +1276,8 @@ check-privacy: ok 依存のソースの外部コマンド・通信・動的ロ�
 check-privacy: すべて ok
    Compiling memchr v2.8.3
    Compiling serde_core v1.0.229
-   Compiling zmij v1.0.23
    Compiling libc v0.2.191
+   Compiling zmij v1.0.23
    Compiling fst v0.4.7
    Compiling serde_json v1.0.154
    Compiling sweet-engine v0.8.6 (/home/yuta/.gsd-path/projects/1719c2968710601b9e013834aaf2216c0c27abe9393f5301beb646442c9b76fc/ae10e25e4ed41fe127c530146e132205b9203af343b38938fa42c431407ac861/verify/sekkai/crates/engine)
@@ -1273,8 +1288,8 @@ check-privacy: すべて ok
    Compiling rayon-core v1.13.0
    Compiling either v1.19.0
    Compiling proc-macro2 v1.0.107
-   Compiling quote v1.0.47
    Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
    Compiling anyhow v1.0.104
    Compiling serde v1.0.229
    Compiling regex-syntax v0.8.12
@@ -1379,9 +1394,9 @@ warning: function `bracket_candidate` is never used
 warning: `sweet-engine` (lib) generated 11 warnings
    Compiling sweet-dictc v0.8.6 (/home/yuta/.gsd-path/projects/1719c2968710601b9e013834aaf2216c0c27abe9393f5301beb646442c9b76fc/ae10e25e4ed41fe127c530146e132205b9203af343b38938fa42c431407ac861/verify/sekkai/crates/dictc)
    Compiling sweet-cli v0.8.6 (/home/yuta/.gsd-path/projects/1719c2968710601b9e013834aaf2216c0c27abe9393f5301beb646442c9b76fc/ae10e25e4ed41fe127c530146e132205b9203af343b38938fa42c431407ac861/verify/sekkai/crates/cli)
-warning: `sweet-engine` (lib test) generated 10 warnings (10 duplicates)
    Compiling sweet-fcitx5 v0.8.6 (/home/yuta/.gsd-path/projects/1719c2968710601b9e013834aaf2216c0c27abe9393f5301beb646442c9b76fc/ae10e25e4ed41fe127c530146e132205b9203af343b38938fa42c431407ac861/verify/sekkai/crates/fcitx5)
-    Finished `release` profile [optimized + debuginfo] target(s) in 51.25s
+warning: `sweet-engine` (lib test) generated 10 warnings (10 duplicates)
+    Finished `release` profile [optimized + debuginfo] target(s) in 48.72s
      Running unittests src/lib.rs (target/release/deps/sekkai_input-33d4454034e6cd45)
      Running tests/candidate.rs (target/release/deps/candidate-20c4a581ca2c64e3)
      Running tests/comma.rs (target/release/deps/comma-eb13e25e77a669a1)

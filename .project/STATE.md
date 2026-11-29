@@ -2,14 +2,14 @@
 pipeline: gsd-path/v2
 project: tacitype
 milestone: operation-and-display
-phase: ship
+phase: shipped
                     # inspect only for brownfield; greenfield starts at define
                     # roadmap only in program flow (CHARTER.md exists)
-status: active
+status: done
 branch: gsd-path/M006
                     # the router rebinds before any next-milestone file change
                     # the bound branch is never main; ship integrates it there
-archive: null
+archive: .project/archive/006-operation-and-display
 integration_default: direct
 integration: direct
 integration_source: default
@@ -133,3 +133,5 @@ it on completion. If this file and the artifacts disagree, the artifacts win
 - 2026-11-29 — build — build started
 - 2026-11-29 — build — plan defect repaired: PLAN.md heading 'Wave 4 の計画上の解釈とリスク' parsed as a duplicate wave; renamed to '計画上の解釈とリスク — wave 4'
 - 2026-11-29 — ship — build done; final review pending
+- 2026-11-29 — ship — final gate passed; shipping approval pending
+- 2026-11-29 — shipped — archive preflight passed; shipment recorded
