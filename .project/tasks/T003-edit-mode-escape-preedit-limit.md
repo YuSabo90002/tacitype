@@ -3,9 +3,10 @@ id: T003
 title: sekkai の状態機械に編集モードを足し、BackSpace でローマ字に戻す行・Esc の戻し・preedit の上限 4000 バイトを表どおりに固定する
 wave: 2
 deps: [T001]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T003
+base: 696ba7781fbe5558f4ee2e1712c0a4bdf10eb3b2
+member_base: 6c0ff75149772e00dac2a3e41f883baed8b40871
 worktree: null
 task_branch: null
 repo: sekkai
@@ -77,3 +78,51 @@ Heavy: no
 ## Log
 
 - 2026-11-29 — created by planner
+- 2026-11-29 — build_T003 implemented: `Mode::Edit` in crates/input/src/lib.rs (edited segment = keystroke range [ks,ke) with clean cuts; ends grow to the nearest clean cut when a table row crosses the boundary, e.g. `ki|tte` edits 「tte」 with 「き」 left as hiragana; caret = keystroke position). Entry rows: normal BackSpace with a Decided last span (no romaji after) edits the last segment/trailing decided unit; candidate BackSpace edits the selected range (replaces T001's Esc stopgap). Edit rows per E5: chars/Space insert at caret, BackSpace left keystroke (segment start: previous segment's last keystroke; preedit start: eaten no-op), Left/Right one keystroke, crossing drops the left segment's judged seg and bumps generation so it is re-judged with `edit_fixed` (other segments pinned with surfaces, edited range fixed None); Left past start = commit_all + false (log cleared); Right past end / Enter = normal, nothing flushed; Convert = end edit + candidate on first segment; Approve/Up/Down/Move = end edit then normal row. Edit-mode judgments flush nothing. commit_all flushes edited segment as kana. Esc (E4) restores snapshot (head, keys, reading, segs, approved, judged) in normal input; from candidate→edit it restores the pre-Convert state (reading chosen so E4's 「普段の入力に戻る」 holds). E11: `PREEDIT_MAX_BYTES = 4000`, `enforce_limit` after every handle/apply in Normal/Edit (edit ends first, then leftmost seg surface or hiragana flushes); module notes updated (N3 exception). No new `.unwrap()` in src. Tests: new edit_mode.rs (14), escape.rs (5), preedit_limit.rs (5); period.rs `backspace_after_period_undoes_the_forcing` rewritten as `backspace_after_period_edits_the_last_segment`; support `assert_well_formed` widened for edit caret + E14 joins/kinds, new `assert_mode_well_formed`; keys.rs unchanged (its BackSpace rows stay reading-at-end).
+- 2026-11-29 — build_T003 Verify: `test -z "$(git status --porcelain -- crates/rule crates/engine crates/zenz crates/fcitx5)" && test -s … && CARGO_NET_OFFLINE=true nix develop -c cargo test --locked --release -p sekkai-input -p sweet-fcitx5` → exit 0, all test results ok (0 failed).
+- 2026-11-29 — orchestrator Verify (isolate gsd-path-task/tacitype-T003): pass, exit 0; output tail:
+  ```
+       Running tests/edit_mode.rs (target/release/deps/edit_mode-cd4ed19e42dfe057)
+       Running tests/escape.rs (target/release/deps/escape-5b0540f21515fe0c)
+       Running tests/flush_rule.rs (target/release/deps/flush_rule-16123f828ea9b5bd)
+       Running tests/forced.rs (target/release/deps/forced-a535688af2c6a56e)
+       Running tests/keys.rs (target/release/deps/keys-0872ab2856d75624)
+       Running tests/pending_romaji.rs (target/release/deps/pending_romaji-2da9f598f5a99e31)
+       Running tests/period.rs (target/release/deps/period-42248d9d9907e83d)
+       Running tests/preedit_limit.rs (target/release/deps/preedit_limit-e064f97c9fb75c58)
+       Running tests/punct.rs (target/release/deps/punct-3c234a592d6a0ce1)
+       Running tests/reload.rs (target/release/deps/reload-2c644f8debb820aa)
+       Running tests/reselected.rs (target/release/deps/reselected-8d824f4c741a1ae4)
+       Running tests/short_sentence.rs (target/release/deps/short_sentence-e262360d5164023d)
+       Running tests/stable_k.rs (target/release/deps/stable_k-d9790d2ff5fca2a7)
+       Running tests/stale.rs (target/release/deps/stale-e3daa8cc011e76a2)
+       Running unittests src/lib.rs (target/release/deps/sweet_fcitx5-22ee83e4d62df899)
+       Running tests/config_txt.rs (target/release/deps/config_txt-9c5acc0a7cf1a09e)
+       Running tests/keysym.rs (target/release/deps/keysym-d65670c2a6c0ff8c)
+       Running tests/worker.rs (target/release/deps/worker-a678c491f564f602)
+     Doc-tests sekkai_input
+     Doc-tests sweet_fcitx5
+  ```
+- 2026-11-29 — orchestrator regression Verify of T001 (isolate gsd-path-task/tacitype-T003): pass, exit 0; output tail:
+  ```
+       Running tests/edit_mode.rs (target/release/deps/edit_mode-cd4ed19e42dfe057)
+       Running tests/escape.rs (target/release/deps/escape-5b0540f21515fe0c)
+       Running tests/flush_rule.rs (target/release/deps/flush_rule-16123f828ea9b5bd)
+       Running tests/forced.rs (target/release/deps/forced-a535688af2c6a56e)
+       Running tests/keys.rs (target/release/deps/keys-0872ab2856d75624)
+       Running tests/pending_romaji.rs (target/release/deps/pending_romaji-2da9f598f5a99e31)
+       Running tests/period.rs (target/release/deps/period-42248d9d9907e83d)
+       Running tests/preedit_limit.rs (target/release/deps/preedit_limit-e064f97c9fb75c58)
+       Running tests/punct.rs (target/release/deps/punct-3c234a592d6a0ce1)
+       Running tests/reload.rs (target/release/deps/reload-2c644f8debb820aa)
+       Running tests/reselected.rs (target/release/deps/reselected-8d824f4c741a1ae4)
+       Running tests/short_sentence.rs (target/release/deps/short_sentence-e262360d5164023d)
+       Running tests/stable_k.rs (target/release/deps/stable_k-d9790d2ff5fca2a7)
+       Running tests/stale.rs (target/release/deps/stale-e3daa8cc011e76a2)
+       Running unittests src/lib.rs (target/release/deps/sweet_fcitx5-22ee83e4d62df899)
+       Running tests/config_txt.rs (target/release/deps/config_txt-9c5acc0a7cf1a09e)
+       Running tests/keysym.rs (target/release/deps/keysym-d65670c2a6c0ff8c)
+       Running tests/worker.rs (target/release/deps/worker-a678c491f564f602)
+     Doc-tests sekkai_input
+     Doc-tests sweet_fcitx5
+  ```
