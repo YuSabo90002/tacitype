@@ -1,15 +1,15 @@
 ---
 pipeline: gsd-path/v2
 project: tacitype
-milestone: shared-rule-core-counting
+milestone: operation-and-display
 phase: shipped
                     # inspect only for brownfield; greenfield starts at define
                     # roadmap only in program flow (CHARTER.md exists)
 status: done
-branch: gsd-path/M005
+branch: gsd-path/M006
                     # the router rebinds before any next-milestone file change
                     # the bound branch is never main; ship integrates it there
-archive: .project/archive/005-shared-rule-core-counting
+archive: .project/archive/006-operation-and-display
 integration_default: direct
 integration: direct
 integration_source: default
@@ -115,5 +115,23 @@ it on completion. If this file and the artifacts disagree, the artifacts win
 - 2026-11-29 — build — plan defect repaired by user ruling ("T003 が T002 を引き継ぐ形にする"): T003 supersedes T002 (T002 Verify pins the pre-publication rev 6ceb66e)
 - 2026-11-29 — ship — build done; final review pending
 - 2026-11-29 — ship — member bound ref fast-forwarded on origin dfb66bd -> 20d3ebe9e2ca68329cc054fd3a597df0ad2d4e9a (lease dfb66bd) by user ruling ("GitHub のブランチを 20d3ebe まで進める") so close-members accepts the published bound branch
+- 2026-11-29 — ship — final gate passed; shipping approval pending
+- 2026-11-29 — shipped — archive preflight passed; shipment recorded
+- 2026-11-29 — inspect — next milestone M006 operation-and-display bound at base b1530a0afee683b7fdb50ab35c8cab45698081f0; previous M005 ship ff8e60b07e839d91f097f224915bdeaf957c290b integrated b1530a0afee683b7fdb50ab35c8cab45698081f0 archive .project/archive/005-shared-rule-core-counting branch gsd-path/M005
+- 2026-11-29 — inspect — inspection artifacts passed
+- 2026-11-29 — define — define started (milestone + brownfield)
+- 2026-11-29 — define — milestone intent approved
+- 2026-11-29 — plan — planning started
+- 2026-11-29 — plan — plan approved
+- 2026-11-29 — build — build started
+- 2026-11-29 — build — T004 contract repaired by user ruling ("T004 が T001・T002 を引き継ぐ (recommended)"): supersedes [T001, T002], Verify adds check-privacy self-test
+- 2026-11-29 — ship — build done; final review pending
+- 2026-11-29 — ship — final review blocked: SC2 not-met (first Ctrl+J candidate window not under the leading segment on text-input-v3), SC1/SC3/SC5 unverifiable (E8 comma, E4 reading, E18, E20); PATCH-FINDINGS P001-P004
+- 2026-11-29 — ship — INTENT Corrections C4 recorded from user rulings in chat (E4 candidate-to-edit Esc returns to candidate mode, E6 approval flushes, E10 machine evidence accepted, E18 re-check later, E20 over-the-spot default)
+- 2026-11-29 — plan — patch plan reopened
+- 2026-11-29 — plan — patch plan approved
+- 2026-11-29 — build — build started
+- 2026-11-29 — build — plan defect repaired: PLAN.md heading 'Wave 4 の計画上の解釈とリスク' parsed as a duplicate wave; renamed to '計画上の解釈とリスク — wave 4'
+- 2026-11-29 — ship — build done; final review pending
 - 2026-11-29 — ship — final gate passed; shipping approval pending
 - 2026-11-29 — shipped — archive preflight passed; shipment recorded

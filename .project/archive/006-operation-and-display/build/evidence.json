@@ -1,0 +1,248 @@
+{
+  "canonical_project_dir": ".project",
+  "command": "verify-landed",
+  "head": "9d37ed0be85ee3847bd92bc4a6ac74712e885aac",
+  "project_dir": ".project",
+  "tasks": [
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M006",
+        "candidates": [
+          {
+            "base": "ea593d14c7e1c9c4a8b590a558a50dc28d8e64c6",
+            "commit": "a2a1ce49170c9f3ada54572ba8ffc8c222368e30",
+            "valid": true
+          }
+        ],
+        "head": "9d37ed0be85ee3847bd92bc4a6ac74712e885aac",
+        "subject": "T001: sekkai \u306e\u72b6\u614b\u6a5f\u68b0\u306b\u5019\u88dc\u8868\u793a\u4e2d\u3092\u8db3\u3057\u3001Ctrl+J\u30fbCtrl+K\u30fb\u79fb\u52d5\u30ad\u30fc\u30fbEsc \u3068\u5f37\u5236\u78ba\u5b9a\u306e\u5834\u9762\u3001\u78ba\u5b9a\u30ed\u30b0\u306e\u7121\u52b9\u5316\u3001\u9078\u3073\u76f4\u3057\u3092\u8868\u3069\u304a\u308a\u306b\u56fa\u5b9a\u3059\u308b"
+      },
+      "landed_commit": "a2a1ce49170c9f3ada54572ba8ffc8c222368e30",
+      "reasons": [],
+      "task": {
+        "base": "ea593d14c7e1c9c4a8b590a558a50dc28d8e64c6",
+        "id": "T001",
+        "status": "done",
+        "task_file": ".project/tasks/T001-candidate-mode-forced-commit.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M006",
+        "candidates": [
+          {
+            "base": "a2a1ce49170c9f3ada54572ba8ffc8c222368e30",
+            "commit": "21b5fb42bdebbcd71cebf5ff8b1576474f4f3bc8",
+            "valid": true
+          }
+        ],
+        "head": "9d37ed0be85ee3847bd92bc4a6ac74712e885aac",
+        "subject": "T002: keysym \u5c64\u3092\u8868\u306e\u5168\u30ad\u30fc\u306b\u5e83\u3052\u3001fcitx5 \u306e\u5019\u88dc\u7a93\u306b\u5019\u88dc\u3068\u7bc4\u56f2\u30fb\u5148\u982d\u306e\u5f37\u8abf\u3092\u51fa\u3057\u3001\u79c1\u7684\u306a D-Bus \u306e UpdateClientSideUI \u3067\u5019\u88dc\u7a93\u3092\u81ea\u52d5\u3067\u78ba\u304b\u3081\u3001\u72ec\u81ea\u306e\u7a93\u304c\u306a\u3044\u3053\u3068\u3092\u79d8\u533f\u691c\u67fb\u3067\u78ba\u304b\u3081\u308b"
+      },
+      "landed_commit": "21b5fb42bdebbcd71cebf5ff8b1576474f4f3bc8",
+      "reasons": [],
+      "task": {
+        "base": "a2a1ce49170c9f3ada54572ba8ffc8c222368e30",
+        "id": "T002",
+        "status": "done",
+        "task_file": ".project/tasks/T002-candidate-window-keysym-harness.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M006",
+        "candidates": [
+          {
+            "base": "696ba7781fbe5558f4ee2e1712c0a4bdf10eb3b2",
+            "commit": "b4538fc60f5e2140be4e06ddc4a625b36822beae",
+            "valid": true
+          }
+        ],
+        "head": "9d37ed0be85ee3847bd92bc4a6ac74712e885aac",
+        "subject": "T003: sekkai \u306e\u72b6\u614b\u6a5f\u68b0\u306b\u7de8\u96c6\u30e2\u30fc\u30c9\u3092\u8db3\u3057\u3001BackSpace \u3067\u30ed\u30fc\u30de\u5b57\u306b\u623b\u3059\u884c\u30fbEsc \u306e\u623b\u3057\u30fbpreedit \u306e\u4e0a\u9650 4000 \u30d0\u30a4\u30c8\u3092\u8868\u3069\u304a\u308a\u306b\u56fa\u5b9a\u3059\u308b"
+      },
+      "landed_commit": "b4538fc60f5e2140be4e06ddc4a625b36822beae",
+      "reasons": [],
+      "task": {
+        "base": "696ba7781fbe5558f4ee2e1712c0a4bdf10eb3b2",
+        "id": "T003",
+        "status": "done",
+        "task_file": ".project/tasks/T003-edit-mode-escape-preedit-limit.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M006",
+        "candidates": [
+          {
+            "base": "1584597bf1f3186cea0265c0e7adc6d46787d936",
+            "commit": "6395e8033a3ab988936ce62e4c40adb1c2dafd06",
+            "valid": true
+          }
+        ],
+        "head": "9d37ed0be85ee3847bd92bc4a6ac74712e885aac",
+        "subject": "T004: \u8aad\u70b9\u306e\u8a2d\u5b9a comma = attach|period \u3092\u72b6\u614b\u6a5f\u68b0\u3068 config.txt \u306b\u901a\u3057\u3001D-Bus \u306e\u78ba\u8a8d\u306b\u7de8\u96c6\u30e2\u30fc\u30c9\u30fb\u5f37\u5236\u78ba\u5b9a\u30fb\u8aad\u70b9\u30fb\u9577\u3044\u6587\u306e\u5834\u9762\u3092\u8db3\u3057\u3001\u624b\u9806\u66f8\u3092 4 \u3064\u306e\u7d4c\u8def\u306b\u5206\u3051\u3066\u66f8\u304d\u76f4\u3059"
+      },
+      "landed_commit": "6395e8033a3ab988936ce62e4c40adb1c2dafd06",
+      "reasons": [],
+      "task": {
+        "base": "1584597bf1f3186cea0265c0e7adc6d46787d936",
+        "id": "T004",
+        "status": "done",
+        "task_file": ".project/tasks/T004-comma-setting-paths-walkthrough.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M006",
+        "candidates": [
+          {
+            "base": "696ba7781fbe5558f4ee2e1712c0a4bdf10eb3b2",
+            "commit": "520ac8e42608e838878d54ad47fddfbeaf51290a",
+            "valid": true
+          }
+        ],
+        "head": "9d37ed0be85ee3847bd92bc4a6ac74712e885aac",
+        "subject": "T005: tacitype \u306e\u6587\u66f8\u306e\u53e4\u3044\u8a18\u8ff0 DOCS-AUDIT"
+      },
+      "landed_commit": "520ac8e42608e838878d54ad47fddfbeaf51290a",
+      "reasons": [],
+      "task": {
+        "base": "696ba7781fbe5558f4ee2e1712c0a4bdf10eb3b2",
+        "id": "T005",
+        "status": "done",
+        "task_file": ".project/tasks/T005-docs-audit-25-29.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M006",
+        "candidates": [
+          {
+            "base": "cac710e236b9999fdc9cad449e8d46f78f8c7258",
+            "commit": "cb54dcb69fba83976f990d2b324cd78ff40c470d",
+            "valid": true
+          }
+        ],
+        "head": "9d37ed0be85ee3847bd92bc4a6ac74712e885aac",
+        "subject": "T006: Fix wave 1 cycle 1 review findings in T001"
+      },
+      "landed_commit": "cb54dcb69fba83976f990d2b324cd78ff40c470d",
+      "reasons": [],
+      "task": {
+        "base": "cac710e236b9999fdc9cad449e8d46f78f8c7258",
+        "id": "T006",
+        "status": "done",
+        "task_file": ".project/tasks/T006-fix-wave-1-cycle-1.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M006",
+        "candidates": [
+          {
+            "base": "36663f7ea215096ad4af51684a876d1931ba4643",
+            "commit": "2c48f12d1d4408f776d1d731095c03336f7b2a64",
+            "valid": true
+          }
+        ],
+        "head": "9d37ed0be85ee3847bd92bc4a6ac74712e885aac",
+        "subject": "T007: \u8aad\u70b9\u306e\u300c\uff0c\u300d\u3092 held-out E8 \u306e\u5358\u4f53\u30c6\u30b9\u30c8\u306b\u8db3\u3057\u3001\u5019\u88dc\u8868\u793a\u4e2d\u304b\u3089\u5165\u3063\u305f\u7de8\u96c6\u30e2\u30fc\u30c9\u306e Esc \u3092\u5019\u88dc\u8868\u793a\u4e2d\u306b\u623b\u3059\uff08Corrections C4\uff09"
+      },
+      "landed_commit": "2c48f12d1d4408f776d1d731095c03336f7b2a64",
+      "reasons": [],
+      "task": {
+        "base": "36663f7ea215096ad4af51684a876d1931ba4643",
+        "id": "T007",
+        "status": "done",
+        "task_file": ".project/tasks/T007-comma-fullwidth-e4-candidate-return.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M006",
+        "candidates": [
+          {
+            "base": "8f46965ea3c128d361b147a1a36e9b0c1f165070",
+            "commit": "b0df7dd02f83eae0bf6253d89cb466d653e259a0",
+            "valid": true
+          }
+        ],
+        "head": "9d37ed0be85ee3847bd92bc4a6ac74712e885aac",
+        "subject": "T008: \u5019\u88dc\u8868\u793a\u4e2d\u306e\u6587\u5b57\u30fb\u6570\u5b57\u30fbSpace \u3067\u9078\u3093\u3067\u3044\u308b\u5019\u88dc\u3092\u672c\u6587\u306b\u6d41\u3057\u3001\u6253\u3063\u305f\u6587\u5b57\u3092 preedit \u306e\u672b\u5c3e\u306b\u5165\u308c\u308b\uff08Corrections C4 \u306e E6\uff09"
+      },
+      "landed_commit": "b0df7dd02f83eae0bf6253d89cb466d653e259a0",
+      "reasons": [],
+      "task": {
+        "base": "8f46965ea3c128d361b147a1a36e9b0c1f165070",
+        "id": "T008",
+        "status": "done",
+        "task_file": ".project/tasks/T008-candidate-approval-flushes.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M006",
+        "candidates": [
+          {
+            "base": "c819eb8b686593603230a616d058c194c7b1114c",
+            "commit": "83a8c923497d389091b4fd829d1c2e4a5bf3459e",
+            "valid": true
+          }
+        ],
+        "head": "9d37ed0be85ee3847bd92bc4a6ac74712e885aac",
+        "subject": "T009: \u6700\u521d\u306e Ctrl+J \u3067 fcitx5 \u306e\u5019\u88dc\u7a93\u304c\u5148\u982d\u306e\u6587\u7bc0\u306e\u4e0b\u306b\u51fa\u308b\u3088\u3046\u306b\u3001\u5019\u88dc\u8868\u793a\u4e2d\u306b\u5165\u3063\u305f\u66f4\u65b0\u3067\u30ab\u30fc\u30bd\u30eb\u3092\u5f37\u8abf\u306e\u533a\u9593\u306e\u5148\u982d\u3078\u5c4a\u3051\u308b"
+      },
+      "landed_commit": "83a8c923497d389091b4fd829d1c2e4a5bf3459e",
+      "reasons": [],
+      "task": {
+        "base": "c819eb8b686593603230a616d058c194c7b1114c",
+        "id": "T009",
+        "status": "done",
+        "task_file": ".project/tasks/T009-first-convert-popup-anchor.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M006",
+        "candidates": [
+          {
+            "base": "5ab8c312b74edf7c6b403db8fa2d12b441797e94",
+            "commit": "64c4f1527b12da133ed550b9ce7ed5d13c024eb2",
+            "valid": true
+          }
+        ],
+        "head": "9d37ed0be85ee3847bd92bc4a6ac74712e885aac",
+        "subject": "T010: \u624b\u9806\u66f8\u306b Chromium \u306e text-input-v1 \u306e\u7e4b\u304c\u308a\u306e\u8a18\u9332\u6b04\u3092\u8db3\u3057\u3001XIM \u306e\u7bc0\u3092 fcitx5 \u306e\u65e2\u5b9a over-the-spot \u306b\u76f4\u3057\u3001\u8d77\u52d5\u306e\u884c\u3068\u5019\u88dc\u7a93\u30fb\u5909\u63db\u30ad\u30fc\u30fbC4 \u306e\u8a18\u8ff0\u3092\u76f4\u3059"
+      },
+      "landed_commit": "64c4f1527b12da133ed550b9ce7ed5d13c024eb2",
+      "reasons": [],
+      "task": {
+        "base": "5ab8c312b74edf7c6b403db8fa2d12b441797e94",
+        "id": "T010",
+        "status": "done",
+        "task_file": ".project/tasks/T010-walkthrough-v1-record-xim-launch-lines.md"
+      }
+    }
+  ]
+}

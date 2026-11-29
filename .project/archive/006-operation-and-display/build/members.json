@@ -1,0 +1,10 @@
+{
+  "schema": "gsd-path/member-lock/v1",
+  "members": [
+    {
+      "name": "sekkai",
+      "branch": "gsd-path/tacitype-M006",
+      "base": "5abb6b6583708e200ab174809c82f4cdd9839094"
+    }
+  ]
+}
