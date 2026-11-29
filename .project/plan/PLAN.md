@@ -107,6 +107,15 @@ Walkthrough:
 5. fcitx5 の候補窓のほかに sekkai の窓が出ていないことを見る。`bash scripts/check-privacy.sh` の出力で、窓を作る API の検査が ok であることを見る（E13）
 6. 見た結果（日付・アプリ名・範囲の欄・区切りの違う候補の例の有無・気づいた点）を手順書の記録欄の書式で作者が残す
 
+## Wave 3 — fix wave 1 cycle 1 review findings
+
+Goal: Repair the blocking findings of the wave 1 cycle 1 review without changing source task contracts.
+Review depth: full
+
+| Task | Title | Deps | Files |
+|------|-------|------|-------|
+| T006 | Fix wave 1 cycle 1 review findings in T001 | T001 | crates/input/src/lib.rs, crates/input/tests/candidate.rs, crates/input/tests/forced.rs, crates/input/tests/reselected.rs, crates/input/tests/support/mod.rs |
+
 ## Intent coverage
 
 | Criterion | Task | Acceptance |
