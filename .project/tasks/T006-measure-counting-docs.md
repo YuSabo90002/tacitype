@@ -3,9 +3,9 @@ id: T006
 title: Tatoeba 全文の主設定で数え方を測って sekkai の既定を E5 の順で決めて記録し、文書の注記・フォークの記述・DOCS-AUDIT #10 の所要時間を直す
 wave: 3
 deps: [T003]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T006
+base: 155208ef662b2f9b4f299623ceaa8c423c820898
 worktree: null
 task_branch: null
 files:
@@ -86,3 +86,34 @@ Heavy: no
 ## Log
 
 - 2026-11-29 — created by planner
+- 2026-11-29 — build_T006: 測定の場所は base 155208e の使い捨て clone（/tmp/claude-1000/-home-yuta-Documents-tacitype/714e9d88-cb90-4274-af8b-32db4e901d0f/scratchpad/m005-T006/repo）、`CARGO_NET_OFFLINE=true nix develop -c cargo build --locked --release`（sekkai rev dfb66bd）。資産は TACITYPE_ASSETS=primary の assets/。fetch-tatoeba はキャッシュ済み（bz2 2aa65d2d…f373・text 9dc1d2ae…affb・5000 行）、prep の出力 ~/.cache/tacitype/corpus/tatoeba/prep-m005/corpus.jsonl の sha256 175023fb5b26afd007ec700c006ce9d7b335e6d4ae7a2a5f0a74fb508e96b7a7（M002・M003 と一致）。
+- 2026-11-29 — build_T006: run gold → $D/eval-m005-gold（`eval --punct attach --sweep-limit 500 --counting gold`）。uptime 開始 09:18:25 負荷 3.94/3.98/5.13、終了 09:49:26 負荷 7.86/8.60/8.40。壁時計 31:00.97、CPU 658%、最大常駐 676924 kB、exit 0。run.json config.counting="gold"・config.punct="attach"・config.decision.hold=3、main_elapsed_s 1667.0。metrics main: early_flushed 4044・early_wrong 237・misdecision_rate 0.0586053412462908・final_accuracy 0.8643925197904317。Wilson 0.0517762453712677 – 0.06627221667494826。
+- 2026-11-29 — build_T006: run eng → $D/eval-m005-eng（`--counting eng`）。開始 09:49:26 負荷 7.86/8.60/8.40、終了 10:17:57 負荷 6.80/8.09/8.50。壁時計 28:30.31、CPU 692%、最大常駐 581188 kB、exit 0。run.json counting="eng"・punct="attach"・hold=3、main_elapsed_s 1516.95。main: early_flushed 4247・early_wrong 243・misdecision_rate 0.057216858959265364・final_accuracy 0.8642013078894031。Wilson 0.050623563453096626 – 0.0646104351718698。
+- 2026-11-29 — build_T006: run stable:3 → $D/eval-m005-stable3（`--counting stable:3`）。開始 10:17:57 負荷 6.80/8.09/8.50、終了 10:47:06 負荷 8.46/8.88/8.97。壁時計 29:09.40、CPU 691%、最大常駐 558468 kB、exit 0。run.json counting="stable:3"・punct="attach"・hold=3、main_elapsed_s 1559.28。main: early_flushed 3730・early_wrong 207・misdecision_rate 0.05549597855227882・final_accuracy 0.8647367012122834。Wilson 0.04859557304766078 – 0.06331101522849657。終了後の top は CPU 99.4% idle（負荷の数字は eval 自身とその減衰が主）。
+- 2026-11-29 — build_T006: E5 (1): eng [0.05062, 0.06461] と attach gold [0.05178, 0.06627] は共通部分を持つ → 既定 eng（`stable_k = 1`・`hold = 3`、E5 の (1)）。hold 4 の eng は走らせていない（(1) で決まったため）。stable:3 の値は記録に残した。
+- 2026-11-29 — build_T006: DOCS-AUDIT #10 の実測（このタスクの作業ツリーで build、samples の prep・eval の出力は scratch の samples-prep・samples-eval-ks・samples-eval-bs）: 打鍵単位 `eval` 全体 63.5 秒（主設定 20.6 秒、壁時計 63.53 s、CPU 678%、1 分平均負荷 開始 6.71・終了 6.80）、文節単位 `eval --step bunsetsu` 全体 17.9 秒（主設定 5.7 秒、壁時計 17.93 s、負荷 6.80 → 7.04）。README の目安を「打鍵単位で 1〜2 分」「文節単位なら 15〜40 秒」に直し、実測と以前の監査の値を併記。
+- 2026-11-29 — build_T006: 変更 README.md（sekkai 由来の記述・出典の表の分割・--counting/--punct・counting/punct・hold 1..=4・stable:K は IME の近似・#10 の目安）、docs/public-corpus.md（楽観分 74.4%・20.9% の段落、節「数え方の比較（M005）」、再現の手順）、docs/sweet-ime-gaps.md（フォークの記述、sekkai-rule の logic::constrain・logic::replace_decided・Engine::load）、scripts/check-docs.sh（新しい need/reject）、tests/counting_doc.rs（新規）。tests/public_corpus_doc.rs・tests/right_reading_doc.rs は変更不要。例文の本文・派生物は文書・リポジトリに書いていない。
+- 2026-11-29 — build_T006: Verify pass（counting_doc 5・public_corpus_doc 6・right_reading_doc 4 passed、check-docs: ok、check-privacy（generated）: すべて ok）。
+- 2026-11-29 — orchestrator Verify (sidecar gsd-path-verify/task-t006-verify): pass, exit 0; output tail:
+  ```
+     Compiling serde_spanned v0.6.9
+     Compiling toml_datetime v0.6.11
+     Compiling sekkai-rule v0.8.6 (https://github.com/YuSabo90002/sekkai?rev=dfb66bd871aa767620ce422e3573b4bc5e11c463#dfb66bd8)
+     Compiling sudachi v0.7.0 (https://github.com/WorksApplications/sudachi.rs?rev=5de0410b6edfd428fc510cc9763440772e9619d5#5de0410b)
+     Compiling toml_edit v0.22.27
+     Compiling toml v0.8.23
+     Compiling tacitype v0.1.0 (/home/yuta/.gsd-path/projects/1719c2968710601b9e013834aaf2216c0c27abe9393f5301beb646442c9b76fc/ae10e25e4ed41fe127c530146e132205b9203af343b38938fa42c431407ac861/verify/task-t006-verify)
+      Finished `release` profile [optimized] target(s) in 12.70s
+       Running tests/counting_doc.rs (target/release/deps/counting_doc-5ba529e76ef929d0)
+       Running tests/public_corpus_doc.rs (target/release/deps/public_corpus_doc-121f7740d0cad696)
+       Running tests/right_reading_doc.rs (target/release/deps/right_reading_doc-a3b084b7daf21f52)
+  check-docs: ok
+  check-privacy: ok git status --untracked-files=all に生成物・資産のパスはない（CHECK_PRIVACY_SCOPE=generated）
+  check-privacy: ok git ls-files に辞書・モデル・派生物・出力・ログのファイルはない
+  check-privacy: ok 追跡している *.tsv は名指しした同梱データと許可リストだけ
+  check-privacy: ok src/・examples/ に std::net・ソケット・HTTP クライアント・Command::new はない
+  check-privacy: ok src/・examples/ に Session・simeji の参照はない
+  check-privacy: ok 依存の木に reqwest・ureq・hyper・curl・isahc はない
+  check-privacy: ok 依存のソースの外部コマンド・通信・動的ロードの箇所は許可リストと一致（10 件）
+  check-privacy: すべて ok
+  ```

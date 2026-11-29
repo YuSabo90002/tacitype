@@ -6,7 +6,8 @@
 # cards, the privacy-check allowlist) and the M003 items (the flush-time rule, rule and
 # right-reading selection, flush records, the gold-boundary approximation, and the
 # sweet-zenz 40-char left-context limit, docs audit #11/#12 in README, and the M003 items of
-# docs/public-corpus.md). It also fails when stale text that the docs audit
+# docs/public-corpus.md), and the sekkai M005 items (sweet-engine/sweet-zenz from the sekkai fork,
+# --counting/--punct, hold 1..=4, docs audit #10 sample run times). It also fails when stale text that the docs audit
 # ruled wrong is still present (checked only in the file it was found in). Exits 1 if
 # any check fails.
 #
@@ -85,12 +86,35 @@ need "$README" "公開例文の M002 規則の比較（#12）" "--rule m002 --ou
 reject "$README" "見込みだけの所要時間（#12）" "主設定 5000 行で 20 分前後"
 reject "$README" "見込みだけのメモリ（#12）" "メモリ約 1 GB"
 
+# --- README: sekkai M005 (dependency source, counting, punctuation, docs audit #10) ----
+need "$README" "依存の出どころ（sekkai M005）" "\`aff073b\` を取り込んだフォーク）の"
+need "$README" "sekkai の共有クレート（sekkai M005）" "sekkai の共有クレート \`sekkai-rule\`"
+need "$README" "sweet-dictc の出どころ（sekkai M005）" "\`sweet-dictc\` は今までどおり sweet-ime \`aff073b\` から作る"
+need "$README" "sekkai の rev（sekkai M005）" "dfb66bd871aa767620ce422e3573b4bc5e11c463"
+reject "$README" "古いフォークの記述（sekkai M005）" "フォークせず"
+need "$README" "数え方の CLI（sekkai M005 SC2）" "--counting gold|eng|stable:K"
+need "$README" "句読点の扱いの CLI（sekkai M005 SC7）" "--punct attach|count"
+need "$README" "数え方の設定（sekkai M005）" "\`counting\`（トップレベル）"
+need "$README" "句読点の扱いの設定（sekkai M005）" "\`punct\`（トップレベル）"
+need "$README" "hold の範囲（sekkai M005）" "値は 1..=4"
+need "$README" "samples の eval の打鍵単位の目安（#10）" "xsmall の打鍵単位で 1〜2 分"
+need "$README" "samples の eval の文節単位の目安（#10）" "文節単位の \`--step bunsetsu\` なら 15〜40 秒"
+reject "$README" "古い文節単位の目安（#10）" "1 分前後"
+reject "$README" "古い打鍵単位の目安（#10）" "xsmall で 2〜3 分"
+need "$README" "stable:K は IME の近似（sekkai M005 N2）" "tacitype の \`stable:K\` は IME の数え方の近似"
+
 # --- docs/public-corpus.md: M003 (right-reading subset, gold-boundary approximation) ----
 CORPUS="$REPO/docs/public-corpus.md"
 need "$CORPUS" "右の読みの 2 案の節（T003）" "## 右の読みの 2 案（部分集合）"
 need "$CORPUS" "正解境界の近似（SC4・N3）" "正解の文節境界で数えている"
 need "$CORPUS" "楽な近似であること（N3）" "楽な近似"
 need "$CORPUS" "左の文脈の 40 文字の切り詰め（N4）" "直近 40 文字に切り詰められる"
+need "$CORPUS" "数え方の比較の節（sekkai M005 SC3）" "## 数え方の比較（M005）"
+need "$CORPUS" "IME が知り得ない近似（sekkai M005 N2）" "IME が知り得ない"
+need "$CORPUS" "stable:K は IME の近似（sekkai M005 N2）" "tacitype の \`stable:K\` は IME の数え方の近似"
+need "$CORPUS" "楽観分 74.4%（sekkai M005 SC5）" "86 回のうち 64 回（74.4%）"
+need "$CORPUS" "位置ずれ 20.9%（sekkai M005 SC5）" "86 回のうち 18 回（20.9%）"
+reject "$CORPUS" "古い楽観分 7.3%（sekkai M005 SC5）" "7.3%"
 
 # --- README: sources and licences -----------------------------------------------
 need "$README" "sweet-ime の commit" "aff073b69154d25b11965e54181141508e1abb9c"
@@ -114,7 +138,10 @@ need "$README" "zenz small のモデルカード" "https://huggingface.co/Miwa-K
 need "$GAPS" "不足機能 1（表記の固定）" "表記を固定する口がない"
 need "$GAPS" "不足機能 2（文節ごとの採点）" "文節ごとの採点がない"
 need "$GAPS" "不足機能 3（補助候補と英語機能）" "feature で切れない"
-need "$GAPS" "手を入れた箇所" "フォークしていない"
+need "$GAPS" "手を入れた箇所（sekkai M005）" "sweet-engine・sweet-zenz は sekkai から来る"
+need "$GAPS" "sekkai は sweet-ime を取り込んだフォーク（sekkai M005）" "sweet-ime \`aff073b\` を取り込んだフォーク"
+need "$GAPS" "sweet-dictc の出どころ（sekkai M005）" "\`sweet-dictc\` だけは今までどおり sweet-ime \`aff073b\` から作る"
+reject "$GAPS" "古いフォークの記述（sekkai M005）" "フォークしていない"
 need "$GAPS" "較正の記録の引用" "docs/calibration.md"
 need "$GAPS" "sweet-ime の commit" "aff073b69154d25b11965e54181141508e1abb9c"
 need "$GAPS" "lattice.rs のパス（#7）" "crates/engine/src/converter/lattice.rs"

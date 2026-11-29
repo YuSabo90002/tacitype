@@ -3,7 +3,8 @@
 Tatoeba の日本語文の固定スナップショットを代わりのコーパスとして、M003 の新規則（流す時点で決める規則、
 `rule = "m003"`）の主設定（打鍵単位）で `tacitype eval` を走らせた結果の集計値。測定日 2026-11-28（M003）。
 比較のため、M002 で同じ入力に対して記録した M002 規則（打鍵単位）と M001 方式の文節単位（`--step bunsetsu`）の
-値を並べる。
+値を並べる。M005 で測った数え方ごとの値（句読点の扱い `attach`）と sekkai の既定の決め方は、下の
+「数え方の比較（M005）」にある。
 
 ## この数字の位置づけ
 
@@ -16,11 +17,16 @@ Tatoeba の日本語文の固定スナップショットを代わりのコーパ
   知り得ないので、これは**楽な近似**で、ここの数字は IME で実現できる数字ではない（M003 N3）。
   `completed`（`right_reading = "completed"`）を選ぶと、推論の右端（判定に使う読みの右端）も正解の文節境界で切るので、
   その分も同じ近似になる（既定は `preedit` で、推論には打ちかけを含む preedit 全体の読みを使う）。
-  楽観分の大きさの目安: 主設定の Tatoeba の出力（リポジトリの外の `eval-m003/log.jsonl`・`gold.jsonl` の集計）では、
-  強制でなく流れたエンジン文節 3674 のうち 538（14.64%）は終わりが正解の文節境界でない位置にあり、その流しでは
-  「右の入りきった文節」を IME の知り得ない正解の区切りで数えている。また試作（samples、M003 の調査
-  evidence-pitfalls.md）では、強制でない流し 82 回のうち 6 回（7.3%）は、右に入りきった正解文節が 3 つあっても
-  エンジンの文節としては右に 2 つしかないまま流れた（エンジンの文節で数えていれば流れなかった流し）。
+  これは数え方 `gold`（既定）の値で、M005 で足した `eng`（エンジンの文節）・`stable:K`（区切りが続けて生き延びたエンジンの文節）は
+  正解境界を使わない IME の数え方である（tacitype の `stable:K` は IME の数え方の近似。下の「数え方の比較（M005）」）。
+  楽観分の大きさの目安: 主設定の Tatoeba の出力（M003、数え方 `gold`・句読点の扱い `count`。リポジトリの外の
+  `eval-m003/log.jsonl`・`gold.jsonl` の集計）では、強制でなく流れたエンジン文節 3674 のうち 538（14.64%）は終わりが
+  正解の文節境界でない位置にあり、その流しでは「右の入りきった文節」を IME の知り得ない正解の区切りで数えている。
+  また samples（数え方 `gold`・句読点の扱い `count`、M003・M004 の扱い。M004 の調査 evidence-pitfalls.md）では、
+  強制でない流し 86 回のうち 64 回（74.4%）は、入力中のいちばん右を除いた右のエンジン文節が 3 未満のまま流れ
+  （エンジンの文節で数えていれば流れなかった流し）、86 回のうち 18 回（20.9%）は終わりが正解の文節境界でない位置
+  （位置ずれ）だった。新しい既定の句読点の扱い `attach`（数え方 `gold`）では、samples の位置ずれは 85 回のうち 0 回になる
+  （M005 の調査 evidence-pitfalls.md。位置ずれはすべて句読点の位置から来ていた）。
 - 左の文脈は、流し済みの文字列を文頭から（段落の切れ目まで）渡すが、sweet-zenz の内部で**直近 40 文字に切り詰められる**
   ので、長い文では文頭からにはならない（[docs/sweet-ime-gaps.md](sweet-ime-gaps.md)「その他の観察」）。
 - 文書に載せるのは集計値だけで、例文の本文は 1 文も引用しない。前処理 JSONL・ログ・誤確定一覧・
@@ -50,6 +56,10 @@ target/release/tacitype eval --corpus "$D/prep/corpus.jsonl" --sweep-limit 500 -
 # 比較の列（M002 で記録した値。M003 では再実行していない）を作り直すとき:
 target/release/tacitype eval --corpus "$D/prep/corpus.jsonl" --rule m002 --sweep-limit 500 --out "$D/eval-keystroke"
 target/release/tacitype eval --corpus "$D/prep/corpus.jsonl" --step bunsetsu --rule m002 --sweep-limit 500 --out "$D/eval-bunsetsu"
+# M005 の数え方の比較（下の「数え方の比較（M005）」）:
+target/release/tacitype eval --corpus "$D/prep/corpus.jsonl" --punct attach --sweep-limit 500 --counting gold --out "$D/eval-m005-gold"
+target/release/tacitype eval --corpus "$D/prep/corpus.jsonl" --punct attach --sweep-limit 500 --counting eng --out "$D/eval-m005-eng"
+target/release/tacitype eval --corpus "$D/prep/corpus.jsonl" --punct attach --sweep-limit 500 --counting stable:3 --out "$D/eval-m005-stable3"
 ```
 
 M003 の主設定は既定のまま（`step = "keystroke"`・`rule = "m003"`・`right_reading = "preedit"`、閾値 3.0 nats・
@@ -283,6 +293,52 @@ samples（同梱の 90 文、正解文節 480）で両案の `eval` を走らせ
 
 - samples の実行時も別の負荷があり（1 分平均負荷 7.63 → 8.18）、時間の値は上限側として読む。samples では
   `completed` のほうが速く、部分集合とは逆になった。負荷が一定でなかったので、時間の差からどちらが速いとは言えない。
+
+## 数え方の比較（M005）
+
+M005（sekkai M005 SC3）で、Tatoeba 全文（採用 5144 文、正解文節 26149）の主設定（`rule = "m003"`・打鍵単位・xsmall・
+閾値 3.0 nats・strong 1.39 nats・`hold = 3`・`right_reading = "preedit"`）を、句読点の新しい既定の扱い `attach`
+（「、」「。」などを前の文節に付けて一緒に流し、単独の文節として数えない）で、右の入力済み文節の数え方 3 通りで測った値
+（測定日 2026-11-29、tacitype base `155208e`、sekkai rev `dfb66bd`）。参考として M003 の主設定（`gold`、句読点の扱い `count`）を
+1 行目に並べる。比べる基準は同じ `attach` で測り直した `gold` で、M003 の 5.57% は扱いが違うので参考の行にとどめる。
+
+- `gold`: 読みが入りきった正解文節を数える。正解の文節境界で数えているので、IME が知り得ない区切りを使った楽な近似で、
+  IME で実現できる数字ではない。
+- `eng`: エンジンの文節（いちばん右の入力中の文節を除く）を数える。IME の数え方。
+- `stable:3`: 区切りが 2 回の判定を続けて生き延びたエンジンの文節を数える。IME（sekkai）は主ループで反映された判定ごとに
+  数え、流しのあとの打鍵なしの再判定も数えるが、tacitype はかなが増えた打鍵ごとの判定で 1 回数え、流しのあとに判定し直さない
+  ので、tacitype の `stable:K` は IME の数え方の近似である。
+
+率は百分率で、`metrics.csv` の `main` 行（`early_flushed`・`early_wrong`・`misdecision_rate`・`final_accuracy`）から写した。
+Wilson 95% 区間は早期確定・誤確定の数から tacitype の eval と同じ式（`WILSON_Z`）で求め、表示は小数 2 桁に丸めた。
+句読点の扱い・数え方・hold は各本の `run.json` の `config.punct`・`config.counting`・`config.decision.hold` の値。
+
+| 句読点の扱い | 数え方 | hold | 早期確定 | 誤確定 | 誤確定率 | Wilson 下限 | Wilson 上限 | 文末の正解率 |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| `count` | `gold` | 3 | 3483 | 194 | 5.57 | 4.86 | 6.38 | 85.42 |
+| `attach` | `gold` | 3 | 4044 | 237 | 5.86 | 5.18 | 6.63 | 86.44 |
+| `attach` | `eng` | 3 | 4247 | 243 | 5.72 | 5.06 | 6.46 | 86.42 |
+| `attach` | `stable:3` | 3 | 3730 | 207 | 5.55 | 4.86 | 6.33 | 86.47 |
+
+- 1 行目は M003（2026-11-28、上の「要約の表」の M003 列）の参考の行で、M005 では走らせていない。ほかの 3 行は M005 の測定。
+- 入力の sha256（bz2）: `2aa65d2dc7bdf3c47716605bd184b6d55e54c362e08ead1787bc3152d18af373`
+- 入力の sha256（テキスト）: `9dc1d2aef267a48396358ce2c8e4c9dc9f16e93efc20f62916ad2852e865affb`
+- 入力の sha256（corpus.jsonl）: `175023fb5b26afd007ec700c006ce9d7b335e6d4ae7a2a5f0a74fb508e96b7a7`
+- 3 本の入力は M002・M003 と同じ（bz2・テキスト・`corpus.jsonl` の sha256 が一致）。出力はリポジトリの外
+  （`~/.cache/tacitype/corpus/tatoeba/eval-m005-gold`・`eval-m005-eng`・`eval-m005-stable3`）に置き、コミットしない。
+- 所要時間（所見で、決め方には使っていない）: 壁時計 `gold` 31 分 01 秒・`eng` 28 分 30 秒・`stable:3` 29 分 09 秒、
+  最大常駐メモリ 677 MB・581 MB・558 MB。3 本は続けて走らせ、1 分平均負荷は開始前 3.94、各本の終わり 7.86・6.80・8.46
+  （16 論理 CPU、eval 自身が約 660〜690% を使う）。
+
+E5 の判定（「重なる」は 2 つの閉区間が共通部分を持つこと、丸める前の値で判定）:
+
+- (1) `eng` の区間 5.06% – 6.46% は、`attach` の `gold` の区間 5.18% – 6.63% と重なる。E5 は (1) で決まり、既定の数え方は `eng`。
+- (2) `stable:3`（4.86% – 6.33%、これも `gold` と重なる）と (3) hold 4 の `eng` は、(1) で決まったので判定に使わない。
+  hold 4 の `eng` は走らせていない。`stable:3` の値は測ったので記録として残す。
+- 理由: 正解境界を使わない IME の数え方 `eng` の誤確定率が、正解境界で数える楽な近似 `gold` と区間で区別できず、
+  E5 の手順の最初の段が `eng` を選ぶため。誤確定率の値の大小（`stable:3` が最も低い）では選んでいない。
+
+- sekkai の既定: `stable_k = 1`・`hold = 3`（E5 の (1)）
 
 ## 所見
 

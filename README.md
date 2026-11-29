@@ -37,8 +37,9 @@ M001 の進め方（正解文節 1 つ分の読みをまとめて足す文節単
 CLI の `--step bunsetsu` で選べる。文節単位でも既定の規則は新規則なので、M001 方式（文節単位・M001 と同じ決定と流し）を
 そのまま再現するには `--step bunsetsu --rule m002` と指定する。
 
-変換は [sweet-ime](https://github.com/frost-1256/sweet-ime)
-の `sweet-engine`（辞書による下書き）と `sweet-zenz`（zenz v3.1 による採点）をそのまま使う。
+変換は `sweet-engine`（辞書による下書き）と `sweet-zenz`（zenz v3.1 による採点）を使う。どちらも
+[sekkai](https://github.com/YuSabo90002/sekkai)（[sweet-ime](https://github.com/frost-1256/sweet-ime) `aff073b` を取り込んだフォーク）の
+固定した rev から来て、判定層と規則の中心は同じ rev の sekkai の共有クレート `sekkai-rule` にある（`tacitype::engine` はその再公開）。
 推論はすべてローカルで行い、IME への組み込み・英日判別・打ち間違いの補正は扱わない。
 
 ## 必要なもの
@@ -98,8 +99,10 @@ scripts/sample-run.sh
 
 `scripts/sample-run.sh` は、ブロックを実行したあと、`out/sim/`・`out/eval/`・`out/learn/` の
 出力一式（下の「各コマンド」の出力すべて）が空でないことを確かめる。欠けていれば非 0 で終わる。
-サンプルでは、`eval` が xsmall で 2〜3 分かかる（打鍵単位の主設定のほかに比較用の設定点（最大 26）を回すため。
-文節単位の `--step bunsetsu` なら 1 分前後）。
+サンプルでは、`eval` が xsmall の打鍵単位で 1〜2 分かかる（主設定のほかに比較用の設定点（最大 26）を回すため）。
+文節単位の `--step bunsetsu` なら 15〜40 秒。実測（16 論理 CPU、`所要時間: 全体`）は 2026-11-29 に打鍵単位 63.5 秒・
+文節単位 17.9 秒（1 分平均負荷 約 7）、以前の監査では負荷 5〜9.5 で 83.7 秒・23.5 秒、負荷 15 で 125.5 秒・34.1 秒で、
+同居する処理の負荷で変わる（目安で、止める条件ではない）。
 
 ## 実コーパスで動かす
 
@@ -182,7 +185,7 @@ target/release/tacitype prep <INPUT>... [--out out/prep/corpus.jsonl] [--romaji 
 ### `tacitype sim` — 決定と切り離しのシミュレーション
 
 ```bash
-target/release/tacitype sim [--corpus out/prep/corpus.jsonl] [--config config/default.toml] [--model xsmall|small] [--step keystroke|bunsetsu] [--rule m003|m002] [--right-reading preedit|completed] [--romaji config/romaji.tsv] [--out out/sim]
+target/release/tacitype sim [--corpus out/prep/corpus.jsonl] [--config config/default.toml] [--model xsmall|small] [--step keystroke|bunsetsu] [--rule m003|m002] [--right-reading preedit|completed] [--counting gold|eng|stable:K] [--punct attach|count] [--romaji config/romaji.tsv] [--out out/sim]
 ```
 
 既定の打鍵単位（`--step keystroke`）では、文ごとに正解文節の打鍵列を `--romaji` のローマ字表で 1 打鍵ずつかなにし、
@@ -192,6 +195,11 @@ target/release/tacitype sim [--corpus out/prep/corpus.jsonl] [--config config/de
 `--rule m003`（既定）は「背景」の流す時点で決める規則、`--rule m002` は M002 の規則。`--right-reading` は新規則で判定に使う読みで、
 `preedit`（既定。preedit 全体、打ちかけの読みを含む）か `completed`（入りきった最後の正解文節の終わりまで）。
 M001 方式の再現は `--step bunsetsu --rule m002`。
+`--counting` は設定ファイルの `counting` を、`--punct` は `punct` を上書きする（下の「設定と既定値」）。`--counting` の
+`gold` 以外（`eng`・`stable:K`）は `--rule m003` の打鍵単位だけで使え、`--step bunsetsu` か `--rule m002`（CLI か設定ファイル）と
+組み合わせると、K が 1 以上の整数でない指定（`stable:0`・`stable:x` など）と同じく終了コード 2 で止まり、出力先に何も書かない。
+`run.json` の `config.counting`・`config.punct` に、使った数え方（`"gold"`・`"eng"`・`"stable:3"` など）と句読点の扱いが出る。
+`eval` も同じ 2 つの指定を受け取る（`metrics.csv` の列は変わらない）。
 ローマ字表は `prep` に渡したものと同じにする。`--out` に
 `log.jsonl`（文節ログ）・`gold.jsonl`（正解文節ごとの結果）・`steps.jsonl`（ステップごとの再評価時間など）・
 `run.json`（設定・モデル・CPU・件数）を書く。
@@ -211,7 +219,7 @@ M001 方式の再現は `--step bunsetsu --rule m002`。
 ### `tacitype eval` — 指標表・追加比較・グラフ・誤確定一覧
 
 ```bash
-target/release/tacitype eval [--corpus out/prep/corpus.jsonl] [--config config/default.toml] [--model xsmall|small] [--step keystroke|bunsetsu] [--rule m003|m002] [--right-reading preedit|completed] [--romaji config/romaji.tsv] [--sweep-limit 500] [--out out/eval]
+target/release/tacitype eval [--corpus out/prep/corpus.jsonl] [--config config/default.toml] [--model xsmall|small] [--step keystroke|bunsetsu] [--rule m003|m002] [--right-reading preedit|completed] [--counting gold|eng|stable:K] [--punct attach|count] [--romaji config/romaji.tsv] [--sweep-limit 500] [--out out/eval]
 ```
 
 打鍵単位でも文節単位でも、早期確定・誤確定は正解側の文節を単位に数え、表記は NFC 後の完全一致で正誤を判定する。
@@ -265,14 +273,26 @@ target/release/tacitype learn [--corpus out/prep/corpus.jsonl] [--config config/
 
 設定ファイルは `config/default.toml`（進め方 `step`（`"keystroke"` が既定、`"bunsetsu"` で M001 の文節単位）、規則 `rule`、
 新規則で判定に使う読み `right_reading`、確信の閾値 `threshold_nats`、同音語保留の「有力」線引き `strong_nats`、
-保留数 `hold`、右の文脈 `right_context`、読点の扱い `comma`、保留条件 4 種の ON/OFF、候補数、学習のしきい値、モデル）。
+保留数 `hold`、右の文脈 `right_context`、読点の扱い `comma`、保留条件 4 種の ON/OFF、候補数、学習のしきい値、モデル、
+右の入力済み文節の数え方 `counting`、句読点の扱い `punct`）。
 
 - `rule`（トップレベル）: `"m003"`（既定。流す時点で決める規則、「背景」を参照）か `"m002"`（M002 の規則）。CLI の `--rule` で上書きする。
 - `right_reading`（トップレベル）: 新規則で判定に使う読み。`"preedit"`（既定。preedit 全体、打ちかけの読みを含む）か
   `"completed"`（入りきった最後の正解文節の終わりまで切り、入力中の文節を推論に入れない）。CLI の `--right-reading` で上書きする。
   既定は Tatoeba の部分集合で両方を測って決めた（両案の Wilson 区間が重なったので速い `preedit`。
   [docs/public-corpus.md](docs/public-corpus.md)「右の読みの 2 案（部分集合）」）。`rule = "m002"` では使わない。
-- `hold`: 新規則では、流す文節より右に要る、読みが入りきった正解文節の数（既定 3）。`rule = "m002"` では、決定のあと流すまでに入る正解文節の数。
+- `hold`: 新規則では、流す文節より右に要る、入力済みの文節の数（既定 3。数え方は `counting`）。`rule = "m002"` では、決定のあと流すまでに入る正解文節の数。
+  値は 1..=4（`hold = 1`〜`hold = 4`）。4 は sekkai M005 の既定の数え方を決める予備の測定のために受け付ける。
+- `counting`（トップレベル）: 新規則で、流す文節より右の入力済み文節をどう数えるか。CLI の `--counting` で上書きする。
+  - `"gold"`（既定）: 読みが入りきった正解文節を数える（M003 と同じ）。正解の文節境界を使う楽な近似で、IME では使えない。
+  - `"eng"`: エンジンの文節（いちばん右の入力中の文節を除く）を数える。IME の数え方。
+  - `"stable:K"`（K は 1 以上の整数）: 区切りが K - 1 回の判定を続けて生き延びたエンジンの文節を数える。`stable:1` は `eng` と同じ数になる。
+    IME（sekkai）は主ループで反映された判定ごとに数え、流しのあとの打鍵なしの再判定も数えるが、tacitype はかなが増えた打鍵ごとの
+    判定で 1 回数え、流しのあとに判定し直さないので、tacitype の `stable:K` は IME の数え方の近似である。
+  - `gold` 以外は `rule = "m003"` かつ `step = "keystroke"` のときだけ使え、ほかと組み合わせるとエラーになる。
+- `punct`（トップレベル）: 句読点「、」「。」「，」「．」「？」「！」の扱い。`"attach"`（既定。前の文節に付けて一緒に流し、
+  単独の文節として数えない）か `"count"`（M003 と同じ。エンジンの区切りのまま数える）。CLI の `--punct` で上書きする。
+  `attach` が効くのは `rule = "m003"` かつ `step = "keystroke"` のときだけで、それ以外では `count` と同じ出力になる。
 - `right_context`: 新規則では判定の読みに使わない（判定の読みは `right_reading` で決まる）。値は同音語保留の式と
   `rule = "m002"` の決定で使い、`metrics.csv` の列には設定値がそのまま出る。
 - 同音語保留: 「右に使える文節がない」の式は `right_context` の設定値で評価する。新規則では流しの候補の右に必ずエンジン文節が
@@ -287,10 +307,12 @@ target/release/tacitype learn [--corpus out/prep/corpus.jsonl] [--config config/
 既定値（閾値 3.0・strong 1.39・保留数 3 など）は M001 のまま、打鍵単位でも新規則でも変えていない。保留数 `hold` と延長の判定は、
 打鍵単位でも「読みが入りきった正解文節の数」で数える（`hold = 3` は M001 と同じ 3 文節の意味）。
 
-**正解の文節境界で数える近似**: 新規則の「右の入力済み文節」も、正解の文節境界で数えている（流す文節の終わり以降に始まり、
+**正解の文節境界で数える近似**: 既定の `counting = "gold"` では、新規則の「右の入力済み文節」も、正解の文節境界で数えている（流す文節の終わり以降に始まり、
 読みが入りきった正解文節の数）。実際の IME は正解の文節の区切りを知り得ないので、これは楽な側の近似であり、
 公開例文や samples の数字は実際の IME で実現できる値ではない（実際より良く出る）。`right_reading = "completed"` では、
-推論に使う読みの右端も正解の文節境界で切るので、その分も同じ近似になる。
+推論に使う読みの右端も正解の文節境界で切るので、その分も同じ近似になる。`counting = "eng"`・`"stable:K"` は正解境界を使わない
+IME の数え方で、Tatoeba での 3 つの比較と sekkai の既定の決め方は [docs/public-corpus.md](docs/public-corpus.md)「数え方の比較（M005）」にある
+（tacitype の `stable:K` は、上のとおり IME の数え方の近似）。
 
 ## 公開例文で測る
 
@@ -344,7 +366,8 @@ target/release/tacitype eval --corpus "$DIR/prep/corpus.jsonl" --step bunsetsu -
 
 ## sweet-ime で足りなかった機能
 
-sweet-ime はフォークせず、固定 commit のまま使っている。足りなかった機能（表記を固定する口、文節ごとの採点、
+`sweet-engine`・`sweet-zenz` は、sweet-ime `aff073b` を取り込んだフォーク sekkai の固定した rev から来る（`sekkai-rule` も同じ rev）。
+`sweet-dictc` は今までどおり sweet-ime `aff073b` から作る。取り込み元の sweet-ime で足りなかった機能（表記を固定する口、文節ごとの採点、
 補助候補と英語機能を切る feature）と、tacitype 側での補い方は [docs/sweet-ime-gaps.md](docs/sweet-ime-gaps.md) にまとめた。
 
 ## よくある失敗
@@ -369,7 +392,8 @@ tacitype 自体のコードは MIT（`Cargo.toml`）。辞書とモデルはリ�
 
 | 名前 | 版（固定） | ライセンス | 出典 |
 |------|-----------|-----------|------|
-| sweet-ime（`sweet-engine`・`sweet-zenz`・`sweet-dictc`） | commit `aff073b69154d25b11965e54181141508e1abb9c`（v0.8.6） | MIT | https://github.com/frost-1256/sweet-ime |
+| sekkai（`sekkai-rule`・`sweet-engine`・`sweet-zenz`。sweet-ime `aff073b` を取り込んだフォーク） | rev `dfb66bd871aa767620ce422e3573b4bc5e11c463` | MIT | https://github.com/YuSabo90002/sekkai |
+| sweet-ime（`sweet-dictc`、sekkai の取り込み元） | commit `aff073b69154d25b11965e54181141508e1abb9c`（v0.8.6） | MIT | https://github.com/frost-1256/sweet-ime |
 | Mozc OSS 辞書（`src/data/dictionary_oss`） | rev `1527a4cd1217cec4611cd4bc8d46f8c66ea79e6a`（sweet-ime README の指定） | `dictionary_oss/README.txt` の条件。IPAdic（mecab-ipadic-2.7.0-20070801）のライセンスと沖縄辞書のライセンスを含む | https://github.com/google/mozc |
 | SudachiDict（raw 語彙 small・core・notcore、解析辞書 core） | 20261015 | Apache-2.0 | https://github.com/WorksApplications/SudachiDict |
 | sudachi.rs | rev `5de0410b6edfd428fc510cc9763440772e9619d5`（v0.7.0） | Apache-2.0 | https://github.com/WorksApplications/sudachi.rs |
