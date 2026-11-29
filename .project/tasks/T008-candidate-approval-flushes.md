@@ -3,9 +3,10 @@ id: T008
 title: 候補表示中の文字・数字・Space で選んでいる候補を本文に流し、打った文字を preedit の末尾に入れる（Corrections C4 の E6）
 wave: 4
 deps: [T007]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T008
+base: 8f46965ea3c128d361b147a1a36e9b0c1f165070
+member_base: 73aecdfdb97ad0bb02502f1ec66764524a9dab5d
 worktree: null
 task_branch: null
 repo: sekkai
@@ -67,3 +68,76 @@ Heavy: no
 ## Log
 
 - 2026-11-29 — created by planner (patch mode, PATCH-FINDINGS P002, E6 part)
+- 2026-11-29 — build_T008 (coder): `crates/input/src/lib.rs`: 候補表示中の `Key::Char`（数字を含む）・`Key::Space` は `flush_selected`（Ctrl+K と同じ emit + cut）で選んでいる候補を流し、`type_key` で打った文字（Space は U+3000、残りが空でも preedit に入れる）を末尾に入れて `Mode::Normal` に戻る（sekkai M006 E6、C4）。`Approved`・`approved` の鎖・`approve_in_place`・`is_approved` を削除し、`fixed_spans` はリサイズの `FixedSpan { end, surface: None }` だけ、`reselected` の集合は常に空（E7、C4・C5。コメントで出典）。普段の入力の文字・Space の処理は `type_key` に移しただけで振る舞いは同じ。Interface contract（公開 API）は変えていない。src に新しい unwrap/expect なし。テスト: `candidate.rs` に `e6_character_flushes_the_selected_candidate`・`e6_convert_after_the_flush_targets_the_rest`、`n5_nothing_is_lost` の期待値を「柿を食べたか　」に（流れた順）、`reselected.rs` を C4 後の形（承認で流れ、後ろの同じ読みは保留されない・true と false が同じ・commit_all/reset で持ち越さない）に書き直し、`forced.rs` に `e12_character_and_space_flush_in_candidate_mode_keep_the_log`。`tests/support/mod.rs` は変更不要で触っていない。
+- 2026-11-29 — build_T008 Verify: task Verify（オフライン、nix develop）を実行して exit 0。sekkai-input の全テストと sweet-fcitx5 のテストが通過、crates/rule・engine・zenz の差分なし。
+- 2026-11-29 — orchestrator Verify (isolate gsd-path-task/tacitype-T008): pass, exit 0; output tail:
+  ```
+       Running tests/edit_mode.rs (target/release/deps/edit_mode-cd4ed19e42dfe057)
+       Running tests/escape.rs (target/release/deps/escape-5b0540f21515fe0c)
+       Running tests/flush_rule.rs (target/release/deps/flush_rule-16123f828ea9b5bd)
+       Running tests/forced.rs (target/release/deps/forced-a535688af2c6a56e)
+       Running tests/keys.rs (target/release/deps/keys-0872ab2856d75624)
+       Running tests/pending_romaji.rs (target/release/deps/pending_romaji-2da9f598f5a99e31)
+       Running tests/period.rs (target/release/deps/period-42248d9d9907e83d)
+       Running tests/preedit_limit.rs (target/release/deps/preedit_limit-e064f97c9fb75c58)
+       Running tests/punct.rs (target/release/deps/punct-3c234a592d6a0ce1)
+       Running tests/reload.rs (target/release/deps/reload-2c644f8debb820aa)
+       Running tests/reselected.rs (target/release/deps/reselected-8d824f4c741a1ae4)
+       Running tests/short_sentence.rs (target/release/deps/short_sentence-e262360d5164023d)
+       Running tests/stable_k.rs (target/release/deps/stable_k-d9790d2ff5fca2a7)
+       Running tests/stale.rs (target/release/deps/stale-e3daa8cc011e76a2)
+       Running unittests src/lib.rs (target/release/deps/sweet_fcitx5-22ee83e4d62df899)
+       Running tests/config_txt.rs (target/release/deps/config_txt-9c5acc0a7cf1a09e)
+       Running tests/keysym.rs (target/release/deps/keysym-d65670c2a6c0ff8c)
+       Running tests/worker.rs (target/release/deps/worker-a678c491f564f602)
+     Doc-tests sekkai_input
+     Doc-tests sweet_fcitx5
+  ```
+- 2026-11-29 — orchestrator regression Verify of T003 (isolate gsd-path-task/tacitype-T008): pass, exit 0; output tail:
+  ```
+       Running tests/edit_mode.rs (target/release/deps/edit_mode-cd4ed19e42dfe057)
+       Running tests/escape.rs (target/release/deps/escape-5b0540f21515fe0c)
+       Running tests/flush_rule.rs (target/release/deps/flush_rule-16123f828ea9b5bd)
+       Running tests/forced.rs (target/release/deps/forced-a535688af2c6a56e)
+       Running tests/keys.rs (target/release/deps/keys-0872ab2856d75624)
+       Running tests/pending_romaji.rs (target/release/deps/pending_romaji-2da9f598f5a99e31)
+       Running tests/period.rs (target/release/deps/period-42248d9d9907e83d)
+       Running tests/preedit_limit.rs (target/release/deps/preedit_limit-e064f97c9fb75c58)
+       Running tests/punct.rs (target/release/deps/punct-3c234a592d6a0ce1)
+       Running tests/reload.rs (target/release/deps/reload-2c644f8debb820aa)
+       Running tests/reselected.rs (target/release/deps/reselected-8d824f4c741a1ae4)
+       Running tests/short_sentence.rs (target/release/deps/short_sentence-e262360d5164023d)
+       Running tests/stable_k.rs (target/release/deps/stable_k-d9790d2ff5fca2a7)
+       Running tests/stale.rs (target/release/deps/stale-e3daa8cc011e76a2)
+       Running unittests src/lib.rs (target/release/deps/sweet_fcitx5-22ee83e4d62df899)
+       Running tests/config_txt.rs (target/release/deps/config_txt-9c5acc0a7cf1a09e)
+       Running tests/keysym.rs (target/release/deps/keysym-d65670c2a6c0ff8c)
+       Running tests/worker.rs (target/release/deps/worker-a678c491f564f602)
+     Doc-tests sekkai_input
+     Doc-tests sweet_fcitx5
+  ```
+- 2026-11-29 — orchestrator regression Verify of T004 (supersedes T001) (isolate gsd-path-task/tacitype-T008): pass, exit 0; output tail:
+  ```
+   --> crates/engine/src/special.rs:5:15
+    |
+  5 | pub(crate) fn bracket_candidate(reading: &str) -> Option<&'static str> {
+    |               ^^^^^^^^^^^^^^^^^
+  
+  warning: `sweet-engine` (lib) generated 11 warnings
+      Finished `release` profile [optimized + debuginfo] target(s) in 0.01s
+       Running tests/config_txt.rs (target/release/deps/config_txt-9c5acc0a7cf1a09e)
+  check-privacy: ok tree: git status --untracked-files=all に生成物・辞書・モデルのパスはない（CHECK_PRIVACY_SCOPE=generated）
+  check-privacy: ok index: git ls-files に *.dict *.dic *.safetensors *.swz *.gguf *.jsonl *.log はない
+  check-privacy: ok index: 追跡している *.tsv は名指しした同梱データと許可リストだけ
+  check-privacy: ok index: 範囲外のクレート・android/・macos/・simeji・reports.rs・更新確認・旧 Session のパスに追跡ファイルはない
+  check-privacy: ok code: crates/ のソースに curl・simeji・std::net・ソケット・HTTP クライアント・surrounding text の語はない
+  check-privacy: ok code: crates/ のソースの Command::new は許可（0 件）の外にない
+  check-privacy: ok code: fcitx5 クレート・状態機械・規則のクレートに ZenzReranker・with_reranker・with_history・with_user_dict・correct_with_gain・UndoCommit・ファイルへの書き込みの API の参照はない
+  check-privacy: ok code: crates/ のソースに窓を作る API（GTK・Qt・Wayland の surface・layer shell・xcb・Xlib）はない
+  check-privacy: ok code: crates/fcitx5/cpp の候補は CommonCandidateList だけを通り、ほかの候補の列と fcitx::UserInterface の継承はない
+  check-privacy: ok crates: 依存の木に reqwest・ureq・hyper・curl・isahc・eframe はない
+  check-privacy: ok deps: 依存のソースの外部コマンド・通信・動的ロードの箇所は許可リストと一致（7 件）
+  check-privacy: すべて ok
+  ```
+- 2026-11-29 — orchestrator regression Verify of T001 retired: superseded by T004
+- 2026-11-29 — orchestrator regression Verify of T006 retired: superseded by T004
