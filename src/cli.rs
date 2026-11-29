@@ -70,6 +70,12 @@ pub struct SimArgs {
     /// 設定ファイルの right_reading を上書きする（m003 の規則で判定に使う読み。preedit: preedit 全体、completed: 入りきった正解文節の終わりまで）
     #[arg(long, value_enum)]
     pub right_reading: Option<crate::sim::RightReading>,
+    /// 設定ファイルの counting を上書きする（流す左の文節の右の入力済み文節の数え方。gold: 正解境界、eng: エンジンの文節、stable:K: 区切りが K - 1 回の判定を続けて生き延びたエンジンの文節、K は 1 以上の整数。gold 以外は --rule m003 かつ --step keystroke のときだけ）
+    #[arg(long, value_name = "gold|eng|stable:K", value_parser = crate::sim::Counting::parse)]
+    pub counting: Option<crate::sim::Counting>,
+    /// 設定ファイルの punct を上書きする（句読点の扱い。attach: 前の文節に付けて数えない、count: M003 と同じ。attach が効くのは m003 の規則の打鍵単位だけ）
+    #[arg(long, value_name = "attach|count", value_parser = punct_parser())]
+    pub punct: Option<crate::sim::Punct>,
     /// 打鍵をかなにするローマ字表
     #[arg(long, default_value = "config/romaji.tsv")]
     pub romaji: std::path::PathBuf,
@@ -95,6 +101,12 @@ pub struct EvalArgs {
     /// 設定ファイルの right_reading を上書きする（m003 の規則で判定に使う読み。preedit: preedit 全体、completed: 入りきった正解文節の終わりまで）
     #[arg(long, value_enum)]
     pub right_reading: Option<crate::sim::RightReading>,
+    /// 設定ファイルの counting を上書きする（流す左の文節の右の入力済み文節の数え方。gold: 正解境界、eng: エンジンの文節、stable:K: 区切りが K - 1 回の判定を続けて生き延びたエンジンの文節、K は 1 以上の整数。gold 以外は --rule m003 かつ --step keystroke のときだけ）
+    #[arg(long, value_name = "gold|eng|stable:K", value_parser = crate::sim::Counting::parse)]
+    pub counting: Option<crate::sim::Counting>,
+    /// 設定ファイルの punct を上書きする（句読点の扱い。attach: 前の文節に付けて数えない、count: M003 と同じ。attach が効くのは m003 の規則の打鍵単位だけ）
+    #[arg(long, value_name = "attach|count", value_parser = punct_parser())]
+    pub punct: Option<crate::sim::Punct>,
     /// 打鍵をかなにするローマ字表
     #[arg(long, default_value = "config/romaji.tsv")]
     pub romaji: std::path::PathBuf,
@@ -126,4 +138,11 @@ pub struct LearnArgs {
     /// 打鍵をかなにするローマ字表
     #[arg(long, default_value = "config/romaji.tsv")]
     pub romaji: std::path::PathBuf,
+}
+
+/// `--punct attach|count` (sekkai-rule `parse_punct`; the values are listed in `--help`).
+fn punct_parser() -> impl clap::builder::TypedValueParser<Value = crate::sim::Punct> {
+    use clap::builder::TypedValueParser as _;
+    clap::builder::PossibleValuesParser::new(["attach", "count"])
+        .try_map(|s: String| crate::engine::parse_punct(&s))
 }

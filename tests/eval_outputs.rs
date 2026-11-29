@@ -86,6 +86,8 @@ fn cfg() -> SimConfig {
         conditions: Conditions { homophones: true, reselected: true, disagreement: true, unknown_word: true },
         candidates: Candidates { nbest: 10, segment_k: 5 },
         learn: Learn { instant_min_count: 2 },
+        counting: tacitype::sim::Counting::Gold,
+        punct: tacitype::sim::Punct::Count,
         provenance: BTreeMap::new(),
     }
 }

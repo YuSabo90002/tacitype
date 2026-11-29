@@ -2,7 +2,9 @@
 //! `tacitype eval` on `samples/` gives the same `main` row values as before the switch
 //! (reproduced at tacitype `d27ddb1`, evidence-codebase): keystroke steps 77 early
 //! flushes, 1 wrong, misdecision rate 1/77, final accuracy 0.927083…; bunsetsu steps 72,
-//! 1, 1/72, 0.927083….
+//! 1, 1/72, 0.927083…. The comparison uses the M003 punctuation handling
+//! `--punct count` (sekkai M005 E1); the bunsetsu values do not depend on `punct`
+//! (attach acts on the M003 keystroke path only), which is fixed here too.
 //! Needs the assets: run `scripts/fetch-assets.sh`, then
 //! `cargo test --release --test m003_samples_values -- --include-ignored --test-threads=1`.
 
@@ -10,9 +12,9 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-/// Settings added to every `eval` of this test (one place: a later config file or CLI
-/// argument, e.g. the punctuation handling, goes here).
-const EXTRA_ARGS: &[&str] = &[];
+/// Settings added to every `eval` of this test: the M003 punctuation handling (sekkai
+/// M005 E1; the default is `attach`).
+const EXTRA_ARGS: &[&str] = &["--punct", "count"];
 
 fn manifest() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -51,8 +53,15 @@ fn main_row(path: &Path) -> BTreeMap<String, String> {
     header.iter().zip(row).map(|(h, v)| (h.to_string(), v.to_string())).collect()
 }
 
-/// Prepares the samples corpus and runs the default `eval` with `--step step`.
+/// Prepares the samples corpus and runs the default `eval` with `--step step` and
+/// [`EXTRA_ARGS`].
 fn samples_eval(step: &str) -> BTreeMap<String, String> {
+    samples_eval_with(step, EXTRA_ARGS, "count")
+}
+
+/// Same, with `extra` instead of [`EXTRA_ARGS`]; `punct` is the expected
+/// `run.json` `config.punct`.
+fn samples_eval_with(step: &str, extra: &[&str], punct: &str) -> BTreeMap<String, String> {
     let dir = tempfile::tempdir().unwrap();
     let corpus = dir.path().join("corpus.jsonl");
     let romaji = manifest().join("config/romaji.tsv");
@@ -70,10 +79,12 @@ fn samples_eval(step: &str) -> BTreeMap<String, String> {
         "--out",
         out.to_str().unwrap(),
     ];
-    args.extend_from_slice(EXTRA_ARGS);
+    args.extend_from_slice(extra);
     tacitype(&args);
     let run: serde_json::Value = serde_json::from_str(&read(&out.join("run.json"))).unwrap();
     assert_eq!(run["config"]["rule"], "m003", "the default rule is M003");
+    assert_eq!(run["config"]["counting"], "gold", "the default counting is gold");
+    assert_eq!(run["config"]["punct"], punct);
     main_row(&out.join("metrics.csv"))
 }
 
@@ -101,5 +112,12 @@ fn keystroke_main_row_keeps_the_m003_values() {
 #[ignore = "needs assets"]
 fn bunsetsu_main_row_keeps_the_m003_values() {
     let row = samples_eval("bunsetsu");
+    assert_values(&row, 72, 1);
+}
+
+#[test]
+#[ignore = "needs assets"]
+fn bunsetsu_main_row_is_the_same_with_punct_attach() {
+    let row = samples_eval_with("bunsetsu", &[], "attach");
     assert_values(&row, 72, 1);
 }

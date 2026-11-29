@@ -1,12 +1,96 @@
 //! Simulator configuration (`config/default.toml`, interface contract「設定ファイル」).
 
 use std::collections::BTreeMap;
+use std::num::NonZeroU32;
 use std::path::Path;
 
 use anyhow::{Context as _, bail};
 
 use crate::assets::Model;
 use crate::engine::EngineOptions;
+
+pub use crate::engine::Punct;
+
+/// How the input segments to the right of a flush candidate are counted by the M003
+/// rule (sekkai M005 SC2, E2, E3). Written `"gold"`, `"eng"` or `"stable:K"` in the
+/// configuration file, on the command line and in `run.json`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Counting {
+    /// Complete gold bunsetsu to the right (M003; an approximation the IME cannot
+    /// reproduce). Default.
+    #[default]
+    Gold,
+    /// Engine segments to the right, the rightmost one excluded (sekkai-rule
+    /// `right_counts(n, Counting::Eng)`, what the IME counts).
+    Eng,
+    /// Engine segments to the right, the rightmost one excluded, whose boundaries have
+    /// survived `K - 1` judgments in a row (sekkai-rule `stable_counts`).
+    Stable(NonZeroU32),
+}
+
+impl Counting {
+    /// Parses `"gold"`, `"eng"` or `"stable:K"` (K checked by
+    /// [`crate::engine::parse_stable_k`]). The caller trims surrounding whitespace.
+    pub fn parse(s: &str) -> Result<Counting, String> {
+        match s {
+            "gold" => Ok(Counting::Gold),
+            "eng" => Ok(Counting::Eng),
+            _ => match s.strip_prefix("stable:") {
+                Some(k) => crate::engine::parse_stable_k(k)
+                    .map(Counting::Stable)
+                    .map_err(|e| format!("stable:K の K が不正です（{s:?}）: {e}")),
+                None => Err(format!("gold・eng・stable:K のどれかでなければなりません（{s:?}）")),
+            },
+        }
+    }
+}
+
+impl std::fmt::Display for Counting {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Counting::Gold => f.write_str("gold"),
+            Counting::Eng => f.write_str("eng"),
+            Counting::Stable(k) => write!(f, "stable:{k}"),
+        }
+    }
+}
+
+impl std::str::FromStr for Counting {
+    type Err = String;
+    fn from_str(s: &str) -> Result<Counting, String> {
+        Counting::parse(s)
+    }
+}
+
+impl serde::Serialize for Counting {
+    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        s.collect_str(self)
+    }
+}
+
+impl<'de> serde::Deserialize<'de> for Counting {
+    fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Counting, D::Error> {
+        let s = String::deserialize(d)?;
+        Counting::parse(&s).map_err(serde::de::Error::custom)
+    }
+}
+
+/// A command-line combination the simulator cannot run (exit code 2, nothing written;
+/// sekkai M005 E2): a counting other than `gold` with `step = "bunsetsu"` or
+/// `rule = "m002"`.
+#[derive(Debug)]
+pub struct UsageError(pub String);
+
+impl std::fmt::Display for UsageError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+
+impl std::error::Error for UsageError {}
+
+/// Exit code of a [`UsageError`] (the same as clap's usage errors).
+pub const EXIT_USAGE: i32 = 2;
 
 /// How the reading comma 「、」 is treated.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
@@ -61,7 +145,8 @@ pub struct Decision {
     pub threshold_nats: f64,
     /// A homophone is「有力」when its gap is at most this (nats).
     pub strong_nats: f64,
-    /// Segments input after a decided segment before it flushes (1..=3).
+    /// Segments input after a decided segment before it flushes (1..=4, sekkai-rule
+    /// `check_hold`; 4 only for the hold-4 `eng` point of sekkai M005 E5).
     pub hold: u8,
     /// Right context used for a decision, in segments (0..=3).
     pub right_context: u8,
@@ -100,6 +185,14 @@ pub struct SimConfig {
     /// m003 rule only.
     #[serde(default)]
     pub right_reading: RightReading,
+    /// `counting = "gold" | "eng" | "stable:K"`; gold when omitted (sekkai M005 E3).
+    /// Anything but gold needs `rule = "m003"` and `step = "keystroke"`.
+    #[serde(default)]
+    pub counting: Counting,
+    /// `punct = "attach" | "count"`; attach when omitted (sekkai M005 E1). Takes effect
+    /// with `rule = "m003"` and `step = "keystroke"` only.
+    #[serde(default)]
+    pub punct: Punct,
     pub decision: Decision,
     pub conditions: Conditions,
     pub candidates: Candidates,
@@ -119,11 +212,23 @@ impl SimConfig {
         Ok(cfg)
     }
 
-    /// Range checks (hold 1..=3, right_context 0..=3, finite non-negative nats, nbest >= 1).
+    /// A counting other than gold runs on the M003 keystroke path only (sekkai M005).
+    pub fn check_counting(&self) -> Result<(), String> {
+        if self.counting != Counting::Gold && (self.step == Step::Bunsetsu || self.rule == Rule::M002) {
+            return Err(format!(
+                "数え方 {} は rule = \"m003\" かつ step = \"keystroke\" のときだけ使えます（rule = {:?}、step = {:?}）",
+                self.counting, self.rule, self.step
+            ));
+        }
+        Ok(())
+    }
+
+    /// Range checks (hold 1..=4 by sekkai-rule `check_hold`, right_context 0..=3,
+    /// finite non-negative nats, nbest >= 1, counting only on the M003 keystroke path).
     pub fn validate(&self) -> anyhow::Result<()> {
         let d = &self.decision;
-        if !(1..=3).contains(&d.hold) {
-            bail!("decision.hold = {} は 1..=3 の外です", d.hold);
+        if let Err(e) = crate::engine::check_hold(usize::from(d.hold)) {
+            bail!("decision.hold = {}: {e}", d.hold);
         }
         if d.right_context > 3 {
             bail!("decision.right_context = {} は 0..=3 の外です", d.right_context);
@@ -139,6 +244,9 @@ impl SimConfig {
         }
         if self.learn.instant_min_count < 1 {
             bail!("learn.instant_min_count = {} は 1 以上でなければなりません", self.learn.instant_min_count);
+        }
+        if let Err(e) = self.check_counting() {
+            bail!("{e}");
         }
         Ok(())
     }

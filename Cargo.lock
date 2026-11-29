@@ -547,7 +547,7 @@ checksum = "9774ba4a74de5f7b1c1451ed6cd5285a32eddb5cccb8cc655a4e50009e06477f"
 [[package]]
 name = "sekkai-rule"
 version = "0.8.6"
-source = "git+https://github.com/YuSabo90002/sekkai?rev=6ceb66e16c875178c8189be62b54217a8368b363#6ceb66e16c875178c8189be62b54217a8368b363"
+source = "git+https://github.com/YuSabo90002/sekkai?rev=dfb66bd871aa767620ce422e3573b4bc5e11c463#dfb66bd871aa767620ce422e3573b4bc5e11c463"
 dependencies = [
  "anyhow",
  "serde",
@@ -646,7 +646,7 @@ dependencies = [
 [[package]]
 name = "sweet-engine"
 version = "0.8.6"
-source = "git+https://github.com/YuSabo90002/sekkai?rev=6ceb66e16c875178c8189be62b54217a8368b363#6ceb66e16c875178c8189be62b54217a8368b363"
+source = "git+https://github.com/YuSabo90002/sekkai?rev=dfb66bd871aa767620ce422e3573b4bc5e11c463#dfb66bd871aa767620ce422e3573b4bc5e11c463"
 dependencies = [
  "fst",
  "memmap2",
@@ -656,7 +656,7 @@ dependencies = [
 [[package]]
 name = "sweet-zenz"
 version = "0.8.6"
-source = "git+https://github.com/YuSabo90002/sekkai?rev=6ceb66e16c875178c8189be62b54217a8368b363#6ceb66e16c875178c8189be62b54217a8368b363"
+source = "git+https://github.com/YuSabo90002/sekkai?rev=dfb66bd871aa767620ce422e3573b4bc5e11c463#dfb66bd871aa767620ce422e3573b4bc5e11c463"
 dependencies = [
  "memmap2",
  "rayon",

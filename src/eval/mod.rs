@@ -192,6 +192,19 @@ pub fn run_eval<J: EvalJudge>(judge: &mut J, e: &EvalRun<'_>) -> anyhow::Result<
 
 pub fn run_cli(args: &crate::cli::EvalArgs) -> anyhow::Result<()> {
     let started = Instant::now();
+    // The settings first: a command-line combination that cannot run exits with code 2
+    // before anything else (sekkai M005 E2).
+    let cfg = sim::load_with_overrides(
+        &args.config,
+        &sim::Overrides {
+            model: args.model,
+            step: args.step,
+            rule: args.rule,
+            right_reading: args.right_reading,
+            counting: args.counting,
+            punct: args.punct,
+        },
+    )?;
     sim::install_romaji(&args.romaji)?;
     let summary_file = crate::corpus::summary_path(&args.corpus);
     if !summary_file.is_file() {
@@ -204,19 +217,6 @@ pub fn run_cli(args: &crate::cli::EvalArgs) -> anyhow::Result<()> {
     exclusions_csv(&summary)?;
     let sentences = crate::corpus::read_jsonl(&args.corpus)
         .with_context(|| format!("コーパス {} を読めません", args.corpus.display()))?;
-    let mut cfg = SimConfig::load(&args.config)?;
-    if let Some(m) = args.model {
-        cfg.model = m;
-    }
-    if let Some(step) = args.step {
-        cfg.step = step;
-    }
-    if let Some(rule) = args.rule {
-        cfg.rule = rule;
-    }
-    if let Some(rr) = args.right_reading {
-        cfg.right_reading = rr;
-    }
     let assets = Assets::locate()?;
     let mut engine = assets.load_engine(cfg.model, cfg.engine_options())?;
     let cpu = CpuInfo::detect();

@@ -100,6 +100,8 @@ fn cfg(hold: u8) -> SimConfig {
         conditions: Conditions { homophones: true, reselected: true, disagreement: true, unknown_word: true },
         candidates: Candidates { nbest: 10, segment_k: 5 },
         learn: Learn { instant_min_count: 2 },
+        counting: tacitype::sim::Counting::Gold,
+        punct: tacitype::sim::Punct::Count,
         provenance: BTreeMap::new(),
     }
 }
@@ -368,6 +370,8 @@ fn eval_stops_without_the_summary_and_writes_nothing() {
         step: None,
         rule: None,
         right_reading: None,
+        counting: None,
+        punct: None,
         romaji: std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("config/romaji.tsv"),
         sweep_limit: 500,
     };

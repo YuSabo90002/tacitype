@@ -4,9 +4,9 @@ title: 公開した sekkai の rev に 3 クレートを固定し、sim・eval �
 wave: 2
 deps: [T001, T002]
 supersedes: [T002]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T003
+base: d756b11282c0c63f838b481301947fe080ae519f
 worktree: null
 task_branch: null
 files:
@@ -147,3 +147,29 @@ Heavy: yes
   ```
 - 2026-11-28 — orchestrator regression Verify of T002 (sidecar gsd-path-verify/task-t003-verify): fail, exit 1
 - 2026-11-29 — orchestrator: landing blocked by the T002 regression Verify, which pins Cargo.toml to sekkai 6ceb66e that U1 intentionally replaces with dfb66bd. User ruling 「T003 が T002 を引き継ぐ形にする」: plan-defect repair adds `supersedes: [T002]`; T003's Verify keeps the fixture byte-match, M003 values and privacy checks. Coder patch preserved (sha256 394b46c784136ab48bff44369a272e24a96a937914a31fa10425595881fc6497); isolate retired for re-isolation.
+- 2026-11-29 — serial re-activation (supersedes T002) in the primary worktree at base d756b11: m005-T003.patch sha256 394b46c784136ab48bff44369a272e24a96a937914a31fa10425595881fc6497 verified, `git apply --binary` (no --index) clean; changed paths = declared files only (19 modified + tests/sim_counting.rs, tests/sim_punct.rs new); index empty. Full task Verify rerun follows.
+- 2026-11-29 — Verify (full task command, primary worktree, serial): VERIFY_EXIT=0; all test binaries ok (incl. --include-ignored set), no sweet-/sekkai- duplicates, check-privacy すべて ok. Log: /tmp/claude-1000/-home-yuta-Documents-tacitype/714e9d88-cb90-4274-af8b-32db4e901d0f/scratchpad/t003-verify-primary.log. Index empty, no commits.
+- 2026-11-29 — orchestrator Verify (sidecar gsd-path-verify/task-t003-verify): pass, exit 0; output tail:
+  ```
+       Running tests/sim_punct.rs (target/release/deps/sim_punct-7d08ed3e19852977)
+       Running tests/sim_rules.rs (target/release/deps/sim_rules-40c863ac627a4503)
+     Doc-tests tacitype
+      Finished `release` profile [optimized] target(s) in 0.03s
+       Running tests/check_privacy.rs (target/release/deps/check_privacy-275ca8ee825c1873)
+       Running tests/default_config.rs (target/release/deps/default_config-15135d3af55ff1f0)
+       Running tests/m003_samples_values.rs (target/release/deps/m003_samples_values-c097717d0f29ab50)
+       Running tests/sim_bunsetsu_compat.rs (target/release/deps/sim_bunsetsu_compat-de432272eb218aaf)
+       Running tests/sim_counting.rs (target/release/deps/sim_counting-4cdb68b9b0b747eb)
+       Running tests/sim_flush_samples.rs (target/release/deps/sim_flush_samples-264aace6b44634be)
+       Running tests/sim_keystroke_compat.rs (target/release/deps/sim_keystroke_compat-7e778e61b6fb0c8a)
+       Running tests/sim_punct.rs (target/release/deps/sim_punct-7d08ed3e19852977)
+  check-privacy: ok git status --untracked-files=all に生成物・資産のパスはない（CHECK_PRIVACY_SCOPE=generated）
+  check-privacy: ok git ls-files に辞書・モデル・派生物・出力・ログのファイルはない
+  check-privacy: ok 追跡している *.tsv は名指しした同梱データと許可リストだけ
+  check-privacy: ok src/・examples/ に std::net・ソケット・HTTP クライアント・Command::new はない
+  check-privacy: ok src/・examples/ に Session・simeji の参照はない
+  check-privacy: ok 依存の木に reqwest・ureq・hyper・curl・isahc はない
+  check-privacy: ok 依存のソースの外部コマンド・通信・動的ロードの箇所は許可リストと一致（10 件）
+  check-privacy: すべて ok
+  ```
+- 2026-11-29 — orchestrator regression Verify of T002 retired: superseded by T003

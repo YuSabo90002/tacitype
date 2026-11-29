@@ -202,6 +202,8 @@ fn cfg() -> SimConfig {
         conditions: Conditions { homophones: true, reselected: true, disagreement: true, unknown_word: true },
         candidates: Candidates { nbest: 10, segment_k: 5 },
         learn: Learn { instant_min_count: 2 },
+        counting: tacitype::sim::Counting::Gold,
+        punct: tacitype::sim::Punct::Count,
         provenance: BTreeMap::new(),
     }
 }
@@ -685,7 +687,7 @@ fn config_rejects_out_of_range_values() {
     let dir = tempfile::tempdir().unwrap();
     for (from, to) in [
         ("hold = 2", "hold = 0"),
-        ("hold = 2", "hold = 4"),
+        ("hold = 2", "hold = 5"),
         ("right_context = 1", "right_context = 4"),
         ("right_context = 1", "right_context = -1"),
         ("comma = \"period\"", "comma = \"semicolon\""),
@@ -701,7 +703,8 @@ fn config_rejects_out_of_range_values() {
         let text = BASE.replace("right_context = 1", &format!("right_context = {r}"));
         assert!(SimConfig::load(&write_config(&dir, &text)).is_ok(), "right_context {r}");
     }
-    for h in 1..=3 {
+    // sekkai-rule `check_hold`: 1..=4 (sekkai M005 E5).
+    for h in 1..=4 {
         let text = BASE.replace("hold = 2", &format!("hold = {h}"));
         assert!(SimConfig::load(&write_config(&dir, &text)).is_ok(), "hold {h}");
     }
