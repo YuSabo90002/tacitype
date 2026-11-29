@@ -3,9 +3,10 @@ id: T004
 title: worker から judge_spelled に綴りを渡し、D-Bus の確認と手順書に英日の判別の場面を足し、秘匿検査で補正と学習の口がないことを確かめる
 wave: 2
 deps: [T001, T003]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T004
+base: 51f792356ff0a01f9ae17dc065e0088cbc593fd4
+member_base: 2c6abceded9c8a278ad9cbe249e270d84f4b1efb
 worktree: null
 task_branch: null
 repo: sekkai
@@ -71,3 +72,27 @@ Heavy: yes
 ## Log
 
 - 2026-11-29 — created by planner
+- 2026-11-29 — build_T004: worker は `judge.judge_spelled(&job.ticket.request(), &job.ticket.spellings)` を呼ぶ（ほかの振る舞いは不変）。tests/worker.rs に `judge_spelled` を上書きした判定で `Made` の綴り（0..6）と空の綴りがそのまま届くテストを追加。dbus_harness.py に場面 (28)〜(32)（kyouha→test＋Space と kyouhatest＋Space、GitHub＋Space、句点・Enter の直前の英単語、made＋Space の保留→ikimasu＋Enter、Made の Ctrl+J に綴り）を追加。所見: made は Space の時点で `まで　` と表示、右の文脈の後に `made　いきます` に変わり、`made いきます` として流れた。walkthrough.md に `## 英日の判別`（text-input-v3（GNOME Text Editor）・IM モジュール（mousepad）の小節、起動の行、確認に使う文、N5、実物のモデルの所見）、機械で確かめる部分の追記、記録欄の書式 `### YYYY-MM-DD 英日の判別 <経路> <アプリ名>` を追加。README の「まだできないもの」から英日の判別の行を除き、「できること」に M007 を追加。check-privacy.sh の検査 3 に `note_typed_word` を追加（注釈 sekkai M007 SC4・E11・N1・N2）、自己テストに correct_with_gain・note_typed_word の落ちる場合を追加（33 件）。Verify（task の Verify をそのまま実行、オフライン）: exit 0 — cargo test --workspace ok、keysym・worker ok、D-Bus の確認 ALL PASSED、check-privacy すべて ok、check-privacy-test 33 件すべて期待どおり。git reset -q 済み。
+- 2026-11-29 — orchestrator Verify (isolate gsd-path-task/tacitype-T004): pass, exit 0; output tail:
+  ```
+    |
+  5 | pub(crate) fn bracket_candidate(reading: &str) -> Option<&'static str> {
+    |               ^^^^^^^^^^^^^^^^^
+  
+  warning: `sweet-engine` (lib) generated 11 warnings
+      Finished `release` profile [optimized + debuginfo] target(s) in 0.01s
+       Running tests/keysym.rs (target/release/deps/keysym-d65670c2a6c0ff8c)
+       Running tests/worker.rs (target/release/deps/worker-a678c491f564f602)
+  check-privacy: ok tree: git status --untracked-files=all に生成物・辞書・モデルのパスはない（CHECK_PRIVACY_SCOPE=generated）
+  check-privacy: ok index: git ls-files に *.dict *.dic *.safetensors *.swz *.gguf *.jsonl *.log はない
+  check-privacy: ok index: 追跡している *.tsv は名指しした同梱データと許可リストだけ
+  check-privacy: ok index: 範囲外のクレート・android/・macos/・simeji・reports.rs・更新確認・旧 Session のパスに追跡ファイルはない
+  check-privacy: ok code: crates/ のソースに curl・simeji・std::net・ソケット・HTTP クライアント・surrounding text の語はない
+  check-privacy: ok code: crates/ のソースの Command::new は許可（0 件）の外にない
+  check-privacy: ok code: fcitx5 クレート・状態機械・規則のクレートに ZenzReranker・with_reranker・with_history・with_user_dict・correct_with_gain・note_typed_word・UndoCommit・ファイルへの書き込みの API の参照はない
+  check-privacy: ok code: crates/ のソースに窓を作る API（GTK・Qt・Wayland の surface・layer shell・xcb・Xlib）はない
+  check-privacy: ok code: crates/fcitx5/cpp の候補は CommonCandidateList だけを通り、ほかの候補の列と fcitx::UserInterface の継承はない
+  check-privacy: ok crates: 依存の木に reqwest・ureq・hyper・curl・isahc・eframe はない
+  check-privacy: ok deps: 依存のソースの外部コマンド・通信・動的ロードの箇所は許可リストと一致（7 件）
+  check-privacy: すべて ok
+  ```
