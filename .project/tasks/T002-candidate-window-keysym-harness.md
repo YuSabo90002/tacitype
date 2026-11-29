@@ -3,9 +3,10 @@ id: T002
 title: keysym 層を表の全キーに広げ、fcitx5 の候補窓に候補と範囲・先頭の強調を出し、私的な D-Bus の UpdateClientSideUI で候補窓を自動で確かめ、独自の窓がないことを秘匿検査で確かめる
 wave: 1
 deps: [T001]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T002
+base: a2a1ce49170c9f3ada54572ba8ffc8c222368e30
+member_base: c9424a3e3e74c1d5206d27f4a1d888b00622c9ac
 worktree: null
 task_branch: null
 repo: sekkai
@@ -89,3 +90,28 @@ Heavy: yes
 ## Log
 
 - 2026-11-29 — created by planner
+- 2026-11-29 — build_T002 (coder): keysym.rs が Interface contract「keysym の対応」を写す（Ctrl だけ + j/J → Convert、k/K → Approve、変換 0xff23 → Convert（IME オンへの割り当てを外した）、Esc・矢印・テンキーの矢印・Move の各キーは active に関わらず Input::Key、無変換・半角/全角と表にない非印字のキーは変えない）。単体テスト maps_m001_keys を maps_m006_keys に書き直し、新しい tests/keysym.rs（9 tests）で表の各行を固定。lib.rs の snapshot が candidates() の items・cursor・range を写し、Selected の区間を SWEET_SPAN_FOCUSED(2)、ほかを 0 にする。ffi.rs: sweet_select_candidate が InputMachine::select_candidate を呼ぶ。sweet_candidate_aux を追加。sweet_candidate_kind・page_start・total を削除（候補はすべて絶対の番号で渡す）。engine.cpp: 区間はすべて Underline|DontCommit、属性 2 だけ HighLight を足す。候補は CommonCandidateList（縦、ラベルは空、ページは 9 件で、選んでいる候補のページを setPage で出す）。setAuxDown には範囲をそのまま出す。予測の分岐と「No candidate list」を削除。dbus_harness.py: CTRL、KEYSYMS の 9 個、state の cursor・spans・candidates・candidate_index・aux_down（clear で空に戻す）、UpdateClientSideUI の受け口、format_violations と最後に 1 回の検査を追加（「候補がないときの HIGHLIGHT」は、fcitx5 が preedit を先に、input panel を後に送るので、続いて届く UpdateClientSideUI で判定する）。fresh_focus は定義の場所を上へ移しただけで、シグネチャは同じ。場面 (11)〜(18) を config.txt の節の前に足した。check-privacy.sh の検査 3 に、窓を作る API の規則と、crates/fcitx5/cpp の候補の列・UserInterface の継承の規則を足した（許可の行なし、今のソースで 0 件、検査は 5 つのまま）。自己テストに 14 場面を足して計 31 件。walkthrough.md に「## 候補窓」と記録欄の書式を足し、「機械で確かめる部分」に場面を書き足した。run-dbus-harness.sh は変えていない（変える必要がなかった）。
+- 2026-11-29 — build_T002 Verify: pass（VERIFY_RC=0。cargo test は workspace 全体で 196 passed / 0 failed、keysym 9 passed、check-nix-output ok、D-Bus harness ALL PASSED（79 ok / 0 FAIL）、check-privacy は 5 検査とも ok（generated）、check-privacy-test は 31/31。git reset -q で index は空に戻した）。wave 1 の危険は起きなかった。私的な bus に UpdateClientSideUI が届き、Ctrl+J で候補 6 件。巡回の文 0・1 は範囲が 1 通り、文 2 は 8 手で一巡して範囲が 2 通りになった（区切りの違う候補が実物のモデルで出る）。候補の本文はここに引用しない。
+- 2026-11-29 — orchestrator Verify (isolate gsd-path-task/tacitype-T002): pass, exit 0; output tail:
+  ```
+   --> crates/engine/src/special.rs:5:15
+    |
+  5 | pub(crate) fn bracket_candidate(reading: &str) -> Option<&'static str> {
+    |               ^^^^^^^^^^^^^^^^^
+  
+  warning: `sweet-engine` (lib) generated 11 warnings
+      Finished `release` profile [optimized + debuginfo] target(s) in 0.01s
+       Running tests/keysym.rs (target/release/deps/keysym-d65670c2a6c0ff8c)
+  check-privacy: ok tree: git status --untracked-files=all に生成物・辞書・モデルのパスはない（CHECK_PRIVACY_SCOPE=generated）
+  check-privacy: ok index: git ls-files に *.dict *.dic *.safetensors *.swz *.gguf *.jsonl *.log はない
+  check-privacy: ok index: 追跡している *.tsv は名指しした同梱データと許可リストだけ
+  check-privacy: ok index: 範囲外のクレート・android/・macos/・simeji・reports.rs・更新確認・旧 Session のパスに追跡ファイルはない
+  check-privacy: ok code: crates/ のソースに curl・simeji・std::net・ソケット・HTTP クライアント・surrounding text の語はない
+  check-privacy: ok code: crates/ のソースの Command::new は許可（0 件）の外にない
+  check-privacy: ok code: fcitx5 クレート・状態機械・規則のクレートに ZenzReranker・with_reranker・with_history・with_user_dict・correct_with_gain・UndoCommit・ファイルへの書き込みの API の参照はない
+  check-privacy: ok code: crates/ のソースに窓を作る API（GTK・Qt・Wayland の surface・layer shell・xcb・Xlib）はない
+  check-privacy: ok code: crates/fcitx5/cpp の候補は CommonCandidateList だけを通り、ほかの候補の列と fcitx::UserInterface の継承はない
+  check-privacy: ok crates: 依存の木に reqwest・ureq・hyper・curl・isahc・eframe はない
+  check-privacy: ok deps: 依存のソースの外部コマンド・通信・動的ロードの箇所は許可リストと一致（7 件）
+  check-privacy: すべて ok
+  ```
