@@ -3,9 +3,10 @@ id: T009
 title: 最初の Ctrl+J で fcitx5 の候補窓が先頭の文節の下に出るように、候補表示中に入った更新でカーソルを強調の区間の先頭へ届ける
 wave: 4
 deps: []
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T009
+base: c819eb8b686593603230a616d058c194c7b1114c
+member_base: f228a7b6e7faa94023aea6f312af5cf33d16ada0
 worktree: null
 task_branch: null
 repo: sekkai
@@ -65,3 +66,59 @@ Heavy: yes
 ## Log
 
 - 2026-11-29 — created by planner (patch mode, PATCH-FINDINGS P002, candidate-window anchoring part)
+- 2026-11-29 — build_T009: root cause (AC1). Sources read: GTK 4.22.5 and 3.24.52 (pinned `nix build --inputs-from . nixpkgs#gtk4.src` / `#gtk3.src`), fcitx5 5.1.24 and Hyprland main (2026-11-26) checkouts already in the session scratchpad (the running versions are fcitx5 5.1.19 and Hyprland 0.57.2; the paths cited below are the ones read). Cause is candidate (b), on the GTK client side:
+  - gtk-4.22.5/gtk/gtkimcontextwayland.c:834-848 `gtk_im_context_wayland_set_cursor_location` only stores `cursor_rect`; it never sends it. The rectangle is sent only from `notify_im_change` (:143-160, `notify_cursor_location` + `commit_state`), which the IM path calls from `text_input_done` (:296-320) only when the pending preedit **text** differs from the shown one (`g_strcmp0`, :309-311) — a caret-only change sends nothing. GTK 3.24.52 modules/input/imwayland.c:286-308 and :824 are the same.
+  - When it is sent, it is the rectangle of the preedit laid out before: `text_input_done` applies the preedit (preedit-changed → gtktextview.c:8946-8990 `gtk_text_layout_set_preedit_string`, which only invalidates the line, gtktextlayout.c:578-610) and calls `notify_im_change` synchronously, while the text view recomputes the spot only after revalidation, in an idle (gtktextview.c:3174-3190 `queue_update_im_spot_location`, :5171). So every sent rectangle lags one text change.
+  - Hyprland places the popup only from the text-input cursor box: InputMethodPopup.cpp:80-125 `updateBox` (popup box = cursorBox + offset), re-run on every text-input commit via TextInput.cpp:231-257 `commitStateToIME` → `updateAllPopups`; TextInputV3.cpp:55-58 keeps the last rectangle. fcitx5 sends the caret correctly: waylandimserverv2.cpp:658-706 sends (cursor, highlightEnd) when the caret is at the single highlight start; classicui ignores `text_input_rectangle`.
+  - Observation that matches: on the first Ctrl+J GTK sends the rectangle of normal input (caret at the end of the hiragana preedit before Ctrl+J); the converted head is shorter, so the window sits to the right of the new preedit end. On the next text change (next candidate) GTK sends the rectangle of the caret-0 layout and the window moves under the head, as recorded in walkthrough c-1. sekkai's caret 0 was correct (D-Bus (12)).
+- 2026-11-29 — build_T009: fix (AC2, sekkai only, `crates/fcitx5/cpp/engine.cpp`). `updateUI` marks the first update of candidate mode (candidates shown now and not in the previous update, or shown with a commit in the same update = Ctrl+K/Down to the next segment; covers Ctrl+J/Henkan in normal input and in edit mode). For a client-preedit context it arms a per-context one-shot timer (100 ms, `EventSourceTime` owned by `SweetState`). When it fires, if the context is still focused, on sekkai and in candidate mode, the shown client preedit is sent once empty and once again unchanged, then the input panel is updated again. The empty update is a text change, so GTK sends the rectangle it has by then laid out for the caret at the head, and Hyprland moves the window under the head. State, caret, formats and candidates are untouched (E14); no new window, no surrounding text. No FFI change was needed (sweet_ime.h, ffi.rs, lib.rs, run-dbus-harness.sh unchanged). Panel-preedit contexts (XIM over-the-spot) are skipped.
+- 2026-11-29 — build_T009: D-Bus scene (27) added to `crates/fcitx5/tests/dbus_harness.py` (records the order of preedit updates; pass/fail does not depend on the model). Checks named `first Ctrl+J: …` cover normal-input Ctrl+J, Henkan, edit-mode Ctrl+J, Ctrl+K and Down to the next segment, and that cycling (the second Ctrl+J) is not repeated. Run of the new harness on the pre-fix build /nix/store/lfh62gygj2i2f0xhq7np5nz8r5csjsba-sekkai-0.1.0: 5 FAILED, exactly the five `… shown again after an empty update …` checks; all 134 other checks ok.
+- 2026-11-29 — build_T009: Verify (offline, ends with `git reset -q`) exit 0. Fixed build /nix/store/1qfpi0m487i654b5wsmc8wkhqg8a5b33-sekkai-0.1.0; check-nix-output ok; `cargo test --locked --release -p sweet-fcitx5` all ok; run-dbus-harness ALL PASSED (the new `first Ctrl+J:` checks ok, `format_violations` []); check-privacy (generated) all ok. Diff: crates/fcitx5/cpp/engine.cpp, crates/fcitx5/tests/dbus_harness.py.
+- 2026-11-29 — build_T009: for the author to check by hand (N6; the D-Bus scene is supporting evidence only). Walkthrough step 3 on GNOME Text Editor, KWrite and Firefox: on the first Ctrl+J (also Henkan, Ctrl+J in edit mode, Ctrl+K/Down to the next segment) the window may first appear at the old place and must move under the leading segment within about 0.1 s; the preedit must not visibly flicker or be inserted into the document. Firefox is the risk to watch: the refresh makes the client see preedit-changed(empty) then preedit-end, then a new preedit-start; nothing may be committed into the page by that. If something looks wrong, record `fcitx5 -rd` and `WAYLAND_DEBUG=1 gnome-text-editor 2>&1 | grep -oE 'set_cursor_rectangle\([^)]*\)|preedit_string|done'` (`-o` keeps the protocol names and rectangle numbers only, never the typed text).
+- 2026-11-29 — orchestrator Verify (isolate gsd-path-task/tacitype-T009): pass, exit 0; output tail:
+  ```
+  
+  warning: `sweet-engine` (lib) generated 11 warnings
+      Finished `release` profile [optimized + debuginfo] target(s) in 0.01s
+       Running unittests src/lib.rs (target/release/deps/sweet_fcitx5-22ee83e4d62df899)
+       Running tests/config_txt.rs (target/release/deps/config_txt-9c5acc0a7cf1a09e)
+       Running tests/keysym.rs (target/release/deps/keysym-d65670c2a6c0ff8c)
+       Running tests/worker.rs (target/release/deps/worker-a678c491f564f602)
+     Doc-tests sweet_fcitx5
+  check-privacy: ok tree: git status --untracked-files=all に生成物・辞書・モデルのパスはない（CHECK_PRIVACY_SCOPE=generated）
+  check-privacy: ok index: git ls-files に *.dict *.dic *.safetensors *.swz *.gguf *.jsonl *.log はない
+  check-privacy: ok index: 追跡している *.tsv は名指しした同梱データと許可リストだけ
+  check-privacy: ok index: 範囲外のクレート・android/・macos/・simeji・reports.rs・更新確認・旧 Session のパスに追跡ファイルはない
+  check-privacy: ok code: crates/ のソースに curl・simeji・std::net・ソケット・HTTP クライアント・surrounding text の語はない
+  check-privacy: ok code: crates/ のソースの Command::new は許可（0 件）の外にない
+  check-privacy: ok code: fcitx5 クレート・状態機械・規則のクレートに ZenzReranker・with_reranker・with_history・with_user_dict・correct_with_gain・UndoCommit・ファイルへの書き込みの API の参照はない
+  check-privacy: ok code: crates/ のソースに窓を作る API（GTK・Qt・Wayland の surface・layer shell・xcb・Xlib）はない
+  check-privacy: ok code: crates/fcitx5/cpp の候補は CommonCandidateList だけを通り、ほかの候補の列と fcitx::UserInterface の継承はない
+  check-privacy: ok crates: 依存の木に reqwest・ureq・hyper・curl・isahc・eframe はない
+  check-privacy: ok deps: 依存のソースの外部コマンド・通信・動的ロードの箇所は許可リストと一致（7 件）
+  check-privacy: すべて ok
+  ```
+- 2026-11-29 — orchestrator regression Verify of T004 (supersedes T002) (isolate gsd-path-task/tacitype-T009): pass, exit 0; output tail:
+  ```
+   --> crates/engine/src/special.rs:5:15
+    |
+  5 | pub(crate) fn bracket_candidate(reading: &str) -> Option<&'static str> {
+    |               ^^^^^^^^^^^^^^^^^
+  
+  warning: `sweet-engine` (lib) generated 11 warnings
+      Finished `release` profile [optimized + debuginfo] target(s) in 0.01s
+       Running tests/config_txt.rs (target/release/deps/config_txt-9c5acc0a7cf1a09e)
+  check-privacy: ok tree: git status --untracked-files=all に生成物・辞書・モデルのパスはない（CHECK_PRIVACY_SCOPE=generated）
+  check-privacy: ok index: git ls-files に *.dict *.dic *.safetensors *.swz *.gguf *.jsonl *.log はない
+  check-privacy: ok index: 追跡している *.tsv は名指しした同梱データと許可リストだけ
+  check-privacy: ok index: 範囲外のクレート・android/・macos/・simeji・reports.rs・更新確認・旧 Session のパスに追跡ファイルはない
+  check-privacy: ok code: crates/ のソースに curl・simeji・std::net・ソケット・HTTP クライアント・surrounding text の語はない
+  check-privacy: ok code: crates/ のソースの Command::new は許可（0 件）の外にない
+  check-privacy: ok code: fcitx5 クレート・状態機械・規則のクレートに ZenzReranker・with_reranker・with_history・with_user_dict・correct_with_gain・UndoCommit・ファイルへの書き込みの API の参照はない
+  check-privacy: ok code: crates/ のソースに窓を作る API（GTK・Qt・Wayland の surface・layer shell・xcb・Xlib）はない
+  check-privacy: ok code: crates/fcitx5/cpp の候補は CommonCandidateList だけを通り、ほかの候補の列と fcitx::UserInterface の継承はない
+  check-privacy: ok crates: 依存の木に reqwest・ureq・hyper・curl・isahc・eframe はない
+  check-privacy: ok deps: 依存のソースの外部コマンド・通信・動的ロードの箇所は許可リストと一致（7 件）
+  check-privacy: すべて ok
+  ```
+- 2026-11-29 — orchestrator regression Verify of T002 retired: superseded by T004
