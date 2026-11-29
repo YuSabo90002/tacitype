@@ -136,8 +136,8 @@ Open questions
 Goal: tacitype が sekkai の共有クレートを rev 固定で使うように切り替えて M001〜M003 の互換を保ったまま、正解境界なしの数え方（`eng`・`stable:K`）を tacitype の Tatoeba 全文で測り、その結果で sekkai の既定の数え方と設定ファイルの規則の項目を決める。
 Depends on: [M004]
 Surfaces: tacitype の sim・eval コマンド, sekkai の設定ファイル config.txt
-Status: active
-Archive: null
+Status: shipped
+Archive: .project/archive/005-shared-rule-core-counting
 Integrated: null
 
 Scope: in
