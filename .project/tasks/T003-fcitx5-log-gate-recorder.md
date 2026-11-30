@@ -3,9 +3,10 @@ id: T003
 title: fcitx5 のアドオンからアプリ名・フロントエンド・欄の種類・フォーカスの切れ目を受け取り、記録の可否を決めて状態機械の事象を sekkai-log で書く
 wave: 1
 deps: [T001, T002]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T003
+base: b68f570129c8ea140a4d6110c078d02174396779
+member_base: 7425f8ec5bd46151561be7f2fcea59ca2b3cc721
 worktree: null
 task_branch: null
 repo: sekkai
@@ -206,3 +207,28 @@ Heavy: yes
 ## Log
 
 - 2026-11-30 — created by planner
+- 2026-11-30 — build_T003: C ABI added (`sweet_context_set_info(ctx, program, frontend, u64 caps)`, `bool sweet_focus_out`, `bool sweet_click`; existing functions unchanged). New `crates/fcitx5/src/logging.rs` (pub): `should_record`/`is_excluded` (gate (1)〜(5), CAP_* consts), `ContextInfo`, `Recorder` (ctx, allowed, skip; `decide`/`set_allowed`/`record`/`boundary`), `Sink` trait (impl for `sekkai_log::Writer` and `Vec<Record>`), `map_event`, `next_ctx`, `now_ms`. lib.rs drains `take_log_events` after every state-changing call; the product sink is one process `Writer::at_default()` in a Mutex, created on the first record, writing only while config.txt mtime equals the last read; log keys are process-wide (last read wins); logging runs under its own catch_unwind (N5). config.rs: 5 keys after the 11, `LogSettings`, `DEFAULT_LOG_EXCLUDE` (contract names plus rxvt, terminology, contour, blackbox, ptyxis, keepass2, kwalletmanager, proton-pass), `Settings` no longer Copy; summary shows `log_exclude` as the whole list joined by `,` (no space). engine.cpp: info is sent on InputContextCreated (watcher; calling frontendName() from the property constructor crashed fcitx5 — pure virtual in InputContext's constructor), activate, before each key, InputContextCapabilityChanged watcher, and before deactivate/reset. Finding: fcitx5 5.1.19 switches the IM away for Password/Disable in InputContextCapabilityAboutToChange (ReservedFirst, Instance::shouldSwitchIM) and calls deactivate with an InputContextSwitchInputMethodEvent of reason CapabilityChanged before the flags change; deactivate/reset treat that reason as not loggable (flags | Disable) so the switch's flush is not written (N3). Finding: the D-Bus frontend masks Disable unless the client sends SetSupportedCapability; the harness's extra contexts declare it. With Password/Disable, fcitx5 itself makes sekkai not current (keys never reach it). Harness: run-dbus-harness.sh sets XDG_STATE_HOME=$tmp/state and HOME=$tmp/home (the private fcitx5 starts fine) and checks the log dir is under $tmp; DEFAULT_LINE check extended for the log keys; scenes L1〜L7 cover Approach (1)〜(7).
+- 2026-11-30 — Verify (task command, run in the sidecar): exit 0. Workspace tests ok (61 test results ok), log_gate 8/8, log_recorder 14/14, config_txt 20/20, keysym, worker ok; check-nix-output ok; D-Bus harness ALL PASSED (including the new log scenes); check-privacy すべて ok. Log at scratchpad t003-verify.log.
+- 2026-11-30 — orchestrator Verify (isolate gsd-path-task/tacitype-T003): pass, exit 0; output tail:
+  ```
+  
+  warning: `sweet-engine` (lib) generated 11 warnings
+      Finished `release` profile [optimized + debuginfo] target(s) in 0.01s
+       Running tests/config_txt.rs (target/release/deps/config_txt-5b3d93ca357eaa61)
+       Running tests/keysym.rs (target/release/deps/keysym-67201b450dc9f884)
+       Running tests/log_gate.rs (target/release/deps/log_gate-22251a4632b9c8d7)
+       Running tests/log_recorder.rs (target/release/deps/log_recorder-bbf7261ffa5588cb)
+       Running tests/worker.rs (target/release/deps/worker-8c4d339b298ae3a2)
+  check-privacy: ok tree: git status --untracked-files=all に生成物・辞書・モデルのパスはない（CHECK_PRIVACY_SCOPE=generated）
+  check-privacy: ok index: git ls-files に *.dict *.dic *.safetensors *.swz *.gguf *.jsonl *.log はない
+  check-privacy: ok index: 追跡している *.tsv は名指しした同梱データと許可リストだけ
+  check-privacy: ok index: 範囲外のクレート・android/・macos/・simeji・reports.rs・更新確認・旧 Session のパスに追跡ファイルはない
+  check-privacy: ok code: crates/ のソースに curl・simeji・std::net・ソケット・HTTP クライアント・surrounding text の語はない
+  check-privacy: ok code: crates/ のソースの Command::new は許可（0 件）の外にない
+  check-privacy: ok code: fcitx5 クレート・状態機械・規則のクレートに ZenzReranker・with_reranker・with_history・with_user_dict・correct_with_gain・note_typed_word・UndoCommit・ファイルへの書き込みの API の参照はない
+  check-privacy: ok code: crates/ のソースに窓を作る API（GTK・Qt・Wayland の surface・layer shell・xcb・Xlib）はない
+  check-privacy: ok code: crates/fcitx5/cpp の候補は CommonCandidateList だけを通り、ほかの候補の列と fcitx::UserInterface の継承はない
+  check-privacy: ok crates: 依存の木に reqwest・ureq・hyper・curl・isahc・eframe はない
+  check-privacy: ok deps: 依存のソースの外部コマンド・通信・動的ロードの箇所は許可リストと一致（7 件）
+  check-privacy: すべて ok
+  ```
