@@ -2,14 +2,14 @@
 pipeline: gsd-path/v2
 project: tacitype
 milestone: english-japanese-detection
-phase: ship
+phase: shipped
                     # inspect only for brownfield; greenfield starts at define
                     # roadmap only in program flow (CHARTER.md exists)
-status: active
+status: done
 branch: gsd-path/M007
                     # the router rebinds before any next-milestone file change
                     # the bound branch is never main; ship integrates it there
-archive: null
+archive: .project/archive/007-english-japanese-detection
 integration_default: direct
 integration: direct
 integration_source: default
@@ -145,3 +145,5 @@ it on completion. If this file and the artifacts disagree, the artifacts win
 - 2026-11-29 — build — build started
 - 2026-11-29 — build — INTENT Corrections C5 recorded from user ruling in chat (short runs: readable part <=2 kana -> whole run English); T002 contract repaired before re-activation
 - 2026-11-29 — ship — build done; final review pending
+- 2026-11-29 — ship — final gate passed; shipping approval pending
+- 2026-11-30 — shipped — archive preflight passed; shipment recorded
