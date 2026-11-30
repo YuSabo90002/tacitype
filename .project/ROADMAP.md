@@ -188,7 +188,7 @@ Depends on: [M005]
 Surfaces: fcitx5 の sekkai 入力メソッド（text-input-v3 アプリ）, fcitx5 の sekkai 入力メソッド（text-input-v1 アプリ）, fcitx5 の sekkai 入力メソッド（IM モジュールのアプリ）, fcitx5 の sekkai 入力メソッド（XIM のアプリ）, fcitx5 の候補窓
 Status: shipped
 Archive: .project/archive/006-operation-and-display
-Integrated: null
+Integrated: f2cf8d22bd381bef465b0f354d59865ff75802c9
 
 Scope: in
 - 普段の入力中: 文字は末尾、Space は空白、Enter は全部流して改行、BackSpace は末尾が読みなら一打鍵消し・末尾が変換結果ならローマ字に戻して編集モードへ・preedit が空ならアプリに渡す、Ctrl+J と変換キーで先頭の文節の候補を出す、矢印・Home・End・Tab などは全部流してからアプリに渡す
@@ -229,8 +229,8 @@ Open questions
 Goal: 英日の判別を sekkai の状態機械に入れ、ローマ字として成り立たない英単語＋空白は英語のまま流れ、英語とも日本語とも読める語は保留され、明らかな英単語＋空白で左の保留が決定するようにする。
 Depends on: [M006]
 Surfaces: fcitx5 の sekkai 入力メソッド（text-input-v3 アプリ）, fcitx5 の sekkai 入力メソッド（X11 アプリ）
-Status: pending
-Archive: null
+Status: shipped
+Archive: .project/archive/007-english-japanese-detection
 Integrated: null
 
 Scope: in

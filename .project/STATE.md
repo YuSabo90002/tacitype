@@ -1,15 +1,15 @@
 ---
 pipeline: gsd-path/v2
 project: tacitype
-milestone: operation-and-display
+milestone: english-japanese-detection
 phase: shipped
                     # inspect only for brownfield; greenfield starts at define
                     # roadmap only in program flow (CHARTER.md exists)
 status: done
-branch: gsd-path/M006
+branch: gsd-path/M007
                     # the router rebinds before any next-milestone file change
                     # the bound branch is never main; ship integrates it there
-archive: .project/archive/006-operation-and-display
+archive: .project/archive/007-english-japanese-detection
 integration_default: direct
 integration: direct
 integration_source: default
@@ -135,3 +135,15 @@ it on completion. If this file and the artifacts disagree, the artifacts win
 - 2026-11-29 — ship — build done; final review pending
 - 2026-11-29 — ship — final gate passed; shipping approval pending
 - 2026-11-29 — shipped — archive preflight passed; shipment recorded
+- 2026-11-29 — inspect — next milestone M007 english-japanese-detection bound at base f2cf8d22bd381bef465b0f354d59865ff75802c9; previous M006 ship e02b7fad5c95d1323d0dc8d60558f177f09dc1d1 integrated f2cf8d22bd381bef465b0f354d59865ff75802c9 archive .project/archive/006-operation-and-display branch gsd-path/M006
+- 2026-11-29 — inspect — inspection artifacts passed
+- 2026-11-29 — define — define started (milestone + brownfield)
+- 2026-11-29 — define — milestone intent approved
+- 2026-11-29 — plan — planning started
+- 2026-11-29 — plan — INTENT Corrections C4 recorded at plan approval (E2: English word is one segment, only the trailing English word becomes English; both-readable Space full-width then half-width if English); plan revision before approval
+- 2026-11-29 — plan — plan approved
+- 2026-11-29 — build — build started
+- 2026-11-29 — build — INTENT Corrections C5 recorded from user ruling in chat (short runs: readable part <=2 kana -> whole run English); T002 contract repaired before re-activation
+- 2026-11-29 — ship — build done; final review pending
+- 2026-11-29 — ship — final gate passed; shipping approval pending
+- 2026-11-30 — shipped — archive preflight passed; shipment recorded
