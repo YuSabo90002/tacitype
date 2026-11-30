@@ -2,7 +2,7 @@
 pipeline: gsd-path/v2
 project: tacitype
 milestone: input-log-privacy
-phase: build
+phase: ship
                     # inspect only for brownfield; greenfield starts at define
                     # roadmap only in program flow (CHARTER.md exists)
 status: active
@@ -155,3 +155,4 @@ it on completion. If this file and the artifacts disagree, the artifacts win
 - 2026-11-30 — plan — plan approved
 - 2026-11-30 — build — build started
 - 2026-11-30 — build — U1 published: sekkai bound branch gsd-path/tacitype-M008 pushed once to origin at e7243092453fb2824968caac47c256c3d3b61d1e after user approval ("このまま push する"); T005 pins this rev
+- 2026-11-30 — ship — build done; final review pending
