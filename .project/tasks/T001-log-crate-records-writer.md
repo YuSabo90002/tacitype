@@ -3,9 +3,10 @@ id: T001
 title: ログのクレート sekkai-log を作り、記録の型・置き場の解決・0700/0600 の書き込み・読み戻しの口を入れる
 wave: 1
 deps: []
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T001
+base: 76438476266179833ec94e70979ffd24ba70ebe4
+member_base: bd24d274713f623d7829196019eecdefc63da3f9
 worktree: null
 task_branch: null
 repo: sekkai
@@ -138,3 +139,27 @@ Heavy: no
 ## Log
 
 - 2026-11-30 — created by planner
+- 2026-11-30 — build_T001: implemented crates/log (sekkai-log: lib.rs types/to_line/parse_line/ParseError, paths.rs log_dir/inside_git_repo, writer.rs Writer/WriteError/file_name_for), workspace member added, Cargo.lock +1 package (name lines 33, deps libc/serde/serde_json only). Notes: the `libc` crate (0.2.191) does not declare `tzset` for this target, so writer.rs declares the C library's `tzset` itself (`unsafe extern "C" { safe fn tzset(); }`) and then calls `libc::localtime_r` — same behaviour as the Approach. Writer has one extra accessor `warnings(&self) -> &[String]` (the AC4 "警告を数える口"; holds at most the one printed line). Child-process tests were avoided (Command::new is banned in crates/ by check 3); env/TZ-touching tests serialize on a per-binary Mutex. The Asia/Tokyo test sets TZDIR to /usr/share/zoneinfo or /etc/zoneinfo when unset (Nix glibc has no default database) and fails if none exists; a POSIX `JST-9` case is also checked. Verify (task command, run in the sidecar): exit 0 — sekkai-log record 7/7, writer 6/6, paths 4/4; workspace tests all ok; check-privacy (generated) すべて ok. Log at scratchpad t001-verify.log.
+- 2026-11-30 — orchestrator Verify (isolate gsd-path-task/tacitype-T001): pass, exit 0; output tail:
+  ```
+       Running unittests src/bin/sweet-zenz-pack.rs (target/release/deps/sweet_zenz_pack-e56aed490224f104)
+       Running tests/tokenizer.rs (target/release/deps/tokenizer-982c5b933cb0be32)
+     Doc-tests sekkai_input
+     Doc-tests sekkai_log
+     Doc-tests sekkai_rule
+     Doc-tests sweet_engine
+     Doc-tests sweet_fcitx5
+     Doc-tests sweet_zenz
+  check-privacy: ok tree: git status --untracked-files=all に生成物・辞書・モデルのパスはない（CHECK_PRIVACY_SCOPE=generated）
+  check-privacy: ok index: git ls-files に *.dict *.dic *.safetensors *.swz *.gguf *.jsonl *.log はない
+  check-privacy: ok index: 追跡している *.tsv は名指しした同梱データと許可リストだけ
+  check-privacy: ok index: 範囲外のクレート・android/・macos/・simeji・reports.rs・更新確認・旧 Session のパスに追跡ファイルはない
+  check-privacy: ok code: crates/ のソースに curl・simeji・std::net・ソケット・HTTP クライアント・surrounding text の語はない
+  check-privacy: ok code: crates/ のソースの Command::new は許可（0 件）の外にない
+  check-privacy: ok code: fcitx5 クレート・状態機械・規則のクレートに ZenzReranker・with_reranker・with_history・with_user_dict・correct_with_gain・note_typed_word・UndoCommit・ファイルへの書き込みの API の参照はない
+  check-privacy: ok code: crates/ のソースに窓を作る API（GTK・Qt・Wayland の surface・layer shell・xcb・Xlib）はない
+  check-privacy: ok code: crates/fcitx5/cpp の候補は CommonCandidateList だけを通り、ほかの候補の列と fcitx::UserInterface の継承はない
+  check-privacy: ok crates: 依存の木に reqwest・ureq・hyper・curl・isahc・eframe はない
+  check-privacy: ok deps: 依存のソースの外部コマンド・通信・動的ロードの箇所は許可リストと一致（7 件）
+  check-privacy: すべて ok
+  ```
