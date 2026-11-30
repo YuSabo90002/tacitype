@@ -16,9 +16,10 @@ name = "tacitype"
 path = "src/main.rs"
 
 [dependencies]
-sekkai-rule = { git = "https://github.com/YuSabo90002/sekkai", rev = "dfb66bd871aa767620ce422e3573b4bc5e11c463" }
-sweet-engine = { git = "https://github.com/YuSabo90002/sekkai", rev = "dfb66bd871aa767620ce422e3573b4bc5e11c463" }
-sweet-zenz = { git = "https://github.com/YuSabo90002/sekkai", rev = "dfb66bd871aa767620ce422e3573b4bc5e11c463" }
+sekkai-rule = { git = "https://github.com/YuSabo90002/sekkai", rev = "e7243092453fb2824968caac47c256c3d3b61d1e" }
+sweet-engine = { git = "https://github.com/YuSabo90002/sekkai", rev = "e7243092453fb2824968caac47c256c3d3b61d1e" }
+sweet-zenz = { git = "https://github.com/YuSabo90002/sekkai", rev = "e7243092453fb2824968caac47c256c3d3b61d1e" }
+sekkai-log = { git = "https://github.com/YuSabo90002/sekkai", rev = "e7243092453fb2824968caac47c256c3d3b61d1e" }
 sudachi = { git = "https://github.com/WorksApplications/sudachi.rs", rev = "5de0410b6edfd428fc510cc9763440772e9619d5" }
 plotters = { version = "=0.3.7", default-features = false, features = ["svg_backend", "line_series", "point_series"] }
 clap = { version = "4", features = ["derive"] }

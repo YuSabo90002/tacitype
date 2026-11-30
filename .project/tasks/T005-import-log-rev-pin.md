@@ -3,9 +3,9 @@ id: T005
 title: 公開した sekkai の rev に 4 クレートを固定し、tacitype import-log でログをリポジトリの外のテキストと代理指標にして prep・eval に渡す
 wave: 2
 deps: [T001]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T005
+base: 1df3969724f00c08c4f31844fedf7de1cb46928f
 worktree: null
 task_branch: null
 files:
@@ -162,3 +162,28 @@ Heavy: yes
 
 - 2026-11-30 — created by planner
 - 2026-11-30 — orchestrator — published sekkai rev: e7243092453fb2824968caac47c256c3d3b61d1e (origin refs/heads/gsd-path/tacitype-M008, user approval "このまま push する")
+- 2026-11-30 — build_T005 (coder) — implementation: Cargo.toml の sekkai 3 行を rev e7243092453fb2824968caac47c256c3d3b61d1e に替え、`sekkai-log` の 1 行を足した（4 行とも同じ URL・同じ rev）。ネットワークありの `nix develop -c cargo fetch` を 1 回だけ実行: 出力 "Updating git repository `https://github.com/YuSabo90002/sekkai`" / "Locking 4 packages to latest Rust 1.88 compatible versions" / "Adding sekkai-log v0.8.6 (…?rev=e7243092…#e7243092)"、sekkai-rule・sweet-engine・sweet-zenz も同じ rev に。Cargo.lock の差分は 3 つの `source` の行と `sekkai-log` の 1 項目（依存 libc・serde・serde_json）と tacitype の依存の `sekkai-log` の 1 行だけ（`name = ` 101 → 102）。以後は CARGO_NET_OFFLINE=true。秘匿検査 5 は新しい rev でも許可リストと一致（10 件）したので scripts/privacy-allowlist.tsv は変えていない。src/import_log.rs（新規。`import`・`run_cli`・`default_out`・`ImportSummary`・`BIAS_NOTE`）、src/cli.rs（`Command::ImportLog(ImportLogArgs)`、`--log-dir`・`--out`）、src/main.rs、src/lib.rs（`pub mod import_log`）。リポジトリの中の `--out` は `sekkai_log::inside_git_repo` で見て `sim::UsageError`（終了コード 2）、出力を作る前に拒む。tests/import_log.rs（E13・E14・E15・E4、README の偏りの注意と代理指標の定義）と tests/import_log_cli.rs（E16・E17 の既定の読み先と書き先・リポジトリの中の拒否・help・README の手順の `--out`・README のログの例の読み戻し、ignored の import-log → prep → eval の通し）。README: `### \`tacitype import-log\`` の節（手順・既定・拒否・段落・代理指標・E5 の理由・偏り・ログの例 6 行）、DOCS-AUDIT #1（`index` に `*.log` と `scripts/privacy-tsv-allowlist.tsv` の規則）、出典の表と「通信について」の sekkai rev を e7243092 に更新。scripts/sample-run.sh の `expected` に out/eval/run.json（#2）。scripts/check-docs.sh に M008 の `need` と import-log のコマンド、rev の `need` を新しい rev に替え旧 rev を `reject`。注意: docs/sweet-ime-gaps.md（このタスクの files の外）に旧 rev `dfb66bd` の記述が 2 か所残る（11・75 行）。check-docs.sh はそのファイルの rev を検査しないので落ちない。
+- 2026-11-30 — build_T005 (coder) — Verify（task の Verify そのまま、primary worktree、XDG_STATE_HOME=mktemp -d、CARGO_NET_OFFLINE=true）: pass, EXIT=0。`cargo test --locked --release` 全部 ok。`--include-ignored` で import_log 5/5、import_log_cli 7/7（import_log_then_prep_then_eval を含む）、sim_keystroke_compat・sim_bunsetsu_compat・m003_samples_values・sim_flush_samples・check_privacy が ok（fixture と samples の値は変わらない）。`cargo tree -d` に sweet-・sekkai- の重複なし。sample-run: ok（23 件）、check-docs: ok、check-privacy（generated）: すべて ok。ログの sha256 0b59cdfcef50ad81777647d3aeed1b554e190dd3d198bbe6a329b8d33ab92d0a
+- 2026-11-30 — orchestrator Verify (sidecar gsd-path-verify/task-t005-verify): pass, exit 0; output tail:
+  ```
+  eval: tradeoff 8/17
+  eval: tradeoff 9/17
+  eval: tradeoff 10/17
+  eval: tradeoff 11/17
+  eval: tradeoff 12/17
+  eval: tradeoff 13/17
+  eval: tradeoff 14/17
+  eval: tradeoff 15/17
+  eval: tradeoff 16/17
+  eval: tradeoff 17/17
+  sample-run: ok — sim・eval・learn の出力 23 件がそろいました
+  check-docs: ok
+  check-privacy: ok git status --untracked-files=all に生成物・資産のパスはない（CHECK_PRIVACY_SCOPE=generated）
+  check-privacy: ok git ls-files に辞書・モデル・派生物・出力・ログのファイルはない
+  check-privacy: ok 追跡している *.tsv は名指しした同梱データと許可リストだけ
+  check-privacy: ok src/・examples/ に std::net・ソケット・HTTP クライアント・Command::new はない
+  check-privacy: ok src/・examples/ に Session・simeji の参照はない
+  check-privacy: ok 依存の木に reqwest・ureq・hyper・curl・isahc はない
+  check-privacy: ok 依存のソースの外部コマンド・通信・動的ロードの箇所は許可リストと一致（10 件）
+  check-privacy: すべて ok
+  ```

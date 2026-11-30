@@ -31,7 +31,7 @@ printf 'sample-run: README のブロックを実行します（CORPUS=%s）\n' "
 # Every output file named in the sim, eval and learn output contracts.
 expected=(
   out/sim/log.jsonl out/sim/gold.jsonl out/sim/steps.jsonl out/sim/run.json
-  out/eval/metrics.csv out/eval/exclusions.csv out/eval/misdecisions.csv
+  out/eval/metrics.csv out/eval/run.json out/eval/exclusions.csv out/eval/misdecisions.csv
   out/eval/log.jsonl out/eval/gold.jsonl out/eval/steps.jsonl
   out/eval/hold.csv out/eval/comma.csv out/eval/boundary.csv out/eval/candidates.csv
   out/eval/extended.csv out/eval/extended-words.csv

@@ -9,6 +9,7 @@ fn main() {
         Command::Sim(args) => tacitype::sim::run_cli(args),
         Command::Eval(args) => tacitype::eval::run_cli(args),
         Command::Learn(args) => tacitype::learn::run_cli(args),
+        Command::ImportLog(args) => tacitype::import_log::run_cli(args),
     };
     if let Err(err) = result {
         eprintln!("エラー: {err:#}");
