@@ -231,7 +231,7 @@ Depends on: [M006]
 Surfaces: fcitx5 の sekkai 入力メソッド（text-input-v3 アプリ）, fcitx5 の sekkai 入力メソッド（X11 アプリ）
 Status: shipped
 Archive: .project/archive/007-english-japanese-detection
-Integrated: null
+Integrated: 1c7e1be64ebfa96032a7e9a418962dc203d346b5
 
 Scope: in
 - 判別の置き場: sekkai の状態機械の側に置き、sweet-engine の `english` モジュールの判定関数（`covers_letters`・`is_known_word`・`split_words`）だけを呼ぶ。`refresh` の英単語処理は打ち間違いの補正と絡むので流用しない
@@ -264,7 +264,7 @@ Open questions
 Goal: 打鍵・確定・選び直しの入力ログをリポジトリの外の手元にだけ、記録してはいけない場面を除いて残し、設定で止められるようにし、tacitype でログから `prep`・`eval` を走らせて指標が出るようにする。
 Depends on: [M007]
 Surfaces: sekkai の入力ログ置き場（XDG_STATE_HOME の sekkai/log）, sekkai の設定ファイル config.txt, tacitype の import-log・prep・eval コマンド
-Status: pending
+Status: active
 Archive: null
 Integrated: null
 

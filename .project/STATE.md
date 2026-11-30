@@ -1,15 +1,15 @@
 ---
 pipeline: gsd-path/v2
 project: tacitype
-milestone: english-japanese-detection
-phase: shipped
+milestone: input-log-privacy
+phase: plan
                     # inspect only for brownfield; greenfield starts at define
                     # roadmap only in program flow (CHARTER.md exists)
 status: done
-branch: gsd-path/M007
+branch: gsd-path/M008
                     # the router rebinds before any next-milestone file change
                     # the bound branch is never main; ship integrates it there
-archive: .project/archive/007-english-japanese-detection
+archive: null
 integration_default: direct
 integration: direct
 integration_source: default
@@ -147,3 +147,9 @@ it on completion. If this file and the artifacts disagree, the artifacts win
 - 2026-11-29 — ship — build done; final review pending
 - 2026-11-29 — ship — final gate passed; shipping approval pending
 - 2026-11-30 — shipped — archive preflight passed; shipment recorded
+- 2026-11-30 — inspect — next milestone M008 input-log-privacy bound at base 1c7e1be64ebfa96032a7e9a418962dc203d346b5; previous M007 ship 802bcca8de40aeb844726f27b8958a7db247ff65 integrated 1c7e1be64ebfa96032a7e9a418962dc203d346b5 archive .project/archive/007-english-japanese-detection branch gsd-path/M007
+- 2026-11-30 — inspect — inspection artifacts passed
+- 2026-11-30 — define — define started (milestone + brownfield)
+- 2026-11-30 — define — milestone intent approved
+- 2026-11-30 — plan — planning started
+- 2026-11-30 — plan — plan approved
