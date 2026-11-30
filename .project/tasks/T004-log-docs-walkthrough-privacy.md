@@ -3,9 +3,10 @@ id: T004
 title: sekkai の README と手順書に入力ログの置き場・形式・止め方・消し方と手で見る確認を書き、秘匿検査で書き先と読み戻しの口を確かめる
 wave: 1
 deps: [T001, T003]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T004
+base: dcf0c8b52dad2e4acfdc16c80d671d55b3c42caa
+member_base: b9d48f502d2f101a5ad125680e1ce85e3c3e3039
 worktree: null
 task_branch: null
 repo: sekkai
@@ -140,3 +141,28 @@ Heavy: no
 ## Log
 
 - 2026-11-30 — created by planner
+- 2026-11-30 — build_T004: README.md: 対象・現在の状態に入力ログを足し「まだできないもの」から外した。config.txt の key の一覧に 5 つの key を足した（「読むだけで、書きません」は残す）。新しい節「## 入力ログ」（置き場・0700/0600・日ごとの YYYY-MM-DD.jsonl・地方時・UTC ミリ秒・警告、1 行の形の表と作った中立の文「雨が降る」の例、keys が近似であること、英語は既定で文字数だけ、記録しない場面 (1)〜(5) と config.rs の実際の DEFAULT_LOG_EXCLUDE 全体（rxvt・terminology・contour・blackbox・ptyxis・keepass2・kwalletmanager・proton-pass などを含む）、key の表、止め方、rm の消し方、送らない・入れない・読み戻さない・import-log が読む）。docs/walkthrough.md: 「## 入力ログ」（N8 の文、ログの中身を貼らない注意、fcitx5 の再起動の行、置き場の見方 ls -ld/stat/wc -l/jq -r .kind で件数だけ、確認に使う文の表）と 3 小節（GNOME Text Editor の記録の確認、記録しない場面＝Firefox のパスワード欄・Alacritty・XIM xterm と OnTheSpot の行・D-Bus で確かめる場面の名指し、config.txt の log＝off/on/true/false/maybe と log_exclude の見え方）。「## 機械で確かめる部分」に入力ログの D-Bus の場面（L1〜L7）と N8 の文、「## 記録欄」に書式「### YYYY-MM-DD 入力ログ <場面>」（件数・権限・差だけ）を足した。既存の見出しは変えていない。scripts/check-privacy.sh: 検査 3 に (a)〜(d)（注釈 sekkai M008 SC5・N1・N2）。scripts/tests/check-privacy-test.sh: 落ちる 5 場合とコメントの行の場合（.rs と Cargo.toml の # 行）を足した。
+- 2026-11-30 — Verify (task command, run in the sidecar): exit 0. check-privacy（generated）すべて ok（新しい 4 行を含む）、check-privacy-test 39 件すべて期待どおり。Log at scratchpad t004-verify.log.
+- 2026-11-30 — orchestrator Verify (isolate gsd-path-task/tacitype-T004): pass, exit 0; output tail:
+  ```
+  check-privacy-test: ok   許可リストに理由の空の行を足す（exit 1、NG deps: 許可リスト）
+  check-privacy-test: ok   tsv の許可リストに * の行を足す（exit 1、NG index: 許可リスト）
+  check-privacy-test: 39 件すべて期待どおり
+  warning: Git tree '/home/yuta/.gsd-path/projects/a08b743307a27dfd7f20d22233e2430a7a81b6e4621beb8bb1a4cbd98a4826f7/2504cf4fb31c720d4c298ed35c5be8a3cf1c9b287a8194c58b8b9035813deac4/task/tacitype-T004' is dirty
+  check-privacy: ok tree: git status --untracked-files=all に生成物・辞書・モデルのパスはない（CHECK_PRIVACY_SCOPE=generated）
+  check-privacy: ok index: git ls-files に *.dict *.dic *.safetensors *.swz *.gguf *.jsonl *.log はない
+  check-privacy: ok index: 追跡している *.tsv は名指しした同梱データと許可リストだけ
+  check-privacy: ok index: 範囲外のクレート・android/・macos/・simeji・reports.rs・更新確認・旧 Session のパスに追跡ファイルはない
+  check-privacy: ok code: crates/ のソースに curl・simeji・std::net・ソケット・HTTP クライアント・surrounding text の語はない
+  check-privacy: ok code: crates/ のソースの Command::new は許可（0 件）の外にない
+  check-privacy: ok code: fcitx5 クレート・状態機械・規則のクレートに ZenzReranker・with_reranker・with_history・with_user_dict・correct_with_gain・note_typed_word・UndoCommit・ファイルへの書き込みの API の参照はない
+  check-privacy: ok code: crates/log/src でファイルやディレクトリを作る・書く・権限を変える API は crates/log/src/writer.rs の中だけ
+  check-privacy: ok code: crates/log/src で環境変数を読むのは crates/log/src/paths.rs の XDG_STATE_HOME と HOME だけ（書き先は $XDG_STATE_HOME か $HOME/.local/state の下）
+  check-privacy: ok code: fcitx5 クレート・状態機械・規則のクレートに parse_line・Writer::at(・serde_json の読む関数の参照はない
+  check-privacy: ok code: crates/input/Cargo.toml と crates/rule/Cargo.toml は sekkai-log に依存しない
+  check-privacy: ok code: crates/ のソースに窓を作る API（GTK・Qt・Wayland の surface・layer shell・xcb・Xlib）はない
+  check-privacy: ok code: crates/fcitx5/cpp の候補は CommonCandidateList だけを通り、ほかの候補の列と fcitx::UserInterface の継承はない
+  check-privacy: ok crates: 依存の木に reqwest・ureq・hyper・curl・isahc・eframe はない
+  check-privacy: ok deps: 依存のソースの外部コマンド・通信・動的ロードの箇所は許可リストと一致（7 件）
+  check-privacy: すべて ok
+  ```
