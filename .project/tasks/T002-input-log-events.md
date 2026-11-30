@@ -3,9 +3,10 @@ id: T002
 title: 状態機械が流した文節（打鍵つきの piece）・選び直し・編集モードの出入り・素通りの BackSpace・区切りを起きた順の事象として渡す
 wave: 1
 deps: []
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T002
+base: 76438476266179833ec94e70979ffd24ba70ebe4
+member_base: bd24d274713f623d7829196019eecdefc63da3f9
 worktree: null
 task_branch: null
 repo: sekkai
@@ -107,3 +108,28 @@ Heavy: no
 ## Log
 
 - 2026-11-30 — created by planner
+- 2026-11-30 — build_T002: added `crates/input/src/log.rs` (`LogEvent`, `FlushPiece`, `FlushTrigger`, `BoundaryCause`, re-exported at the crate root) and `InputMachine::take_log_events`. In `lib.rs`, every flush now builds its text as units (`text_units`, which replaces `text_of`/`prefix_text`; the joined text is unchanged). The units are grouped into pieces at judged-segment ends and English-word edges that have a clean keystroke cut (`key_marks`/`key_at`). The last piece ends at the cut that `drop_reading_prefix` uses, now shared through `drop_cut`/`drop_ke`. Triggers are passed down from the callers. `commit_all` is split into `commit_with` plus a boundary, so a moving key (and Left past the start in edit mode) emits only `Boundary(Move)`. Added the EditEnter/EditEnd/EditCancel/PassBackspace/Reselect events. `InputConfig`, `JudgeTicket`, `Cargo.toml` and the existing tests are unchanged. One choice the contract leaves open: a both-ways word flushed as its spelling has the U+3000 keystroke after it in its `keys`; the space appears in its surface as U+0020.
+- 2026-11-30 — Verify (task command, run in the sidecar): exit 0. All 24 `sekkai-input` test binaries pass, including `log_events` (17 tests), and `check-privacy: すべて ok`. `crates/rule`, `crates/engine` and `crates/zenz` have no diff.
+- 2026-11-30 — orchestrator Verify (isolate gsd-path-task/tacitype-T002): pass, exit 0; output tail:
+  ```
+   --> crates/engine/src/special.rs:5:15
+    |
+  5 | pub(crate) fn bracket_candidate(reading: &str) -> Option<&'static str> {
+    |               ^^^^^^^^^^^^^^^^^
+  
+  warning: `sweet-engine` (lib) generated 11 warnings
+      Finished `release` profile [optimized + debuginfo] target(s) in 0.01s
+       Running tests/log_events.rs (target/release/deps/log_events-099014396d2bb5d2)
+  check-privacy: ok tree: git status --untracked-files=all に生成物・辞書・モデルのパスはない（CHECK_PRIVACY_SCOPE=generated）
+  check-privacy: ok index: git ls-files に *.dict *.dic *.safetensors *.swz *.gguf *.jsonl *.log はない
+  check-privacy: ok index: 追跡している *.tsv は名指しした同梱データと許可リストだけ
+  check-privacy: ok index: 範囲外のクレート・android/・macos/・simeji・reports.rs・更新確認・旧 Session のパスに追跡ファイルはない
+  check-privacy: ok code: crates/ のソースに curl・simeji・std::net・ソケット・HTTP クライアント・surrounding text の語はない
+  check-privacy: ok code: crates/ のソースの Command::new は許可（0 件）の外にない
+  check-privacy: ok code: fcitx5 クレート・状態機械・規則のクレートに ZenzReranker・with_reranker・with_history・with_user_dict・correct_with_gain・note_typed_word・UndoCommit・ファイルへの書き込みの API の参照はない
+  check-privacy: ok code: crates/ のソースに窓を作る API（GTK・Qt・Wayland の surface・layer shell・xcb・Xlib）はない
+  check-privacy: ok code: crates/fcitx5/cpp の候補は CommonCandidateList だけを通り、ほかの候補の列と fcitx::UserInterface の継承はない
+  check-privacy: ok crates: 依存の木に reqwest・ureq・hyper・curl・isahc・eframe はない
+  check-privacy: ok deps: 依存のソースの外部コマンド・通信・動的ロードの箇所は許可リストと一致（7 件）
+  check-privacy: すべて ok
+  ```
