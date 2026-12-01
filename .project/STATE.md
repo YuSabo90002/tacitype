@@ -2,14 +2,14 @@
 pipeline: gsd-path/v2
 project: tacitype
 milestone: input-log-privacy
-phase: ship
+phase: shipped
                     # inspect only for brownfield; greenfield starts at define
                     # roadmap only in program flow (CHARTER.md exists)
-status: active
+status: done
 branch: gsd-path/M008
                     # the router rebinds before any next-milestone file change
                     # the bound branch is never main; ship integrates it there
-archive: null
+archive: .project/archive/008-input-log-privacy
 integration_default: direct
 integration: direct
 integration_source: default
@@ -156,3 +156,5 @@ it on completion. If this file and the artifacts disagree, the artifacts win
 - 2026-11-30 — build — build started
 - 2026-11-30 — build — U1 published: sekkai bound branch gsd-path/tacitype-M008 pushed once to origin at e7243092453fb2824968caac47c256c3d3b61d1e after user approval ("このまま push する"); T005 pins this rev
 - 2026-11-30 — ship — build done; final review pending
+- 2026-12-02 — ship — final gate passed; shipping approval pending
+- 2026-12-02 — shipped — archive preflight passed; shipment recorded

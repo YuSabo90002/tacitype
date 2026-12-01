@@ -264,8 +264,8 @@ Open questions
 Goal: 打鍵・確定・選び直しの入力ログをリポジトリの外の手元にだけ、記録してはいけない場面を除いて残し、設定で止められるようにし、tacitype でログから `prep`・`eval` を走らせて指標が出るようにする。
 Depends on: [M007]
 Surfaces: sekkai の入力ログ置き場（XDG_STATE_HOME の sekkai/log）, sekkai の設定ファイル config.txt, tacitype の import-log・prep・eval コマンド
-Status: active
-Archive: null
+Status: shipped
+Archive: .project/archive/008-input-log-privacy
 Integrated: null
 
 Scope: in
