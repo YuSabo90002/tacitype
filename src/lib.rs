@@ -9,4 +9,5 @@ pub mod align;
 pub mod sim;
 pub mod eval;
 pub mod learn;
+pub mod import_log;
 pub mod output;

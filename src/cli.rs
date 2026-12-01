@@ -21,6 +21,8 @@ pub enum Command {
     Eval(EvalArgs),
     /// 履歴学習（前半で学び、後半で効果を測る）
     Learn(LearnArgs),
+    /// sekkai の入力ログを確定文字列のテキストと代理指標にする（書き出し先はリポジトリの外）
+    ImportLog(ImportLogArgs),
 }
 
 #[derive(clap::Args, Debug)]
@@ -113,6 +115,16 @@ pub struct EvalArgs {
     /// 比較の掃引（保留数・読点・右の文脈・閾値）と下書きのみの区切りに使う文数の上限（採用後の文の先頭から。主設定は常に全文）
     #[arg(long, default_value_t = 500, value_parser = clap::value_parser!(u64).range(1..))]
     pub sweep_limit: u64,
+}
+
+#[derive(clap::Args, Debug)]
+pub struct ImportLogArgs {
+    /// sekkai の入力ログ置き場（省略時は $XDG_STATE_HOME/sekkai/log、なければ $HOME/.local/state/sekkai/log）
+    #[arg(long)]
+    pub log_dir: Option<std::path::PathBuf>,
+    /// log.txt と import-summary.json の書き出し先（省略時は ${TACITYPE_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/tacitype}/log。git のリポジトリの中は拒む）
+    #[arg(long)]
+    pub out: Option<std::path::PathBuf>,
 }
 
 #[derive(clap::Args, Debug)]

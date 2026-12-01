@@ -1,0 +1,128 @@
+{
+  "canonical_project_dir": ".project",
+  "command": "verify-landed",
+  "head": "3f947be51055c0218f61dee1995c6221c93b0932",
+  "project_dir": ".project",
+  "tasks": [
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M008",
+        "candidates": [
+          {
+            "base": "76438476266179833ec94e70979ffd24ba70ebe4",
+            "commit": "4b5ca7dcce6f1cba5b2d62ff7c28054178c732d3",
+            "valid": true
+          }
+        ],
+        "head": "3f947be51055c0218f61dee1995c6221c93b0932",
+        "subject": "T001: \u30ed\u30b0\u306e\u30af\u30ec\u30fc\u30c8 sekkai-log \u3092\u4f5c\u308a\u3001\u8a18\u9332\u306e\u578b\u30fb\u7f6e\u304d\u5834\u306e\u89e3\u6c7a\u30fb0700/0600 \u306e\u66f8\u304d\u8fbc\u307f\u30fb\u8aad\u307f\u623b\u3057\u306e\u53e3\u3092\u5165\u308c\u308b"
+      },
+      "landed_commit": "4b5ca7dcce6f1cba5b2d62ff7c28054178c732d3",
+      "reasons": [],
+      "task": {
+        "base": "76438476266179833ec94e70979ffd24ba70ebe4",
+        "id": "T001",
+        "status": "done",
+        "task_file": ".project/tasks/T001-log-crate-records-writer.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M008",
+        "candidates": [
+          {
+            "base": "76438476266179833ec94e70979ffd24ba70ebe4",
+            "commit": "5cab3dec8a1a0e0a7a03688a372f112307d6b660",
+            "valid": true
+          }
+        ],
+        "head": "3f947be51055c0218f61dee1995c6221c93b0932",
+        "subject": "T002: \u72b6\u614b\u6a5f\u68b0\u304c\u6d41\u3057\u305f\u6587\u7bc0\uff08\u6253\u9375\u3064\u304d\u306e piece\uff09\u30fb\u9078\u3073\u76f4\u3057\u30fb\u7de8\u96c6\u30e2\u30fc\u30c9\u306e\u51fa\u5165\u308a\u30fb\u7d20\u901a\u308a\u306e BackSpace\u30fb\u533a\u5207\u308a\u3092\u8d77\u304d\u305f\u9806\u306e\u4e8b\u8c61\u3068\u3057\u3066\u6e21\u3059"
+      },
+      "landed_commit": "5cab3dec8a1a0e0a7a03688a372f112307d6b660",
+      "reasons": [],
+      "task": {
+        "base": "76438476266179833ec94e70979ffd24ba70ebe4",
+        "id": "T002",
+        "status": "done",
+        "task_file": ".project/tasks/T002-input-log-events.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M008",
+        "candidates": [
+          {
+            "base": "b68f570129c8ea140a4d6110c078d02174396779",
+            "commit": "c862084271c2011e4b738fd12217015800d5e866",
+            "valid": true
+          }
+        ],
+        "head": "3f947be51055c0218f61dee1995c6221c93b0932",
+        "subject": "T003: fcitx5 \u306e\u30a2\u30c9\u30aa\u30f3\u304b\u3089\u30a2\u30d7\u30ea\u540d\u30fb\u30d5\u30ed\u30f3\u30c8\u30a8\u30f3\u30c9\u30fb\u6b04\u306e\u7a2e\u985e\u30fb\u30d5\u30a9\u30fc\u30ab\u30b9\u306e\u5207\u308c\u76ee\u3092\u53d7\u3051\u53d6\u308a\u3001\u8a18\u9332\u306e\u53ef\u5426\u3092\u6c7a\u3081\u3066\u72b6\u614b\u6a5f\u68b0\u306e\u4e8b\u8c61\u3092 sekkai-log \u3067\u66f8\u304f"
+      },
+      "landed_commit": "c862084271c2011e4b738fd12217015800d5e866",
+      "reasons": [],
+      "task": {
+        "base": "b68f570129c8ea140a4d6110c078d02174396779",
+        "id": "T003",
+        "status": "done",
+        "task_file": ".project/tasks/T003-fcitx5-log-gate-recorder.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M008",
+        "candidates": [
+          {
+            "base": "dcf0c8b52dad2e4acfdc16c80d671d55b3c42caa",
+            "commit": "5a12036cc5c732f39b362cdb0a152339d5414d2c",
+            "valid": true
+          }
+        ],
+        "head": "3f947be51055c0218f61dee1995c6221c93b0932",
+        "subject": "T004: sekkai \u306e README \u3068\u624b\u9806\u66f8\u306b\u5165\u529b\u30ed\u30b0\u306e\u7f6e\u304d\u5834\u30fb\u5f62\u5f0f\u30fb\u6b62\u3081\u65b9\u30fb\u6d88\u3057\u65b9\u3068\u624b\u3067\u898b\u308b\u78ba\u8a8d\u3092\u66f8\u304d\u3001\u79d8\u533f\u691c\u67fb\u3067\u66f8\u304d\u5148\u3068\u8aad\u307f\u623b\u3057\u306e\u53e3\u3092\u78ba\u304b\u3081\u308b"
+      },
+      "landed_commit": "5a12036cc5c732f39b362cdb0a152339d5414d2c",
+      "reasons": [],
+      "task": {
+        "base": "dcf0c8b52dad2e4acfdc16c80d671d55b3c42caa",
+        "id": "T004",
+        "status": "done",
+        "task_file": ".project/tasks/T004-log-docs-walkthrough-privacy.md"
+      }
+    },
+    {
+      "classification": "proven-landed",
+      "command": "reconcile",
+      "history": {
+        "branch": "gsd-path/M008",
+        "candidates": [
+          {
+            "base": "1df3969724f00c08c4f31844fedf7de1cb46928f",
+            "commit": "c2146394068873059ce9f1b142f49c246fad4808",
+            "valid": true
+          }
+        ],
+        "head": "3f947be51055c0218f61dee1995c6221c93b0932",
+        "subject": "T005: \u516c\u958b\u3057\u305f sekkai \u306e rev \u306b 4 \u30af\u30ec\u30fc\u30c8\u3092\u56fa\u5b9a\u3057\u3001tacitype import-log \u3067\u30ed\u30b0\u3092\u30ea\u30dd\u30b8\u30c8\u30ea\u306e\u5916\u306e\u30c6\u30ad\u30b9\u30c8\u3068\u4ee3\u7406\u6307\u6a19\u306b\u3057\u3066 prep\u30fbeval \u306b\u6e21\u3059"
+      },
+      "landed_commit": "c2146394068873059ce9f1b142f49c246fad4808",
+      "reasons": [],
+      "task": {
+        "base": "1df3969724f00c08c4f31844fedf7de1cb46928f",
+        "id": "T005",
+        "status": "done",
+        "task_file": ".project/tasks/T005-import-log-rev-pin.md"
+      }
+    }
+  ]
+}

@@ -7,7 +7,9 @@
 # right-reading selection, flush records, the gold-boundary approximation, and the
 # sweet-zenz 40-char left-context limit, docs audit #11/#12 in README, and the M003 items of
 # docs/public-corpus.md), and the sekkai M005 items (sweet-engine/sweet-zenz from the sekkai fork,
-# --counting/--punct, hold 1..=4, docs audit #10 sample run times). It also fails when stale text that the docs audit
+# --counting/--punct, hold 1..=4, docs audit #10 sample run times), and the sekkai M008 items
+# (the tacitype import-log section: its --out rules, the proxy metric, the bias note, the
+# log example, and docs audit #1 on the index check's *.log and *.tsv rules). It also fails when stale text that the docs audit
 # ruled wrong is still present (checked only in the file it was found in). Exits 1 if
 # any check fails.
 #
@@ -42,7 +44,7 @@ reject() { # reject FILE LABEL FIXED-STRING — the stale text must not be in FI
 # --- README: how to run ---------------------------------------------------------
 need "$README" "devShell" "nix develop"
 need "$README" "取得手順" "scripts/fetch-assets.sh"
-for cmd in bench prep sim eval learn; do
+for cmd in bench prep sim eval learn import-log; do
   need "$README" "コマンド $cmd" "tacitype $cmd"
 done
 need "$README" "サンプル実行ブロックの始まり" "<!-- sample-run:begin -->"
@@ -90,7 +92,8 @@ reject "$README" "見込みだけのメモリ（#12）" "メモリ約 1 GB"
 need "$README" "依存の出どころ（sekkai M005）" "\`aff073b\` を取り込んだフォーク）の"
 need "$README" "sekkai の共有クレート（sekkai M005）" "sekkai の共有クレート \`sekkai-rule\`"
 need "$README" "sweet-dictc の出どころ（sekkai M005）" "\`sweet-dictc\` は今までどおり sweet-ime \`aff073b\` から作る"
-need "$README" "sekkai の rev（sekkai M005）" "dfb66bd871aa767620ce422e3573b4bc5e11c463"
+need "$README" "sekkai の rev（sekkai M008）" "e7243092453fb2824968caac47c256c3d3b61d1e"
+reject "$README" "古い sekkai の rev（sekkai M008）" "dfb66bd871aa767620ce422e3573b4bc5e11c463"
 reject "$README" "古いフォークの記述（sekkai M005）" "フォークせず"
 need "$README" "数え方の CLI（sekkai M005 SC2）" "--counting gold|eng|stable:K"
 need "$README" "句読点の扱いの CLI（sekkai M005 SC7）" "--punct attach|count"
@@ -102,6 +105,18 @@ need "$README" "samples の eval の文節単位の目安（#10）" "文節単�
 reject "$README" "古い文節単位の目安（#10）" "1 分前後"
 reject "$README" "古い打鍵単位の目安（#10）" "xsmall で 2〜3 分"
 need "$README" "stable:K は IME の近似（sekkai M005 N2）" "tacitype の \`stable:K\` は IME の数え方の近似"
+
+# --- README: sekkai M008 (import-log, docs audit #1) -----------------------------
+need "$README" "import-log の節（sekkai M008 SC4）" "### \`tacitype import-log\`"
+need "$README" "import-log の書き先（sekkai M008 E17）" "--out \"\$L\""
+need "$README" "リポジトリの中の --out を拒む（sekkai M008 E17）" "リポジトリの中の \`--out\` は拒む"
+need "$README" "代理指標（sekkai M008 E14）" "**代理指標**"
+need "$README" "一部消された（sekkai M008 E14）" "一部消された"
+need "$README" "偏りの注意（sekkai M008 E15）" "最終文字列を正解にすると、気づかれずに流れた誤確定が正解に混ざり、誤確定率は楽観側に偏る"
+need "$README" "E5 の理由（sekkai M008 E15）" "ideographic_space"
+need "$README" "ログの例（sekkai M008）" "ログの例"
+need "$README" "index の *.log の拒否（docs audit #1）" "ログ（\`*.log\`。許可リストでも許可できない）"
+need "$README" "index の *.tsv の許可リスト（docs audit #1）" "許可リスト外の \`*.tsv\` を追跡していれば落ちる"
 
 # --- docs/public-corpus.md: M003 (right-reading subset, gold-boundary approximation) ----
 CORPUS="$REPO/docs/public-corpus.md"

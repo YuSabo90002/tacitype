@@ -128,7 +128,10 @@ scripts/check-privacy.sh
 
 1. `tree` — 作業ツリー: `git status --porcelain` が空。
 2. `index` — `git ls-files` に辞書・モデル・コーパスの派生物（`*.dict`・`*.dic`・`*.safetensors`・`*.swz`・`*.gguf`・`*.jsonl`）・
-   `assets/`・`out/` のファイルがない（自作の `samples/` は追跡してよい）。
+   ログ（`*.log`。許可リストでも許可できない）・`assets/`・`out/` のファイルがない（自作の `samples/` は追跡してよい）。
+   追跡してよい `*.tsv` は、`scripts/privacy-tsv-allowlist.tsv` に 1 行 1 ファイルで名指ししたもの（と 2 つの許可リスト
+   `scripts/privacy-tsv-allowlist.tsv`・`scripts/privacy-allowlist.tsv` 自身）だけで、許可リスト外の `*.tsv` を追跡していれば落ちる。
+   名指ししたのに追跡していない行も落ちる。
 3. `code` — 実行コード（`src/`・`examples/`）に `std::net`・`TcpStream`・`UdpSocket`・HTTP クライアント
    （reqwest・ureq・hyper・isahc）・`Command::new` がなく、`Session`・`simeji` の参照もない（`//` で始まるコメント行は数えない）。
 4. `crates` — `cargo tree --locked -e normal` にネットワーク系のクレート（reqwest・ureq・hyper・curl・isahc）がない。
@@ -269,6 +272,66 @@ target/release/tacitype learn [--corpus out/prep/corpus.jsonl] [--config config/
 列は `metrics.csv` と同じで、打鍵単位なら打鍵の列を含む）と
 `sets.json`（分割位置・件数・危険語・即決定語）を書く。
 
+### `tacitype import-log` — sekkai の入力ログを確定文字列のテキストと代理指標にする
+
+```bash
+target/release/tacitype import-log [--log-dir DIR] [--out DIR]
+```
+
+sekkai が手元に残す入力ログ（JSON Lines、日ごとの `YYYY-MM-DD.jsonl`）を読み、入力コンテキストの区切りを段落の切れ目にした
+確定文字列のテキスト `log.txt` と要約 `import-summary.json` を書く。`log.txt` はそのまま `prep` に渡せる。
+記録の型は sekkai の `sekkai-log` クレート（Cargo.toml で sekkai の rev に固定）から読む。
+
+- **既定の読み先**: `--log-dir` を省くと `$XDG_STATE_HOME/sekkai/log`（`XDG_STATE_HOME` が絶対パスのとき）、そうでなければ
+  `$HOME/.local/state/sekkai/log`。直下の `*.jsonl` をファイル名の順に読む。
+- **既定の書き先**: `--out` を省くと `${TACITYPE_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/tacitype}/log`（空の値はないものとみなす。
+  `scripts/fetch-assets.sh` と同じ規則）。つまり通常は `~/.cache/tacitype/log/` の下で、リポジトリの外。
+- **リポジトリの中の `--out` は拒む**: `--out` がそれ自身かどこかの祖先に `.git` を持つ場所（git のリポジトリの中。相対パスは
+  今の作業ディレクトリに対して見る）なら、何も作らずに終了コード 2 で止まる。
+- **何も書かないとき**: ログ置き場がない、`*.jsonl` がない、または文字を作る流し（`surface` が null でない `flush`）が 1 つもない
+  （区切り・BackSpace・文字数だけの英語だけ）ときは、理由を 1 行出して終了コード 1 で止まり、テキストを書かない。
+- **読めない行**: 途中で切れた行（書きかけで落ちたとき）・JSON でない行・版の違う行は飛ばして、`飛ばした行` に数える。
+- **段落の作り方**: 入力コンテキスト（`ctx`）ごとに、`flush` の `surface` を行の順につなぐ。`boundary`（フォーカス・Enter・
+  移動キー・クリックなどの区切り）で段落を閉じる。文字数だけの英語の `flush`（`surface` が null）の所でも段落を閉じ、前後の
+  日本語をつなげない。流した後の素通りの `backspace` は、その段落の末尾を 1 文字消す（段落の先頭より前は消さない）。
+  段落の中の改行も段落の切れ目。段落は、その段落の最初の事象が読まれた順に 1 行ずつ書く。表記は正規化しない（`prep` が NFC にする）。
+- **代理指標**: 正解なしで数える「流した直後（その文節を流した後、同じ入力コンテキストに別の事象が入る前）に素通りの BackSpace で
+  消された文節の割合」。直後の BackSpace の回数が文節の文字数以上なら「消された」、1 以上で文字数未満なら「一部消された」として、
+  件数と割合（分母は流した文節すべて。文字数だけの英語も含む）を両方出す。
+- **E5 の件数**: `log.txt` の各行を NFC にして `prep` と同じ規則で文に分け、E5 で落ちる文（かな・漢字・長音符・々・和文の句読点と
+  括弧類以外を含む文）の数を理由ごとに全部出す: `latin_digit`（ASCII と全角の英字・数字）、`ascii_space`（半角空白）、
+  `ideographic_space`（全角空白 U+3000。sekkai の Space が入れる）、`symbol`（それ以外。`，`・`．`・`〜`・`：`・ASCII の記号など）。
+  1 つの文は含む理由のそれぞれに 1 回ずつ数え、0 件の理由も 0 と出す。これは `prep` と同じ規則での予測で、`prep` の実際の除外
+  （`no_reading` など）は `prep` の要約（`*.summary.json`）を見る。
+- **偏りの注意**: 最終文字列を正解にすると、気づかれずに流れた誤確定が正解に混ざり、誤確定率は楽観側に偏る。英字・数字・空白・記号を含む文は E5 で落ちる
+  （この注意は標準出力と `import-summary.json` の `bias_note` にも出る）。
+- 標準出力には件数だけを出し、ログの中身（文字列）は出さない。`import-summary.json` のキーは `files`・`lines`・`skipped_lines`・
+  `paragraphs`・`flushes`・`erased`・`partly_erased`・`erased_rate`・`partly_erased_rate`・`english_length_only`・`e5_sentences`・
+  `e5_dropped`・`e5_by_reason`・`bias_note`。
+
+手順（`prep`・`eval` にもリポジトリの外の `--out` を渡す。リポジトリの直下で実行する）:
+
+```bash
+L="${XDG_CACHE_HOME:-$HOME/.cache}/tacitype/log"
+target/release/tacitype import-log --out "$L"
+target/release/tacitype prep "$L/log.txt" --out "$L/prep/corpus.jsonl"
+target/release/tacitype eval --corpus "$L/prep/corpus.jsonl" --out "$L/eval"
+```
+
+ログの例（作った中立の文。1 行が 1 つの記録で、英語の語は既定で文字数だけが残る）:
+
+```json
+{"v":1,"t":1796040000000,"ctx":1796000000000001,"kind":"flush","surface":"今日は","reading":"きょうは","keys":"kyouha","chars":3,"english":false,"forced":false,"trigger":"judgment"}
+{"v":1,"t":1796040000500,"ctx":1796000000000001,"kind":"flush","surface":null,"reading":null,"keys":null,"chars":5,"english":true,"forced":false,"trigger":"english_space"}
+{"v":1,"t":1796040001000,"ctx":1796000000000001,"kind":"flush","surface":"晴れです。","reading":"はれです。","keys":"haredesu.","chars":5,"english":false,"forced":false,"trigger":"period"}
+{"v":1,"t":1796040001500,"ctx":1796000000000001,"kind":"backspace"}
+{"v":1,"t":1796040002000,"ctx":1796000000000001,"kind":"boundary","cause":"enter"}
+{"v":1,"t":1796040003000,"ctx":1796000000000001,"kind":"flush","surface":"明日も","reading":"あしたも","keys":"asitamo","chars":3,"english":false,"forced":false,"trigger":"judgment"}
+```
+
+この例からは `今日は`・`晴れです`（`backspace` が `。` を消す）・`明日も` の 3 行ができる。ログの置き場・形式・止め方（config.txt の
+`log = off`）・消し方は sekkai の README にある。
+
 ## 設定と既定値
 
 設定ファイルは `config/default.toml`（進め方 `step`（`"keystroke"` が既定、`"bunsetsu"` で M001 の文節単位）、規則 `rule`、
@@ -354,8 +417,8 @@ target/release/tacitype eval --corpus "$DIR/prep/corpus.jsonl" --step bunsetsu -
 ## 通信について
 
 通信するのは `scripts/fetch-assets.sh`・`scripts/fetch-tatoeba.sh`（と cargo による依存の取得）だけで、
-`prep`・`sim`・`eval`・`learn`・`bench` の実行コードは HTTP クライアント、ソケット、外部コマンドの呼び出しを使わない。
-依存の sweet-engine（sekkai `dfb66bd`）には `simeji.rs`（外部の curl コマンドで Simeji のクラウドに問い合わせる経路）も
+`prep`・`sim`・`eval`・`learn`・`bench`・`import-log` の実行コードは HTTP クライアント、ソケット、外部コマンドの呼び出しを使わない。
+依存の sweet-engine（sekkai `e724309`）には `simeji.rs`（外部の curl コマンドで Simeji のクラウドに問い合わせる経路）も
 `Session` もない（取り込み元の sweet-ime `aff073b` にはあった）。tacitype は `Converter`・`Dictionary`・`Zenz` を直接呼ぶ。
 
 `scripts/check-privacy.sh` が確かめるのは、上の「実コーパスで動かす」の検査 1〜5 の範囲に限る。検査 3 が `src/`・`examples/` に
@@ -392,7 +455,7 @@ tacitype 自体のコードは MIT（`Cargo.toml`）。辞書とモデルはリ�
 
 | 名前 | 版（固定） | ライセンス | 出典 |
 |------|-----------|-----------|------|
-| sekkai（`sekkai-rule`・`sweet-engine`・`sweet-zenz`。sweet-ime `aff073b` を取り込んだフォーク） | rev `dfb66bd871aa767620ce422e3573b4bc5e11c463` | MIT | https://github.com/YuSabo90002/sekkai |
+| sekkai（`sekkai-rule`・`sweet-engine`・`sweet-zenz`・`sekkai-log`。sweet-ime `aff073b` を取り込んだフォーク） | rev `e7243092453fb2824968caac47c256c3d3b61d1e` | MIT | https://github.com/YuSabo90002/sekkai |
 | sweet-ime（`sweet-dictc`、sekkai の取り込み元） | commit `aff073b69154d25b11965e54181141508e1abb9c`（v0.8.6） | MIT | https://github.com/frost-1256/sweet-ime |
 | Mozc OSS 辞書（`src/data/dictionary_oss`） | rev `1527a4cd1217cec4611cd4bc8d46f8c66ea79e6a`（sweet-ime README の指定） | `dictionary_oss/README.txt` の条件。IPAdic（mecab-ipadic-2.7.0-20070801）のライセンスと沖縄辞書のライセンスを含む | https://github.com/google/mozc |
 | SudachiDict（raw 語彙 small・core・notcore、解析辞書 core） | 20261015 | Apache-2.0 | https://github.com/WorksApplications/SudachiDict |
