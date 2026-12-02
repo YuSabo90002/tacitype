@@ -1191,9 +1191,15 @@ pub struct Overrides {
     pub right_reading: Option<RightReading>,
     pub counting: Option<Counting>,
     pub punct: Option<Punct>,
+    /// `decision.threshold_nats` (eval only; finite and non-negative).
+    pub threshold_nats: Option<f64>,
+    /// `decision.hold` (eval only; 1..=4 by sekkai-rule `check_hold`). Wider than `u8`
+    /// so an out-of-range value from the command line reaches the range check.
+    pub hold: Option<i64>,
 }
 
-/// Loads `config` and applies `o`. A counting other than gold with `step = "bunsetsu"`
+/// Loads `config` and applies `o`. An out-of-range `threshold_nats` or `hold` from `o`
+/// is a [`UsageError`] (exit code 2). A counting other than gold with `step = "bunsetsu"`
 /// or `rule = "m002"` is a [`UsageError`] (exit code 2) when the counting, the step or
 /// the rule came from the command line (sekkai M005 E2); the caller checks this before
 /// anything is written.
@@ -1217,6 +1223,22 @@ pub fn load_with_overrides(config: &Path, o: &Overrides) -> anyhow::Result<SimCo
     if let Some(p) = o.punct {
         cfg.punct = p;
     }
+    if let Some(t) = o.threshold_nats {
+        if !t.is_finite() || t < 0.0 {
+            return Err(UsageError(format!("--threshold-nats {t} は 0 以上の有限の値でなければなりません")).into());
+        }
+        cfg.decision.threshold_nats = t;
+    }
+    if let Some(h) = o.hold {
+        let checked = usize::try_from(h).map_err(|_| format!("{h} は 1..=4 の外です")).and_then(|n| {
+            crate::engine::check_hold(n).map_err(|e| e.to_string())?;
+            u8::try_from(n).map_err(|_| format!("{h} は 1..=4 の外です"))
+        });
+        match checked {
+            Ok(n) => cfg.decision.hold = n,
+            Err(e) => return Err(UsageError(format!("--hold {h}: {e}")).into()),
+        }
+    }
     if let Err(e) = cfg.check_counting() {
         if o.counting.is_some() || o.step.is_some() || o.rule.is_some() {
             return Err(UsageError(e).into());
@@ -1237,6 +1259,8 @@ pub fn run_cli(args: &crate::cli::SimArgs) -> anyhow::Result<()> {
             right_reading: args.right_reading,
             counting: args.counting,
             punct: args.punct,
+            threshold_nats: None,
+            hold: None,
         },
     )?;
     install_romaji(&args.romaji)?;

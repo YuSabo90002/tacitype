@@ -3,9 +3,9 @@ id: T001
 title: eval に閾値と hold の CLI の指定を足し、誤確定率と早期確定率の Wilson 95% 区間を run.json と metrics.csv に出す
 wave: 1
 deps: []
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T001
+base: 099b55dbcd96ce07c4610dc7424cb3dd5d6473ff
 worktree: null
 task_branch: null
 files:
@@ -99,3 +99,28 @@ Heavy: yes
 ## Log
 
 - 2026-12-02 — created by planner
+- 2026-12-02 — build_T001 implemented: `EvalArgs` に `--threshold-nats <F64>`（allow_negative_numbers）・`--hold <N>`（i64 で受けて範囲検査へ）。`sim::Overrides` に `threshold_nats`・`hold` を足し、`load_with_overrides` が TOML 読み込み後に上書きし範囲外（非有限・負、check_hold 1..=4 外）を `UsageError`（終了コード 2、資産・出力の前）にする。sim の `run_cli` は None。`metrics.rs`: 両見出しの末尾に `misdecision_rate_lo95,misdecision_rate_hi95,early_commit_rate_lo95,early_commit_rate_hi95`、`metrics_csv_row` 末尾に `wilson_95` の値（丸めない、分母 0 で空欄）、`intervals`・`metrics_json`（12 キー、NaN/なしは null）・`early_wilson_line`（標準出力に 1 行追加）。eval の `run.json` に `metrics` を追加（既存キーそのまま、write_atomic のまま）。Metrics/Keystroke は不変。テスト: 新規 tests/eval_intervals.rs（a〜d と資産つき walking skeleton）、compat 2 本は fixture の見出しの列を名前で引いて全行比較（fixture 不変）、eval_keystroke_metrics の列数・接頭の比較を新しい列に合わせ、eval_metrics の `EvalArgs` リテラルに 2 項目。README の eval 節と check-docs.sh の need 5 行。src/sim/config.rs・src/learn/mod.rs は変更不要。
+- 2026-12-02 — build_T001 Verify (task の Verify そのまま、TACITYPE_ASSETS 上書きなし、fetch-assets はキャッシュから): exit 0。13 テストバイナリすべて ok（--include-ignored、資産つきを含む）、check-docs ok、check-privacy（generated）すべて ok。
+- 2026-12-02 — orchestrator Verify (sidecar gsd-path-verify/task-t001-verify): pass, exit 0; output tail:
+  ```
+       Running tests/eval_cli.rs (target/release/deps/eval_cli-278b9d4eaedb0c49)
+       Running tests/eval_intervals.rs (target/release/deps/eval_intervals-715666ae39383f33)
+       Running tests/eval_keystroke_metrics.rs (target/release/deps/eval_keystroke_metrics-096f5d5dc22c5e60)
+       Running tests/eval_metrics.rs (target/release/deps/eval_metrics-a90d4799fd651762)
+       Running tests/eval_outputs.rs (target/release/deps/eval_outputs-3cea98e65dc0c128)
+       Running tests/learn_cli.rs (target/release/deps/learn_cli-bfa7bfc1b4040a77)
+       Running tests/learn_split.rs (target/release/deps/learn_split-6d6ea466adb60951)
+       Running tests/m003_samples_values.rs (target/release/deps/m003_samples_values-fb614569b6c58d7a)
+       Running tests/sim_bunsetsu_compat.rs (target/release/deps/sim_bunsetsu_compat-e8cfe54203ee1844)
+       Running tests/sim_counting.rs (target/release/deps/sim_counting-d8d614d514ef6e25)
+       Running tests/sim_keystroke_compat.rs (target/release/deps/sim_keystroke_compat-c5b0142343aada1c)
+  check-docs: ok
+  check-privacy: ok git status --untracked-files=all に生成物・資産のパスはない（CHECK_PRIVACY_SCOPE=generated）
+  check-privacy: ok git ls-files に辞書・モデル・派生物・出力・ログのファイルはない
+  check-privacy: ok 追跡している *.tsv は名指しした同梱データと許可リストだけ
+  check-privacy: ok src/・examples/ に std::net・ソケット・HTTP クライアント・Command::new はない
+  check-privacy: ok src/・examples/ に Session・simeji の参照はない
+  check-privacy: ok 依存の木に reqwest・ureq・hyper・curl・isahc はない
+  check-privacy: ok 依存のソースの外部コマンド・通信・動的ロードの箇所は許可リストと一致（10 件）
+  check-privacy: すべて ok
+  ```

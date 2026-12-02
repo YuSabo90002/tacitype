@@ -106,6 +106,13 @@ reject "$README" "古い文節単位の目安（#10）" "1 分前後"
 reject "$README" "古い打鍵単位の目安（#10）" "xsmall で 2〜3 分"
 need "$README" "stable:K は IME の近似（sekkai M005 N2）" "tacitype の \`stable:K\` は IME の数え方の近似"
 
+# --- README: sekkai M009 (eval overrides and Wilson intervals, E2, E3) -------------
+need "$README" "閾値の上書き（sekkai M009 E3）" "--threshold-nats"
+need "$README" "hold の上書き（sekkai M009 E3）" "--hold"
+need "$README" "誤確定率の区間の列（sekkai M009 E2）" "misdecision_rate_lo95"
+need "$README" "早期確定率の区間の列（sekkai M009 E2）" "early_commit_rate_lo95"
+need "$README" "run.json の区間（sekkai M009 E2）" "misdecision_rate_wilson95"
+
 # --- README: sekkai M008 (import-log, docs audit #1) -----------------------------
 need "$README" "import-log の節（sekkai M008 SC4）" "### \`tacitype import-log\`"
 need "$README" "import-log の書き先（sekkai M008 E17）" "--out \"\$L\""

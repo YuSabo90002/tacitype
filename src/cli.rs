@@ -112,6 +112,12 @@ pub struct EvalArgs {
     /// 打鍵をかなにするローマ字表
     #[arg(long, default_value = "config/romaji.tsv")]
     pub romaji: std::path::PathBuf,
+    /// 設定ファイルの decision.threshold_nats を上書きする（0 以上の有限の値。範囲外は終了コード 2 で何も書かない）
+    #[arg(long, value_name = "F64", allow_negative_numbers = true)]
+    pub threshold_nats: Option<f64>,
+    /// 設定ファイルの decision.hold を上書きする（1..=4。範囲外は終了コード 2 で何も書かない）
+    #[arg(long, value_name = "N", allow_negative_numbers = true)]
+    pub hold: Option<i64>,
     /// 比較の掃引（保留数・読点・右の文脈・閾値）と下書きのみの区切りに使う文数の上限（採用後の文の先頭から。主設定は常に全文）
     #[arg(long, default_value_t = 500, value_parser = clap::value_parser!(u64).range(1..))]
     pub sweep_limit: u64,

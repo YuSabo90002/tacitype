@@ -10,7 +10,8 @@
 //! `--sweep-limit` sentences (all of them when the limit is not below their count):
 //! the draft-only boundary count, then — with the scoring memo on, so these runs never
 //! feed the re-evaluation p95 — the hold, comma, right-context and threshold points.
-//! The main run's `metrics.csv` and `run.json` are written last, so a run that stops
+//! `run.json` adds the main run's counts, rates and Wilson intervals under `metrics`
+//! ([`metrics::metrics_json`]). The main run's `metrics.csv` and `run.json` are written last, so a run that stops
 //! early (an error, Ctrl-C) leaves neither new file and the previous ones untouched
 //! (every file goes through [`crate::output`]). A rerun starts over.
 //! Rows follow input order (file → sentence → bunsetsu); only the time columns
@@ -185,6 +186,7 @@ pub fn run_eval<J: EvalJudge>(judge: &mut J, e: &EvalRun<'_>) -> anyhow::Result<
         obj.insert("elapsed_s".to_string(), serde_json::json!(elapsed_s));
         obj.insert("main_elapsed_s".to_string(), serde_json::json!(main_elapsed_s));
         obj.insert("sweep".to_string(), serde_json::json!({ "limit": e.sweep_limit, "sentences": sweep.len() }));
+        obj.insert("metrics".to_string(), metrics::metrics_json(&m));
     }
     output::write_atomic(&out.join("run.json"), &serde_json::to_vec_pretty(&run)?)?;
     Ok(EvalReport { metrics: m, sweep_sentences: sweep.len(), elapsed_s, main_elapsed_s })
@@ -203,6 +205,8 @@ pub fn run_cli(args: &crate::cli::EvalArgs) -> anyhow::Result<()> {
             right_reading: args.right_reading,
             counting: args.counting,
             punct: args.punct,
+            threshold_nats: args.threshold_nats,
+            hold: args.hold,
         },
     )?;
     sim::install_romaji(&args.romaji)?;

@@ -372,6 +372,8 @@ fn eval_stops_without_the_summary_and_writes_nothing() {
         right_reading: None,
         counting: None,
         punct: None,
+        threshold_nats: None,
+        hold: None,
         romaji: std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("config/romaji.tsv"),
         sweep_limit: 500,
     };
