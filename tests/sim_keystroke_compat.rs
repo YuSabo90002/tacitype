@@ -5,6 +5,8 @@
 //! `tacitype prep samples` → `tacitype eval` (keystroke steps, `--sweep-limit` 500) and
 //! the `reeval_p95_ms` values blanked (numbers and settings only). `reeval_p95_ms` is the
 //! only time column of `METRICS_HEADER_KEYSTROKE`; the `lag_keys_*` columns count keys.
+//! The columns added after M002 (the Wilson intervals of sekkai M009 E2) are not in the
+//! fixture: the output is compared on the fixture's columns, looked up by name.
 //! Needs the assets: run `scripts/fetch-assets.sh`, then
 //! `cargo test --release --test sim_keystroke_compat -- --include-ignored --test-threads=1`.
 
@@ -41,13 +43,17 @@ fn read(path: &Path) -> String {
     std::fs::read_to_string(path).unwrap_or_else(|e| panic!("{}: {e}", path.display()))
 }
 
-/// `metrics.csv` with the [`TIME_COLUMNS`] values blanked, line ends kept.
-fn metrics_without_time(path: &Path) -> String {
-    let cols: Vec<usize> = TIME_COLUMNS
-        .iter()
-        .map(|c| METRICS_HEADER_KEYSTROKE.split(',').position(|h| h == *c).unwrap())
-        .collect();
+/// `metrics.csv` reduced to the columns of `fixture_header` (looked up by name in the
+/// output's header, in the fixture's order) with the [`TIME_COLUMNS`] values blanked,
+/// line ends kept.
+fn metrics_without_time(path: &Path, fixture_header: &str) -> String {
     let text = read(path);
+    let header: Vec<&str> = text.lines().next().expect("metrics.csv header").split(',').collect();
+    let pick: Vec<usize> = fixture_header
+        .split(',')
+        .map(|c| header.iter().position(|h| h == &c).unwrap_or_else(|| panic!("no column {c} in {header:?}")))
+        .collect();
+    let time: Vec<usize> = TIME_COLUMNS.iter().map(|c| header.iter().position(|h| h == c).unwrap()).collect();
     let mut out = String::new();
     for l in text.split_inclusive('\n') {
         let (body, end) = match l.strip_suffix('\n') {
@@ -55,12 +61,14 @@ fn metrics_without_time(path: &Path) -> String {
             None => (l, ""),
         };
         let mut f: Vec<&str> = body.split(',').collect();
+        assert_eq!(f.len(), header.len(), "{body}");
         if f[0] != "label" {
-            for &i in &cols {
+            for &i in &time {
                 f[i] = "";
             }
         }
-        out.push_str(&f.join(","));
+        let kept: Vec<&str> = pick.iter().map(|&i| f[i]).collect();
+        out.push_str(&kept.join(","));
         out.push_str(end);
     }
     out
@@ -91,7 +99,9 @@ fn keystroke_eval(dir: &Path, corpus: &Path, extra: &[&str]) -> PathBuf {
 #[ignore = "needs assets"]
 fn keystroke_eval_matches_m002_except_the_time_column() {
     let fixture = read(&manifest().join(FIXTURE));
-    assert!(fixture.starts_with(&format!("{METRICS_HEADER_KEYSTROKE}\n")), "{fixture}");
+    // The fixture's header is the first columns of today's header.
+    let fixture_header = fixture.lines().next().unwrap();
+    assert!(METRICS_HEADER_KEYSTROKE.starts_with(&format!("{fixture_header},")), "{fixture}");
 
     let dir = tempfile::tempdir().unwrap();
     let corpus = dir.path().join("corpus.jsonl");
@@ -100,7 +110,7 @@ fn keystroke_eval_matches_m002_except_the_time_column() {
 
     // The M002 rule explicitly: the default (the M003 rule) is never measured here.
     let out = keystroke_eval(dir.path(), &corpus, &["--rule", "m002"]);
-    assert_eq!(metrics_without_time(&out.join("metrics.csv")), fixture, "{}", out.display());
+    assert_eq!(metrics_without_time(&out.join("metrics.csv"), fixture_header), fixture, "{}", out.display());
     let run: serde_json::Value = serde_json::from_str(&read(&out.join("run.json"))).unwrap();
     assert_eq!(run["config"]["rule"], "m002");
     // No M003 flush record on any M002 row.

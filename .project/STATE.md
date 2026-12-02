@@ -1,15 +1,15 @@
 ---
 pipeline: gsd-path/v2
 project: tacitype
-milestone: input-log-privacy
+milestone: rule-tuning-from-log
 phase: shipped
                     # inspect only for brownfield; greenfield starts at define
                     # roadmap only in program flow (CHARTER.md exists)
 status: done
-branch: gsd-path/M008
+branch: gsd-path/M009
                     # the router rebinds before any next-milestone file change
                     # the bound branch is never main; ship integrates it there
-archive: .project/archive/008-input-log-privacy
+archive: .project/archive/009-rule-tuning-from-log
 integration_default: direct
 integration: direct
 integration_source: default
@@ -158,3 +158,17 @@ it on completion. If this file and the artifacts disagree, the artifacts win
 - 2026-11-30 — ship — build done; final review pending
 - 2026-12-02 — ship — final gate passed; shipping approval pending
 - 2026-12-02 — shipped — archive preflight passed; shipment recorded
+- 2026-12-02 — inspect — next milestone M009 rule-tuning-from-log bound at base 3c8381131c5c7abc085390cebd88b0e264a6831d; previous M008 ship 1adcb5518382f6f213bd6a601c2c5676edd9ef45 integrated 3c8381131c5c7abc085390cebd88b0e264a6831d archive .project/archive/008-input-log-privacy branch gsd-path/M008
+- 2026-12-02 — inspect — inspection artifacts passed
+- 2026-12-02 — define — define started (milestone + brownfield)
+- 2026-12-02 — define — milestone intent approved
+- 2026-12-02 — research — research started
+- 2026-12-02 — research — research complete: .project/research/RESEARCH.md; dispatched domain; skipped stack, pitfalls, similar; 1 question
+- 2026-12-02 — decide — decision synthesis started
+- 2026-12-02 — decide — decision synthesis validated: .project/research/SYNTHESIS.md
+- 2026-12-02 — plan — planning started
+- 2026-12-02 — plan — plan approved
+- 2026-12-02 — build — build started
+- 2026-12-02 — ship — build done; final review pending
+- 2026-12-02 — ship — final gate passed; shipping approval pending
+- 2026-12-02 — shipped — archive preflight passed; shipment recorded; program complete

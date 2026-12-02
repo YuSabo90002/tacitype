@@ -145,14 +145,18 @@ fn lags(log: &SimLog) -> Vec<u64> {
 
 #[test]
 fn keystroke_header_keeps_the_m001_columns_first_and_adds_seven() {
+    // Both headers end with the four Wilson interval columns (sekkai M009 E2).
+    let intervals = ["misdecision_rate_lo95", "misdecision_rate_hi95", "early_commit_rate_lo95", "early_commit_rate_hi95"];
     let m001: Vec<&str> = METRICS_HEADER.split(',').collect();
     let ks: Vec<&str> = METRICS_HEADER_KEYSTROKE.split(',').collect();
-    assert_eq!(m001.len(), 20);
-    assert_eq!(&ks[..20], &m001[..]);
+    assert_eq!(m001.len(), 24);
+    assert_eq!(&m001[20..], intervals);
+    assert_eq!(&ks[..20], &m001[..20]);
     assert_eq!(
-        &ks[20..],
+        &ks[20..27],
         ["step", "lag_keys_mean", "lag_keys_median", "lag_keys_p95", "forced_flush_share", "mean_preedit_kana", "mean_preedit_keys"]
     );
+    assert_eq!(&ks[27..], intervals);
     assert_eq!(metrics::metrics_header(Step::Keystroke), METRICS_HEADER_KEYSTROKE);
     assert_eq!(metrics::metrics_header(Step::Bunsetsu), METRICS_HEADER);
 }
@@ -231,8 +235,11 @@ fn every_column_matches_a_hand_count_and_old_columns_use_judged_steps_only() {
     }
     // The M001 prefix of the row is the bunsetsu-mode row of the same metrics.
     let bunsetsu_row = metrics_csv_row("main", &cfg(Step::Bunsetsu, 3), &m);
-    assert_eq!(bunsetsu_row.split(',').count(), 20);
-    assert!(row.starts_with(&format!("{bunsetsu_row},")), "{row}\n{bunsetsu_row}");
+    assert_eq!(bunsetsu_row.split(',').count(), 24);
+    let b: Vec<&str> = bunsetsu_row.split(',').collect();
+    let k: Vec<&str> = row.split(',').collect();
+    assert_eq!(&k[..20], &b[..20], "{row}\n{bunsetsu_row}");
+    assert_eq!(&k[27..], &b[20..], "{row}\n{bunsetsu_row}");
 
     let csv = metrics::metrics_csv(&c, &[("main", &m)]);
     assert_eq!(csv, format!("{METRICS_HEADER_KEYSTROKE}\n{row}\n"));
@@ -253,7 +260,7 @@ fn empty_denominators_are_blank_in_the_keystroke_columns() {
     // No step at all.
     let empty = SimLog { segments: Vec::new(), gold: Vec::new(), steps: Vec::new() };
     let row = metrics_csv_row("main", &cfg(Step::Keystroke, 3), &metrics::compute(&empty, 0));
-    assert_eq!(row.split(',').count(), 27);
+    assert_eq!(row.split(',').count(), 31);
     assert!(!row.contains("NaN"), "{row}");
 }
 
@@ -322,7 +329,7 @@ fn bunsetsu_runs_have_no_keystroke_columns() {
     assert!(m.keystroke.is_none());
     let c = cfg(Step::Bunsetsu, 1);
     assert_eq!(metrics::metrics_csv(&c, &[("main", &m)]).lines().next(), Some(METRICS_HEADER));
-    assert_eq!(metrics_csv_row("main", &c, &m).split(',').count(), 20);
+    assert_eq!(metrics_csv_row("main", &c, &m).split(',').count(), 24);
 }
 
 // ---------------------------------------------------------------- Wilson

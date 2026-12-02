@@ -131,7 +131,7 @@ scripts/check-privacy.sh
    ログ（`*.log`。許可リストでも許可できない）・`assets/`・`out/` のファイルがない（自作の `samples/` は追跡してよい）。
    追跡してよい `*.tsv` は、`scripts/privacy-tsv-allowlist.tsv` に 1 行 1 ファイルで名指ししたもの（と 2 つの許可リスト
    `scripts/privacy-tsv-allowlist.tsv`・`scripts/privacy-allowlist.tsv` 自身）だけで、許可リスト外の `*.tsv` を追跡していれば落ちる。
-   名指ししたのに追跡していない行も落ちる。
+   名指ししたのに追跡していない行も落ちる。`.project/` の下（パイプラインの記録。verify ledger の `.jsonl` など）は数えない。
 3. `code` — 実行コード（`src/`・`examples/`）に `std::net`・`TcpStream`・`UdpSocket`・HTTP クライアント
    （reqwest・ureq・hyper・isahc）・`Command::new` がなく、`Session`・`simeji` の参照もない（`//` で始まるコメント行は数えない）。
 4. `crates` — `cargo tree --locked -e normal` にネットワーク系のクレート（reqwest・ureq・hyper・curl・isahc）がない。
@@ -222,21 +222,27 @@ M001 方式の再現は `--step bunsetsu --rule m002`。
 ### `tacitype eval` — 指標表・追加比較・グラフ・誤確定一覧
 
 ```bash
-target/release/tacitype eval [--corpus out/prep/corpus.jsonl] [--config config/default.toml] [--model xsmall|small] [--step keystroke|bunsetsu] [--rule m003|m002] [--right-reading preedit|completed] [--counting gold|eng|stable:K] [--punct attach|count] [--romaji config/romaji.tsv] [--sweep-limit 500] [--out out/eval]
+target/release/tacitype eval [--corpus out/prep/corpus.jsonl] [--config config/default.toml] [--model xsmall|small] [--step keystroke|bunsetsu] [--rule m003|m002] [--right-reading preedit|completed] [--counting gold|eng|stable:K] [--punct attach|count] [--threshold-nats F64] [--hold N] [--romaji config/romaji.tsv] [--sweep-limit 500] [--out out/eval]
 ```
+
+`--threshold-nats <F64>` は設定ファイルの `[decision].threshold_nats` を、`--hold <N>` は `[decision].hold` を上書きする
+（`sim` にはない）。範囲は設定ファイルと同じで、`--threshold-nats` は 0 以上の有限の値、`--hold` は 1..=4。範囲外
+（例 `--hold 5`・`--hold 0`・`--threshold-nats -1`・`--threshold-nats nan`）は終了コード 2 で、資産を読む前に止まり
+何も書かない。上書きの後の値が `run.json` の `config.decision` と `metrics.csv` の `threshold_nats`・`hold` 列に出る。
 
 打鍵単位でも文節単位でも、早期確定・誤確定は正解側の文節を単位に数え、表記は NFC 後の完全一致で正誤を判定する。
 主設定は全文で 1 回走らせ（進捗 `eval: main 100/5000 文` が 100 文ごとと最後に標準エラーに出る）、比較用の設定点
 （保留数・読点・右の文脈・閾値の掃引と下書きのみの区切り）は `--sweep-limit N`（既定 500、1 以上）で、採用後の文の
 先頭 N 文だけで回す（N が文数以上なら全文）。標準出力の要約には主設定の指標表、誤確定率の 95% 区間
-（`誤確定率の 95% 区間（Wilson）: … – …`、早期確定 0 件なら `-`）、所要時間、`掃引: 先頭 {文数} 文（上限 {N}）` の行が出る。
+（`誤確定率の 95% 区間（Wilson）: … – …`、早期確定 0 件なら `-`）、早期確定率の 95% 区間
+（`早期確定率の 95% 区間（Wilson）: … – …`、正解文節 0 件なら `-`）、所要時間、`掃引: 先頭 {文数} 文（上限 {N}）` の行が出る。
 掃引の CSV は主設定の指標と数えた文が違うので、比べるときは使った文数を確かめる。`--out` に次を書く
 （CSV の値は丸めない。丸めは画面の表とグラフだけ）:
 
 | ファイル | 中身 |
 |---------|------|
-| `metrics.csv` | 指標表（早期確定率、誤確定率 2 通り、rule-of-three の上限、文末の正解率、平均 preedit 長、再評価時間 p95、除外文数）。打鍵単位では M001 の列の後に `step`（値は `keystroke`）・確定遅れ打鍵数の `lag_keys_mean`・`lag_keys_median`・`lag_keys_p95`・強制的に流れた文節の割合 `forced_flush_share`・平均 preedit 長の `mean_preedit_kana`（かな文字数）・`mean_preedit_keys`（打鍵数）を足す。文節単位は M001 の列のまま |
-| `run.json` | sim と同じキー（設定・モデル・CPU・件数）に、所要時間 `elapsed_s`（eval 全体の秒）・`main_elapsed_s`（主設定の秒）と、掃引に使った文数 `sweep`（`limit`・`sentences`）を足したもの |
+| `metrics.csv` | 指標表（早期確定率、誤確定率 2 通り、rule-of-three の上限、文末の正解率、平均 preedit 長、再評価時間 p95、除外文数）。打鍵単位では M001 の列の後に `step`（値は `keystroke`）・確定遅れ打鍵数の `lag_keys_mean`・`lag_keys_median`・`lag_keys_p95`・強制的に流れた文節の割合 `forced_flush_share`・平均 preedit 長の `mean_preedit_kana`（かな文字数）・`mean_preedit_keys`（打鍵数）を足す。どちらの単位でも最後に Wilson の 95% 区間の 4 列 `misdecision_rate_lo95`・`misdecision_rate_hi95`・`early_commit_rate_lo95`・`early_commit_rate_hi95` を足す（下を参照） |
+| `run.json` | sim と同じキー（設定・モデル・CPU・件数）に、所要時間 `elapsed_s`（eval 全体の秒）・`main_elapsed_s`（主設定の秒）と、掃引に使った文数 `sweep`（`limit`・`sentences`）と、主設定の指標 `metrics`（下を参照）を足したもの |
 | `exclusions.csv` | 除外の理由別件数と合計 |
 | `misdecisions.csv` | 誤確定した文節の一覧（入力順） |
 | `log.jsonl`・`gold.jsonl`・`steps.jsonl` | 主設定の実行の記録（sim と同じ形） |
@@ -252,6 +258,14 @@ target/release/tacitype eval [--corpus out/prep/corpus.jsonl] [--config config/d
   （`chars_flushed_step - complete_step`）。句点類・改行・段落末で強制的に流れた文節も含めて平均・中央値・p95 を出し、
   その割合を `forced_flush_share` に出す。打鍵単位の `mean_preedit_chars`・`reeval_p95_ms` は判定した打鍵だけで数え、
   `mean_preedit_kana`・`mean_preedit_keys` は全打鍵で数える。分母が 0 の指標は空欄。
+- `metrics.csv` の最後の 4 列は 95% の Wilson 区間（z = 1.96、0〜1 に収める。丸めない）。`misdecision_rate_lo95`・
+  `misdecision_rate_hi95` は誤確定率（`early_wrong / early_flushed`）の区間で、早期確定が 0 件なら空欄。
+  `early_commit_rate_lo95`・`early_commit_rate_hi95` は早期確定率（`early_flushed / gold_bunsetsu`）の区間で、
+  正解文節が 0 件なら空欄。同じ書き方の `learn` の `compare.csv` にも同じ 4 列が付く。掃引の CSV には付かない。
+- `run.json` の `metrics` は主設定の `gold_bunsetsu`・`early_flushed`・`early_wrong`・`forced_flushed`・
+  `early_commit_rate`・`misdecision_rate`・`misdecision_rate_wilson95`・`early_commit_rate_wilson95`・`lag_keys_mean`・
+  `lag_keys_median`・`lag_keys_p95`・`forced_flush_share`（丸めない）。2 つの区間は `[下限, 上限]` で、分母が 0 なら
+  `null`。決まらない率と、打鍵の列がない実行（文節単位）の確定遅れ・`forced_flush_share` も `null`。
 - 主設定の `metrics.csv` と `run.json` は最後に一時名から改名して書く。途中で止めた実行（エラー、Ctrl-C）では
   その実行の `metrics.csv`・`run.json` は書かれず、前回の実行のものがあればそのまま残る。再実行は最初からやり直す。
 
@@ -410,9 +424,14 @@ target/release/tacitype eval --corpus "$DIR/prep/corpus.jsonl" --step bunsetsu -
 - 結果（入力ファイルの sha256、採用文数・除外文数、正解文節数、早期確定率、誤確定率と Wilson の 95% 区間、
   確定遅れ打鍵数、実行時間、M002 の規則・文節単位との比較）は [docs/public-corpus.md](docs/public-corpus.md) に記録する。
 - **この数字の読み方**: 公開例文での値は、他人の書いた代わりのコーパスでの値であり、ユーザー本人の文章での結果でも、
-  方式の最終的な結論でもない。履歴学習の効果（`learn`）は公開例文では測っていない。本人の文章での測定は未了で、
-  コーパスが集まってからの後のマイルストーンで行う。
+  方式の最終的な結論でもない。履歴学習の効果（`learn`）は公開例文では測っていない。本人の入力ログでの測定は別の記録で、下の「本人のログで測る」にある。
 - 出典: Tatoeba（https://tatoeba.org/ ）の日本語文、ライセンス CC BY 2.0 FR。例文の本文はリポジトリに同梱しない。
+
+### 本人のログで測る
+
+sekkai の入力ログで sekkai の既定と待つ側に振った 6 点の設定の誤確定率を区間つきで比べる手順は `nix develop -c scripts/measure-log.sh`
+（import-log・prep・7 点の eval・表を 1 本で流し、書き出しはリポジトリの外）。作者が流した集計の表と判断・必要な量の見積もり・
+近似の注記は [docs/author-log.md](docs/author-log.md) に記録する（公開例文の数字とは別の記録）。
 
 ## 通信について
 

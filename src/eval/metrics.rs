@@ -7,7 +7,9 @@
 //! denominator (E13), except `misdecision_rate`, the headline, whose denominator is
 //! the early-flushed count. A rate whose denominator is 0 is `f64::NAN`.
 //!
-//! CSV values are written unrounded (`{}`); only [`format_table`] rounds.
+//! CSV values are written unrounded (`{}`); only [`format_table`] rounds. Every row
+//! ends with the Wilson 95% intervals of `misdecision_rate` and `early_commit_rate`
+//! (`*_lo95`, `*_hi95`; empty when the denominator is 0; sekkai M009 E2).
 //!
 //! Keystroke runs (M002 SC2; SYNTHESIS § 打鍵ベースの指標の列と既存の列の数え方) add the
 //! columns of [`METRICS_HEADER_KEYSTROKE`] after the M001 ones ([`Keystroke`]). There,
@@ -54,10 +56,10 @@ pub struct Keystroke {
     pub mean_preedit_keys: f64,
 }
 
-pub const METRICS_HEADER: &str = "label,model,threshold_nats,strong_nats,hold,right_context,comma,gold_bunsetsu,early_flushed,early_wrong,forced_flushed,correct_total,early_commit_rate,misdecision_rate,misdecision_rate_all,rule_of_three_upper,final_accuracy,mean_preedit_chars,reeval_p95_ms,excluded_sentences";
+pub const METRICS_HEADER: &str = "label,model,threshold_nats,strong_nats,hold,right_context,comma,gold_bunsetsu,early_flushed,early_wrong,forced_flushed,correct_total,early_commit_rate,misdecision_rate,misdecision_rate_all,rule_of_three_upper,final_accuracy,mean_preedit_chars,reeval_p95_ms,excluded_sentences,misdecision_rate_lo95,misdecision_rate_hi95,early_commit_rate_lo95,early_commit_rate_hi95";
 
 /// The header of a keystroke run: [`METRICS_HEADER`] and the keystroke columns.
-pub const METRICS_HEADER_KEYSTROKE: &str = "label,model,threshold_nats,strong_nats,hold,right_context,comma,gold_bunsetsu,early_flushed,early_wrong,forced_flushed,correct_total,early_commit_rate,misdecision_rate,misdecision_rate_all,rule_of_three_upper,final_accuracy,mean_preedit_chars,reeval_p95_ms,excluded_sentences,step,lag_keys_mean,lag_keys_median,lag_keys_p95,forced_flush_share,mean_preedit_kana,mean_preedit_keys";
+pub const METRICS_HEADER_KEYSTROKE: &str = "label,model,threshold_nats,strong_nats,hold,right_context,comma,gold_bunsetsu,early_flushed,early_wrong,forced_flushed,correct_total,early_commit_rate,misdecision_rate,misdecision_rate_all,rule_of_three_upper,final_accuracy,mean_preedit_chars,reeval_p95_ms,excluded_sentences,step,lag_keys_mean,lag_keys_median,lag_keys_p95,forced_flush_share,mean_preedit_kana,mean_preedit_keys,misdecision_rate_lo95,misdecision_rate_hi95,early_commit_rate_lo95,early_commit_rate_hi95";
 
 /// The metrics header for `step`.
 pub fn metrics_header(step: Step) -> &'static str {
@@ -227,7 +229,42 @@ pub fn metrics_csv_row(label: &str, cfg: &SimConfig, m: &Metrics) -> String {
             row.push_str(&c);
         }
     }
+    let (mis, early) = intervals(m);
+    for v in [mis.map(|i| i.0), mis.map(|i| i.1), early.map(|i| i.0), early.map(|i| i.1)] {
+        row.push(',');
+        row.push_str(&v.map(f).unwrap_or_default());
+    }
     row
+}
+
+/// The Wilson 95% intervals of `misdecision_rate` (`early_wrong / early_flushed`) and
+/// `early_commit_rate` (`early_flushed / gold_bunsetsu`); `None` when the denominator is 0.
+pub fn intervals(m: &Metrics) -> (Option<(f64, f64)>, Option<(f64, f64)>) {
+    (wilson_95(m.early_wrong, m.early_flushed), wilson_95(m.early_flushed, m.gold_bunsetsu))
+}
+
+/// The `metrics` object of eval's `run.json`: counts, rates, the two Wilson 95%
+/// intervals as `[lo, hi]` and the lag statistics, unrounded; NaN and missing values
+/// are null.
+pub fn metrics_json(m: &Metrics) -> serde_json::Value {
+    let num = |v: f64| if v.is_nan() { serde_json::Value::Null } else { serde_json::json!(v) };
+    let pair = |i: Option<(f64, f64)>| i.map(|(lo, hi)| serde_json::json!([lo, hi])).unwrap_or(serde_json::Value::Null);
+    let (mis, early) = intervals(m);
+    let k = m.keystroke.as_ref();
+    serde_json::json!({
+        "gold_bunsetsu": m.gold_bunsetsu,
+        "early_flushed": m.early_flushed,
+        "early_wrong": m.early_wrong,
+        "forced_flushed": m.forced_flushed,
+        "early_commit_rate": num(m.early_commit_rate),
+        "misdecision_rate": num(m.misdecision_rate),
+        "misdecision_rate_wilson95": pair(mis),
+        "early_commit_rate_wilson95": pair(early),
+        "lag_keys_mean": k.map(|k| num(k.lag_keys_mean)).unwrap_or(serde_json::Value::Null),
+        "lag_keys_median": k.and_then(|k| k.lag_keys_median),
+        "lag_keys_p95": k.and_then(|k| k.lag_keys_p95),
+        "forced_flush_share": k.map(|k| num(k.forced_flush_share)).unwrap_or(serde_json::Value::Null),
+    })
 }
 
 /// `metrics.csv` (or `compare.csv`) text: the header for `cfg.step` and one row per
@@ -289,6 +326,7 @@ pub fn format_table(m: &Metrics) -> String {
         ]);
     }
     rows.push(("誤確定率の 95% 区間（Wilson）", wilson_line(m)));
+    rows.push(("早期確定率の 95% 区間（Wilson）", early_wilson_line(m)));
     let mut s = String::new();
     for (k, v) in rows {
         s.push_str(&format!("  {k}: {v}\n"));
@@ -300,6 +338,15 @@ pub fn format_table(m: &Metrics) -> String {
 /// `lo% – hi%` with two decimals, `-` when nothing was flushed early.
 pub fn wilson_line(m: &Metrics) -> String {
     match wilson_95(m.early_wrong, m.early_flushed) {
+        Some((lo, hi)) => format!("{:.2}% – {:.2}%", lo * 100.0, hi * 100.0),
+        None => "-".to_string(),
+    }
+}
+
+/// The Wilson 95% interval of `early_commit_rate` (÷ gold bunsetsu) for display, in
+/// the form of [`wilson_line`]; `-` when there is no gold bunsetsu.
+pub fn early_wilson_line(m: &Metrics) -> String {
+    match wilson_95(m.early_flushed, m.gold_bunsetsu) {
         Some((lo, hi)) => format!("{:.2}% – {:.2}%", lo * 100.0, hi * 100.0),
         None => "-".to_string(),
     }
