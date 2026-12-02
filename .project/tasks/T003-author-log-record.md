@@ -109,3 +109,22 @@ Heavy: no
 ## Log
 
 - 2026-12-02 — created by planner
+- 2026-12-02 — orchestrator — smoke: README の「ログの例」（作った中立の 6 行）を一時ディレクトリに写し、`nix develop -c scripts/measure-log.sh --log-dir <tmp>/state/sekkai/log --out <tmp>/measure` を流した。exit=0。標準出力:
+  smoke: tacitype: d590d6262713f5bb6c60697c2e23c28aa0120393
+  smoke: sekkai: e7243092453fb2824968caac47c256c3d3b61d1e
+  smoke: ログ: ファイル 1 / 行 6 / 段落 3 / 流した文節 4
+  smoke: 代理指標: erased_rate 0.00% / partly_erased_rate 25.00%
+  smoke: 文: 3
+  smoke: 
+  smoke: | 設定 | counting | punct | threshold_nats | hold | sentences | early_flushed | early_wrong | 誤確定率 | 誤確定率 95% 区間 | 早期確定率 | 早期確定率 95% 区間 | lag_keys_mean | lag_keys_median | lag_keys_p95 | forced_flush_share | 判定 |
+  smoke: |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+  smoke: | base | eng | attach | 3.0 | 3 | 3 | 0 | 0 | - | - | 0.00% | 0.00% – 56.15% | 0.00 | 0 | 0 | 100.00% | 基準 |
+  smoke: | threshold-4.0 | eng | attach | 4.0 | 3 | 3 | 0 | 0 | - | - | 0.00% | 0.00% – 56.15% | 0.00 | 0 | 0 | 100.00% | 量が足りない |
+  smoke: | threshold-5.0 | eng | attach | 5.0 | 3 | 3 | 0 | 0 | - | - | 0.00% | 0.00% – 56.15% | 0.00 | 0 | 0 | 100.00% | 量が足りない |
+  smoke: | threshold-6.0 | eng | attach | 6.0 | 3 | 3 | 0 | 0 | - | - | 0.00% | 0.00% – 56.15% | 0.00 | 0 | 0 | 100.00% | 量が足りない |
+  smoke: | hold-4 | eng | attach | 3.0 | 4 | 3 | 0 | 0 | - | - | 0.00% | 0.00% – 56.15% | 0.00 | 0 | 0 | 100.00% | 量が足りない |
+  smoke: | stable-2 | stable:2 | attach | 3.0 | 3 | 3 | 0 | 0 | - | - | 0.00% | 0.00% – 56.15% | 0.00 | 0 | 0 | 100.00% | 量が足りない |
+  smoke: | stable-3 | stable:3 | attach | 3.0 | 3 | 3 | 0 | 0 | - | - | 0.00% | 0.00% – 56.15% | 0.00 | 0 | 0 | 100.00% | 量が足りない |
+  smoke: 
+  smoke: 判断: 判断できない（量が足りない）
+  smoke: 基準 2000 件までのおよその文数: -
