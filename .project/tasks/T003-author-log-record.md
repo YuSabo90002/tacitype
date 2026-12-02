@@ -128,3 +128,22 @@ Heavy: no
   smoke: 
   smoke: 判断: 判断できない（量が足りない）
   smoke: 基準 2000 件までのおよその文数: -
+- 2026-12-02 — orchestrator — 作者が tacitype の checkout で `nix develop -c scripts/measure-log.sh` を流し（exit=0、既定のログ置き場と書き出し先）、標準出力を貼った。本文に見える文字列はなかった（N3）。以下が作者の表（そのまま）:
+  author table: tacitype: f4698210468c40b1bbab18f09fcc12f87e3fc4b5
+  author table: sekkai: e7243092453fb2824968caac47c256c3d3b61d1e
+  author table: ログ: ファイル 2 / 行 44 / 段落 8 / 流した文節 15
+  author table: 代理指標: erased_rate 0.00% / partly_erased_rate 0.00%
+  author table: 文: 8
+  author table: 
+  author table: | 設定 | counting | punct | threshold_nats | hold | sentences | early_flushed | early_wrong | 誤確定率 | 誤確定率 95% 区間 | 早期確定率 | 早期確定率 95% 区間 | lag_keys_mean | lag_keys_median | lag_keys_p95 | forced_flush_share | 判定 |
+  author table: |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+  author table: | base | eng | attach | 3.0 | 3 | 8 | 0 | 0 | - | - | 0.00% | 0.00% – 22.81% | 1.62 | 0 | 5 | 100.00% | 基準 |
+  author table: | threshold-4.0 | eng | attach | 4.0 | 3 | 8 | 0 | 0 | - | - | 0.00% | 0.00% – 22.81% | 1.62 | 0 | 5 | 100.00% | 量が足りない |
+  author table: | threshold-5.0 | eng | attach | 5.0 | 3 | 8 | 0 | 0 | - | - | 0.00% | 0.00% – 22.81% | 1.62 | 0 | 5 | 100.00% | 量が足りない |
+  author table: | threshold-6.0 | eng | attach | 6.0 | 3 | 8 | 0 | 0 | - | - | 0.00% | 0.00% – 22.81% | 1.62 | 0 | 5 | 100.00% | 量が足りない |
+  author table: | hold-4 | eng | attach | 3.0 | 4 | 8 | 0 | 0 | - | - | 0.00% | 0.00% – 22.81% | 1.62 | 0 | 5 | 100.00% | 量が足りない |
+  author table: | stable-2 | stable:2 | attach | 3.0 | 3 | 8 | 0 | 0 | - | - | 0.00% | 0.00% – 22.81% | 1.62 | 0 | 5 | 100.00% | 量が足りない |
+  author table: | stable-3 | stable:3 | attach | 3.0 | 3 | 8 | 0 | 0 | - | - | 0.00% | 0.00% – 22.81% | 1.62 | 0 | 5 | 100.00% | 量が足りない |
+  author table: 
+  author table: 判断: 判断できない（量が足りない）
+  author table: 基準 2000 件までのおよその文数: -
