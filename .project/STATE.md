@@ -2,7 +2,7 @@
 pipeline: gsd-path/v2
 project: tacitype
 milestone: rule-tuning-from-log
-phase: build
+phase: ship
                     # inspect only for brownfield; greenfield starts at define
                     # roadmap only in program flow (CHARTER.md exists)
 status: active
@@ -169,3 +169,4 @@ it on completion. If this file and the artifacts disagree, the artifacts win
 - 2026-12-02 — plan — planning started
 - 2026-12-02 — plan — plan approved
 - 2026-12-02 — build — build started
+- 2026-12-02 — ship — build done; final review pending
