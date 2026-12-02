@@ -131,7 +131,7 @@ scripts/check-privacy.sh
    ログ（`*.log`。許可リストでも許可できない）・`assets/`・`out/` のファイルがない（自作の `samples/` は追跡してよい）。
    追跡してよい `*.tsv` は、`scripts/privacy-tsv-allowlist.tsv` に 1 行 1 ファイルで名指ししたもの（と 2 つの許可リスト
    `scripts/privacy-tsv-allowlist.tsv`・`scripts/privacy-allowlist.tsv` 自身）だけで、許可リスト外の `*.tsv` を追跡していれば落ちる。
-   名指ししたのに追跡していない行も落ちる。
+   名指ししたのに追跡していない行も落ちる。`.project/` の下（パイプラインの記録。verify ledger の `.jsonl` など）は数えない。
 3. `code` — 実行コード（`src/`・`examples/`）に `std::net`・`TcpStream`・`UdpSocket`・HTTP クライアント
    （reqwest・ureq・hyper・isahc）・`Command::new` がなく、`Session`・`simeji` の参照もない（`//` で始まるコメント行は数えない）。
 4. `crates` — `cargo tree --locked -e normal` にネットワーク系のクレート（reqwest・ureq・hyper・curl・isahc）がない。
@@ -424,9 +424,14 @@ target/release/tacitype eval --corpus "$DIR/prep/corpus.jsonl" --step bunsetsu -
 - 結果（入力ファイルの sha256、採用文数・除外文数、正解文節数、早期確定率、誤確定率と Wilson の 95% 区間、
   確定遅れ打鍵数、実行時間、M002 の規則・文節単位との比較）は [docs/public-corpus.md](docs/public-corpus.md) に記録する。
 - **この数字の読み方**: 公開例文での値は、他人の書いた代わりのコーパスでの値であり、ユーザー本人の文章での結果でも、
-  方式の最終的な結論でもない。履歴学習の効果（`learn`）は公開例文では測っていない。本人の文章での測定は未了で、
-  コーパスが集まってからの後のマイルストーンで行う。
+  方式の最終的な結論でもない。履歴学習の効果（`learn`）は公開例文では測っていない。本人の入力ログでの測定は別の記録で、下の「本人のログで測る」にある。
 - 出典: Tatoeba（https://tatoeba.org/ ）の日本語文、ライセンス CC BY 2.0 FR。例文の本文はリポジトリに同梱しない。
+
+### 本人のログで測る
+
+sekkai の入力ログで sekkai の既定と待つ側に振った 6 点の設定の誤確定率を区間つきで比べる手順は `nix develop -c scripts/measure-log.sh`
+（import-log・prep・7 点の eval・表を 1 本で流し、書き出しはリポジトリの外）。作者が流した集計の表と判断・必要な量の見積もり・
+近似の注記は [docs/author-log.md](docs/author-log.md) に記録する（公開例文の数字とは別の記録）。
 
 ## 通信について
 

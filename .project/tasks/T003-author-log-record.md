@@ -3,9 +3,9 @@ id: T003
 title: 作者が貼った集計の表から docs/author-log.md に本人のログの測定と判断を記録し、文書テストと文書の点検の直しを入れる
 wave: 2
 deps: [T001, T002]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T003
+base: 94af253a0917c8e53d92850820323789b75a0bf4
 worktree: null
 task_branch: null
 files:
@@ -147,3 +147,51 @@ Heavy: no
   author table: 
   author table: 判断: 判断できない（量が足りない）
   author table: 基準 2000 件までのおよその文数: -
+- 2026-12-02 — build_T003 — implemented: docs/author-log.md を新規作成（目印の間に `author table:` の行の残りを ```text の柵の中にそのまま 18 行写した。判断は表のとおり `判断: 判断できない（量が足りない）`、基準 early_flushed 0 のため見積もりは `-`。手順・3 段の規則・E9/N1・確定遅れと代理指標・必要な量の見積もり・近似と偏り・40 文字を変えない理由・残すもの）。tests/author_log_doc.rs 新規（決まった行だけの形、wilson_95 での区間、判定列と判断の作り直し、見積もり、文言）。docs/public-corpus.md 14 行目を author-log への参照に書き換え、tests/public_corpus_doc.rs の固定の文言を直した。README: 「公開例文で測る」の読み方の旧い文を直し「### 本人のログで測る」（author-log へのリンク）を足し、秘匿検査 index の項に `.project/` を数えないことを足した（#3）。docs/sweet-ime-gaps.md: rev を e7243092…、`sekkai-log` を足し、75 行目を `e724309`（#1・#2）。scripts/check-docs.sh: 冒頭の注釈と need/reject 行。作者のログ・派生物は読んでいない。
+- 2026-12-02 — build_T003 — Verify: pass（exit 0。author_log_doc 5 passed、public_corpus_doc 6 passed、check-docs ok、check-privacy generated すべて ok、*.jsonl/*.log/log.txt の追跡なし）。補足: README を読む import_log_cli・import_log・measure_log も pass。
+- 2026-12-02 — orchestrator Verify (sidecar gsd-path-verify/task-t003-verify): pass, exit 0; output tail:
+  ```
+     Compiling serde_spanned v0.6.9
+     Compiling toml_datetime v0.6.11
+     Compiling sekkai-log v0.8.6 (https://github.com/YuSabo90002/sekkai?rev=e7243092453fb2824968caac47c256c3d3b61d1e#e7243092)
+     Compiling toml_edit v0.22.27
+     Compiling sudachi v0.7.0 (https://github.com/WorksApplications/sudachi.rs?rev=5de0410b6edfd428fc510cc9763440772e9619d5#5de0410b)
+     Compiling sekkai-rule v0.8.6 (https://github.com/YuSabo90002/sekkai?rev=e7243092453fb2824968caac47c256c3d3b61d1e#e7243092)
+     Compiling toml v0.8.23
+     Compiling tacitype v0.1.0 (/home/yuta/.gsd-path/projects/1719c2968710601b9e013834aaf2216c0c27abe9393f5301beb646442c9b76fc/ae10e25e4ed41fe127c530146e132205b9203af343b38938fa42c431407ac861/verify/task-t003-verify)
+      Finished `release` profile [optimized] target(s) in 13.02s
+       Running tests/author_log_doc.rs (target/release/deps/author_log_doc-02ac196f16c5ff48)
+       Running tests/public_corpus_doc.rs (target/release/deps/public_corpus_doc-05fbb8c639d252ae)
+  check-docs: ok
+  check-privacy: ok git status --untracked-files=all に生成物・資産のパスはない（CHECK_PRIVACY_SCOPE=generated）
+  check-privacy: ok git ls-files に辞書・モデル・派生物・出力・ログのファイルはない
+  check-privacy: ok 追跡している *.tsv は名指しした同梱データと許可リストだけ
+  check-privacy: ok src/・examples/ に std::net・ソケット・HTTP クライアント・Command::new はない
+  check-privacy: ok src/・examples/ に Session・simeji の参照はない
+  check-privacy: ok 依存の木に reqwest・ureq・hyper・curl・isahc はない
+  check-privacy: ok 依存のソースの外部コマンド・通信・動的ロードの箇所は許可リストと一致（10 件）
+  check-privacy: すべて ok
+  ```
+- 2026-12-02 — orchestrator regression Verify of T001 (sidecar gsd-path-verify/task-t003-verify): pass, exit 0; output tail:
+  ```
+       Running tests/eval_cli.rs (target/release/deps/eval_cli-278b9d4eaedb0c49)
+       Running tests/eval_intervals.rs (target/release/deps/eval_intervals-715666ae39383f33)
+       Running tests/eval_keystroke_metrics.rs (target/release/deps/eval_keystroke_metrics-096f5d5dc22c5e60)
+       Running tests/eval_metrics.rs (target/release/deps/eval_metrics-a90d4799fd651762)
+       Running tests/eval_outputs.rs (target/release/deps/eval_outputs-3cea98e65dc0c128)
+       Running tests/learn_cli.rs (target/release/deps/learn_cli-bfa7bfc1b4040a77)
+       Running tests/learn_split.rs (target/release/deps/learn_split-6d6ea466adb60951)
+       Running tests/m003_samples_values.rs (target/release/deps/m003_samples_values-fb614569b6c58d7a)
+       Running tests/sim_bunsetsu_compat.rs (target/release/deps/sim_bunsetsu_compat-e8cfe54203ee1844)
+       Running tests/sim_counting.rs (target/release/deps/sim_counting-d8d614d514ef6e25)
+       Running tests/sim_keystroke_compat.rs (target/release/deps/sim_keystroke_compat-c5b0142343aada1c)
+  check-docs: ok
+  check-privacy: ok git status --untracked-files=all に生成物・資産のパスはない（CHECK_PRIVACY_SCOPE=generated）
+  check-privacy: ok git ls-files に辞書・モデル・派生物・出力・ログのファイルはない
+  check-privacy: ok 追跡している *.tsv は名指しした同梱データと許可リストだけ
+  check-privacy: ok src/・examples/ に std::net・ソケット・HTTP クライアント・Command::new はない
+  check-privacy: ok src/・examples/ に Session・simeji の参照はない
+  check-privacy: ok 依存の木に reqwest・ureq・hyper・curl・isahc はない
+  check-privacy: ok 依存のソースの外部コマンド・通信・動的ロードの箇所は許可リストと一致（10 件）
+  check-privacy: すべて ok
+  ```

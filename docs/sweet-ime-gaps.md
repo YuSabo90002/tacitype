@@ -8,8 +8,8 @@
 
 **sweet-engine・sweet-zenz は sekkai から来る（sekkai M005）。** sekkai（https://github.com/YuSabo90002/sekkai）は
 sweet-ime `aff073b` を取り込んだフォークで、tacitype は `Cargo.toml` で sekkai の固定した rev
-（`dfb66bd871aa767620ce422e3573b4bc5e11c463`）の `sweet-engine`・`sweet-zenz` と、判定層と規則の中心を持つ共有クレート
-`sekkai-rule` を、同じ git URL と同じ rev で使う（`tacitype::engine` は `sekkai-rule` の再公開）。
+（`e7243092453fb2824968caac47c256c3d3b61d1e`）の `sweet-engine`・`sweet-zenz` と、判定層と規則の中心を持つ共有クレート
+`sekkai-rule`、sekkai の入力ログの記録の型を持つ `sekkai-log` を、同じ git URL と同じ rev で使う（`tacitype::engine` は `sekkai-rule` の再公開）。
 `sweet-dictc` だけは今までどおり sweet-ime `aff073b` から作る（`scripts/fetch-assets.sh`）。
 下の「足りなかった機能」は取り込み元の sweet-ime `aff073b` の API について書いたもので、
 足りない部分は sweet-engine・sweet-zenz の外（`sekkai-rule` と tacitype）で補っている（候補を規則の側で絞った、など）。
@@ -72,7 +72,7 @@ sweet-ime `aff073b` を取り込んだフォークで、tacitype は `Cargo.toml
   設計の「左は文頭から推論に使う」とは一致しない（使われるのは直近 40 文字の左文脈）。
 - 取り込み元の sweet-ime `aff073b` の観察: その `sweet-engine` の `simeji.rs` は外部の `curl` コマンドで
   Simeji のクラウドに問い合わせる。呼び出し元は `Session`（`session/conversion.rs` L48–63）だけだった。
-  tacitype が使う sekkai（rev `dfb66bd`）の `sweet-engine` には `simeji.rs` も `Session` もなく、この経路自体がない。`scripts/check-privacy.sh` が確かめるのは次の範囲に限る:
+  tacitype が使う sekkai（rev `e724309`）の `sweet-engine` には `simeji.rs` も `Session` もなく、この経路自体がない。`scripts/check-privacy.sh` が確かめるのは次の範囲に限る:
   tacitype の実行コード（`src/`・`examples/`）に `std::net`・ソケット・HTTP クライアント・`Command::new` と
   `Session`・`simeji` の参照がないこと（検査 3、コメント行は除く）、`cargo tree --locked -e normal` に
   ネットワーク系のクレートがないこと（検査 4）、そして `Cargo.lock` のクレートのうち tacitype から通常の依存で

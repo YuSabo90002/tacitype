@@ -244,7 +244,7 @@ fn required_statements_are_present() {
         // M002 N2 (still binding)
         "他人の書いた代わりのコーパス",
         "学習効果は測っていない",
-        "本人の文章での測定は未了",
+        "本人のログでの測定は [docs/author-log.md](author-log.md) にあり",
         // source and licence
         "Tatoeba",
         "https://tatoeba.org",
