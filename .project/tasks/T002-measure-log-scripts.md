@@ -3,9 +3,9 @@ id: T002
 title: 作者が流す測定の手順 measure-log.sh と、run.json から表と判断を出す log-table.sh をテストつきで作る
 wave: 1
 deps: [T001]
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T002
+base: 5ab70464d0a271d113c6da240b1296754f1aac60
 worktree: null
 task_branch: null
 files:
@@ -127,3 +127,28 @@ Heavy: yes
 ## Log
 
 - 2026-12-02 — created by planner
+- 2026-12-02 — build_T002 implemented: `scripts/log-table.sh EVAL_DIR`（7 つの run.json を表の順に検査し、ない・形が違うものは 1 行で終了コード 1。jq が丸める前の数で門 2000/1500・区間の上端 < 基準の下端・選択の順 mean→median→p95→表の順（null は infinite）・判断・見積もり ceil を整数演算で決め、TSV で渡した値を awk（LC_ALL=C の printf）が表示だけ丸める）。`scripts/measure-log.sh [--log-dir DIR] [--out DIR]`（--out の既定は Approach どおり。書き出し先の字面の絶対パスと realpath の両方で祖先に `.git` があれば終了コード 2 で何も作らない。使い方の誤りも 2。rev は `git rev-parse HEAD`＋`status --porcelain --untracked-files=no` が空でなければ ` (dirty)`、sekkai は Cargo.toml の rev が 1 つであることを確かめる。TACITYPE_BIN がなければ `cargo build --release --locked`（出力は run-logs/build.txt）。import-log → prep（`--romaji <repo>/config/romaji.tsv` を明示）→ 7 点の eval（各 eval の前に `<out>/eval/<設定>` を消す）、出力は `<out>/run-logs/<段階>.txt`、進みは `measure-log: ` の行、失敗はその run-logs のパスを出して終了コード 1。table.md は一時ファイル＋mv、標準出力は table.md の中身）。`代理指標:` の率は表と同じ百分率小数 2 桁で出す（例 `erased_rate 20.00%`）。テスト tests/measure_log.rs: log-table (a)〜(g) と表の見出し・行の形、measure-log はスタブで (h)〜(m)（--log-dir なしで import-log に渡さないこと、別の git リポジトリ・相対パスの拒否も）、資産つき 1 件は sekkai_log で作った中立の 9 行のログを本物の tacitype で流す。
+- 2026-12-02 — build_T002 Verify（task の Verify そのまま）: exit 0。measure_log 15 passed（--include-ignored、本物の tacitype の 1 件を含む）、bash -n 2 本 ok、check-privacy（generated）すべて ok。作者のログ・キャッシュは読んでいない（テストは一時ディレクトリの --log-dir・--out と XDG_STATE_HOME）。
+- 2026-12-02 — orchestrator Verify (sidecar gsd-path-verify/task-t002-verify): pass, exit 0; output tail:
+  ```
+      Finished `release` profile [optimized] target(s) in 12.31s
+     Compiling bitflags v2.13.2
+     Compiling rustix v1.1.6
+     Compiling getrandom v0.4.3
+     Compiling linux-raw-sys v0.12.1
+     Compiling fastrand v2.5.0
+     Compiling once_cell v1.21.4
+     Compiling sudachi v0.7.0 (https://github.com/WorksApplications/sudachi.rs?rev=5de0410b6edfd428fc510cc9763440772e9619d5#5de0410b)
+     Compiling tempfile v3.27.0
+     Compiling tacitype v0.1.0 (/home/yuta/.gsd-path/projects/1719c2968710601b9e013834aaf2216c0c27abe9393f5301beb646442c9b76fc/ae10e25e4ed41fe127c530146e132205b9203af343b38938fa42c431407ac861/verify/task-t002-verify)
+      Finished `release` profile [optimized] target(s) in 6.24s
+       Running tests/measure_log.rs (target/release/deps/measure_log-d59a3f2824cbe4cf)
+  check-privacy: ok git status --untracked-files=all に生成物・資産のパスはない（CHECK_PRIVACY_SCOPE=generated）
+  check-privacy: ok git ls-files に辞書・モデル・派生物・出力・ログのファイルはない
+  check-privacy: ok 追跡している *.tsv は名指しした同梱データと許可リストだけ
+  check-privacy: ok src/・examples/ に std::net・ソケット・HTTP クライアント・Command::new はない
+  check-privacy: ok src/・examples/ に Session・simeji の参照はない
+  check-privacy: ok 依存の木に reqwest・ureq・hyper・curl・isahc はない
+  check-privacy: ok 依存のソースの外部コマンド・通信・動的ロードの箇所は許可リストと一致（10 件）
+  check-privacy: すべて ok
+  ```
