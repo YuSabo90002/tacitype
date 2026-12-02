@@ -303,8 +303,8 @@ Open questions
 Goal: 貯まった本人の入力ログを tacitype で測り直し、誤確定が多ければ暗黙確定のまま設定で待つ側（閾値・保留数・区切りの安定 K）に寄せた既定値を sekkai に入れ、その判断と数字を記録する。
 Depends on: [M008]
 Surfaces: tacitype の import-log・prep・eval コマンド, sekkai の設定ファイル config.txt
-Status: active
-Archive: null
+Status: shipped
+Archive: .project/archive/009-rule-tuning-from-log
 Integrated: null
 
 Scope: in
