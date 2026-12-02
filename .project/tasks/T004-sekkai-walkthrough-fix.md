@@ -3,9 +3,10 @@ id: T004
 title: sekkai の手順書の Firefox のパスワード欄の起動の行を手元の file:// のページに直し、選び直しを「Ctrl+J を 2 回」と書く
 wave: 1
 deps: []
-status: pending
-agent: null
-base: null
+status: done
+agent: build_T004
+base: 099b55dbcd96ce07c4610dc7424cb3dd5d6473ff
+member_base: 180aef307957fef3d200f6c97892c091c945b6a1
 worktree: null
 task_branch: null
 repo: sekkai
@@ -56,3 +57,26 @@ Heavy: no
 ## Log
 
 - 2026-12-02 — created by planner
+- 2026-12-02 — build_T004: docs/walkthrough.md のみ変更。「### 記録しない場面」1. の Firefox の 2 つの起動の行を、`d="$(mktemp -d)"; printf … > "$d/password.html"` で一時ディレクトリにパスワード欄だけのページ（`<!doctype html><meta charset="utf-8"><title>pw</title><input type="password" size="40" autofocus>`）を作り `"file://$d/password.html"` で開く形に直した（`setsid -f env … nix shell nixpkgs#firefox -c firefox …` の形は保持、LESSONS 008・sekkai M009 を記載）。場面の表の選び直しを「`Ctrl+J` を 2 回押してから `Ctrl+K`」（1 回目は候補窓を先頭の候補で開くだけ、2 回目で 2 番目へ）にし、「### 記録の確認（GNOME Text Editor）」3. にも「`Ctrl+J` を 2 回」を追記。他の節（textarea の data: 行、Chromium 行）は不変。
+- 2026-12-02 — build_T004: ページを作る行を一時ディレクトリ（TMPDIR=scratchpad）で実行: 生成ファイルは 1 行で `<input type="password"` を 1 件含む。URL の形は `file:///<mktemp の絶対パス>/password.html`。一時ディレクトリは削除済み。Firefox を開く行そのものは作者の機のデスクトップが要るため未実行 — 作者が最終レビューの前に流す。
+- 2026-12-02 — build_T004: Verify pass（grep 4 件 ok、`git diff --quiet 180aef3 -- crates Cargo.toml Cargo.lock` ok、`CHECK_PRIVACY_SCOPE=generated bash scripts/check-privacy.sh` → 「check-privacy: すべて ok」、exit 0）。
+- 2026-12-02 — orchestrator Verify (isolate gsd-path-task/tacitype-T004): pass, exit 0; output tail:
+  ```
+  warning: Git tree '/home/yuta/.gsd-path/projects/a08b743307a27dfd7f20d22233e2430a7a81b6e4621beb8bb1a4cbd98a4826f7/2504cf4fb31c720d4c298ed35c5be8a3cf1c9b287a8194c58b8b9035813deac4/task/tacitype-T004' is dirty
+  check-privacy: ok tree: git status --untracked-files=all に生成物・辞書・モデルのパスはない（CHECK_PRIVACY_SCOPE=generated）
+  check-privacy: ok index: git ls-files に *.dict *.dic *.safetensors *.swz *.gguf *.jsonl *.log はない
+  check-privacy: ok index: 追跡している *.tsv は名指しした同梱データと許可リストだけ
+  check-privacy: ok index: 範囲外のクレート・android/・macos/・simeji・reports.rs・更新確認・旧 Session のパスに追跡ファイルはない
+  check-privacy: ok code: crates/ のソースに curl・simeji・std::net・ソケット・HTTP クライアント・surrounding text の語はない
+  check-privacy: ok code: crates/ のソースの Command::new は許可（0 件）の外にない
+  check-privacy: ok code: fcitx5 クレート・状態機械・規則のクレートに ZenzReranker・with_reranker・with_history・with_user_dict・correct_with_gain・note_typed_word・UndoCommit・ファイルへの書き込みの API の参照はない
+  check-privacy: ok code: crates/log/src でファイルやディレクトリを作る・書く・権限を変える API は crates/log/src/writer.rs の中だけ
+  check-privacy: ok code: crates/log/src で環境変数を読むのは crates/log/src/paths.rs の XDG_STATE_HOME と HOME だけ（書き先は $XDG_STATE_HOME か $HOME/.local/state の下）
+  check-privacy: ok code: fcitx5 クレート・状態機械・規則のクレートに parse_line・Writer::at(・serde_json の読む関数の参照はない
+  check-privacy: ok code: crates/input/Cargo.toml と crates/rule/Cargo.toml は sekkai-log に依存しない
+  check-privacy: ok code: crates/ のソースに窓を作る API（GTK・Qt・Wayland の surface・layer shell・xcb・Xlib）はない
+  check-privacy: ok code: crates/fcitx5/cpp の候補は CommonCandidateList だけを通り、ほかの候補の列と fcitx::UserInterface の継承はない
+  check-privacy: ok crates: 依存の木に reqwest・ureq・hyper・curl・isahc・eframe はない
+  check-privacy: ok deps: 依存のソースの外部コマンド・通信・動的ロードの箇所は許可リストと一致（7 件）
+  check-privacy: すべて ok
+  ```
