@@ -266,7 +266,7 @@ Depends on: [M007]
 Surfaces: sekkai の入力ログ置き場（XDG_STATE_HOME の sekkai/log）, sekkai の設定ファイル config.txt, tacitype の import-log・prep・eval コマンド
 Status: shipped
 Archive: .project/archive/008-input-log-privacy
-Integrated: null
+Integrated: 3c8381131c5c7abc085390cebd88b0e264a6831d
 
 Scope: in
 - 置き場と形式: `$XDG_STATE_HOME/sekkai/log/`（既定 `~/.local/state/sekkai/log/`、ディレクトリ 0700・ファイル 0600）に 1 行 1 事象の JSON Lines を日ごとのファイルで書く。自動削除はせず、消し方を README に書く。記録の型（serde）は共有クレートに置き、sekkai が書き tacitype が読む
@@ -303,7 +303,7 @@ Open questions
 Goal: 貯まった本人の入力ログを tacitype で測り直し、誤確定が多ければ暗黙確定のまま設定で待つ側（閾値・保留数・区切りの安定 K）に寄せた既定値を sekkai に入れ、その判断と数字を記録する。
 Depends on: [M008]
 Surfaces: tacitype の import-log・prep・eval コマンド, sekkai の設定ファイル config.txt
-Status: pending
+Status: active
 Archive: null
 Integrated: null
 
